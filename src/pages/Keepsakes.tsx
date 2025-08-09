@@ -293,7 +293,7 @@ function KeepsakeCard({ keepsake, index, onReveal }: KeepsakeCardProps) {
   );
 }
 
-export const Keepsakes = () => {
+const Keepsakes = () => {
   const [keepsakeList, setKeepsakeList] = useState(keepsakes);
 
   const handleReveal = (id: string) => {
@@ -466,3 +466,5 @@ export const Keepsakes = () => {
     </div>
   );
 };
+
+export default Keepsakes;

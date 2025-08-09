@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, TreePine, Target, Camera, Gift } from 'lucide-react';
+import { CoinBalance } from './currency';
 
 interface NavigationProps {
   className?: string;
@@ -29,17 +30,30 @@ export default function Navigation({ className = "" }: NavigationProps) {
   const currentPage = getCurrentPage();
 
   return (
-    <motion.nav
-      initial={{ y: 100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, delay: 0.5 }}
-      className={`fixed bottom-0 left-0 right-0 z-50 px-4 py-2 md:py-3 ${className}`}
-      style={{
-        background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(251, 207, 205, 0.3) 100%)',
-        backdropFilter: 'blur(20px)',
-        borderTop: '1px solid hsl(345, 65%, 86%, 0.3)',
-      }}
-    >
+    <>
+      {/* Floating Coin Balance */}
+      <motion.div
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.7 }}
+        className="fixed bottom-20 right-4 z-40"
+      >
+        <div className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg border border-primary/20">
+          <CoinBalance size="small" />
+        </div>
+      </motion.div>
+
+      <motion.nav
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.5 }}
+        className={`fixed bottom-0 left-0 right-0 z-50 px-4 py-2 md:py-3 ${className}`}
+        style={{
+          background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(251, 207, 205, 0.3) 100%)',
+          backdropFilter: 'blur(20px)',
+          borderTop: '1px solid hsl(345, 65%, 86%, 0.3)',
+        }}
+      >
       <div className="flex justify-around items-center max-w-md mx-auto relative">
         {/* Active tab background */}
         <motion.div
@@ -188,5 +202,6 @@ export default function Navigation({ className = "" }: NavigationProps) {
         }}
       />
     </motion.nav>
+    </>
   );
 }

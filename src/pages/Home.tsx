@@ -9,8 +9,12 @@ import { Heart, Calendar, Target, Camera, Gift, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { standardAnimations } from '@/utils/animations';
 import { useLoveQuestStore } from '@/store/loveQuestStore';
+import { useCurrencyStore } from '@/store/currencyStore';
+import { useQuestStore } from '@/store/questStore';
+import { CoinBalance } from '@/components/currency';
+import { getPersonalizedGreeting, getNickname } from '@/data/personalizedContent';
 
-export const Home = () => {
+const Home = () => {
   const navigate = useNavigate();
   const { 
     getCompletedQuestsCount, 
@@ -18,12 +22,16 @@ export const Home = () => {
     getFavoritedMemoriesCount,
     getEmotionalScore 
   } = useLoveQuestStore();
+  
+  const balance = useCurrencyStore(state => state.balance);
+  const totalEarned = useCurrencyStore(state => state.totalEarned);
+  const completedQuests = useQuestStore(state => state.completedQuests);
 
   const stats = {
-    quests: getCompletedQuestsCount(),
+    quests: completedQuests.length,
     keepsakes: getUnlockedKeepsakesCount(),
     memories: getFavoritedMemoriesCount(),
-    score: getEmotionalScore()
+    coins: balance
   };
 
   const quickActions = [
@@ -82,12 +90,17 @@ export const Home = () => {
           </motion.div>
           
           <h1 className="font-dancing text-5xl md:text-6xl text-foreground mb-4">
-            Welcome Home, Love
+            Welcome Home, {getNickname()}
           </h1>
           
-          <p className="font-caveat text-2xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="font-caveat text-2xl text-muted-foreground max-w-2xl mx-auto mb-6">
             Your digital sanctuary of memories, adventures, and endless affection 💕
           </p>
+          
+          {/* Prominent Coin Balance */}
+          <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 inline-block shadow-lg border border-primary/20">
+            <CoinBalance size="large" />
+          </div>
         </motion.div>
 
         {/* Stats Overview */}
@@ -101,6 +114,11 @@ export const Home = () => {
           </div>
           
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
+            <div className="text-2xl font-bold text-yellow-600">{stats.coins}</div>
+            <div className="text-sm font-caveat text-muted-foreground">Coins Earned</div>
+          </div>
+          
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
             <div className="text-2xl font-bold text-secondary">{stats.memories}</div>
             <div className="text-sm font-caveat text-muted-foreground">Favorite Memories</div>
           </div>
@@ -108,11 +126,6 @@ export const Home = () => {
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
             <div className="text-2xl font-bold text-accent">{stats.keepsakes}</div>
             <div className="text-sm font-caveat text-muted-foreground">Treasures Found</div>
-          </div>
-          
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
-            <div className="text-2xl font-bold text-rose-gold">{stats.score}%</div>
-            <div className="text-sm font-caveat text-muted-foreground">Love Score</div>
           </div>
         </motion.div>
 
@@ -176,8 +189,7 @@ export const Home = () => {
             </h3>
             
             <p className="font-caveat text-xl opacity-90 max-w-2xl mx-auto">
-              "Every moment with you is a treasure worth keeping, every adventure a story worth telling, 
-              and every day a new page in our beautiful love story."
+              {getPersonalizedGreeting()}
             </p>
           </div>
         </motion.div>
@@ -211,3 +223,5 @@ export const Home = () => {
     </div>
   );
 };
+
+export default Home;

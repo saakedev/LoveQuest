@@ -170,7 +170,7 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
   );
 }
 
-export const Timeline = () => {
+const Timeline = () => {
   return (
     <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden">
       <FloatingElements />
@@ -280,3 +280,5 @@ export const Timeline = () => {
     </div>
   );
 };
+
+export default Timeline;

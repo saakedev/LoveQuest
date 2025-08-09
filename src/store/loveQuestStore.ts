@@ -328,6 +328,42 @@ export const useUserSession = () => useLoveQuestStore(state => state.session);
 export const useCelebrationMode = () => useLoveQuestStore(state => state.celebrationMode);
 export const useEmotionalScore = () => useLoveQuestStore(state => state.getEmotionalScore());
 
+// Performance-optimized selectors for specific data
+export const useCompletedQuestsCount = () => useLoveQuestStore(state => state.getCompletedQuestsCount());
+export const useUnlockedKeepsakesCount = () => useLoveQuestStore(state => state.getUnlockedKeepsakesCount());
+export const useFavoritedMemoriesCount = () => useLoveQuestStore(state => state.getFavoritedMemoriesCount());
+
+// Specific quest selectors to avoid re-renders
+export const useQuestById = (id: string) => useLoveQuestStore(state => 
+  state.quests.find(quest => quest.id === id)
+);
+
+export const useCompletedQuests = () => useLoveQuestStore(state => 
+  state.quests.filter(quest => quest.status === 'completed')
+);
+
+export const useAvailableQuests = () => useLoveQuestStore(state => 
+  state.quests.filter(quest => quest.status === 'available')
+);
+
+// Memory selectors
+export const useFavoritedMemories = () => useLoveQuestStore(state => 
+  state.memories.filter(memory => memory.isFavorited)
+);
+
+export const useMemoriesByCategory = (category: string) => useLoveQuestStore(state => 
+  state.memories.filter(memory => memory.category === category)
+);
+
+// Keepsake selectors
+export const useUnlockedKeepsakes = () => useLoveQuestStore(state => 
+  state.keepsakes.filter(keepsake => keepsake.isUnlocked)
+);
+
+export const useLockedKeepsakes = () => useLoveQuestStore(state => 
+  state.keepsakes.filter(keepsake => !keepsake.isUnlocked)
+);
+
 // Actions
 export const useQuestActions = () => useLoveQuestStore(state => ({
   completeQuest: state.completeQuest,

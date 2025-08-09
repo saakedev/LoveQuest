@@ -1,8 +1,8 @@
 import { motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, memo } from 'react'
 import { performanceOptimizer } from '@/utils/performanceOptimizer'
 
-export default function FloatingElements() {
+const FloatingElements = memo(() => {
   const [settings] = useState(() => performanceOptimizer.getSettings())
   
   // Disable floating elements on low performance
@@ -94,4 +94,8 @@ export default function FloatingElements() {
       </motion.div>
     </div>
   )
-}
+});
+
+FloatingElements.displayName = 'FloatingElements';
+
+export default FloatingElements;

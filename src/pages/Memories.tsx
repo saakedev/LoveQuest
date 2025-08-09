@@ -257,7 +257,7 @@ function MemoryCard({ memory, index, onToggleFavorite }: MemoryCardProps) {
   );
 }
 
-export const Memories = () => {
+const Memories = () => {
   const [memoryList, setMemoryList] = useState(memories);
   const [filter, setFilter] = useState<string>('all');
 
@@ -407,3 +407,5 @@ export const Memories = () => {
     </div>
   );
 };
+
+export default Memories;
