@@ -47,29 +47,27 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
           {/* Birthday Greeting */}
           <motion.h1 
             variants={standardAnimations.staggerChild}
-            className="font-caveat text-4xl md:text-5xl lg:text-6xl text-foreground mb-4 leading-tight font-medium"
+            className="font-playfair text-3xl md:text-4xl lg:text-5xl text-foreground mb-6 leading-tight font-normal"
           >
-            Happy Birthday, My Beautiful Princess! 🎂
+            Happy Birthday, My Beautiful Princess
           </motion.h1>
 
           {/* Personal Message */}
           <motion.p 
             variants={standardAnimations.staggerChild}
-            className="font-caveat text-xl md:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed"
+            className="font-caveat text-lg md:text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed"
           >
-            This entire digital sanctuary was crafted just for you, sweetheart. Every quest, every memory, every corner of this space whispers how much you mean to me. Welcome to your personalized love story 💕
+            This entire digital sanctuary was crafted just for you, sweetheart. Every quest, every memory, every corner of this space whispers how much you mean to me.
           </motion.p>
 
-          {/* Birthday Decorative Elements */}
+          {/* Simple Decorative Elements */}
           <motion.div 
             variants={standardAnimations.staggerChild}
-            className="flex items-center justify-center gap-4 mb-12 text-2xl opacity-70"
+            className="flex items-center justify-center gap-6 mb-16 text-xl opacity-60"
           >
-            <span className="text-2xl animate-float" style={{ animationDelay: '0.5s' }}>🎂</span>
-            <span className="text-2xl animate-sparkle" style={{ animationDelay: '1s' }}>✨</span>
-            <span className="text-2xl animate-float" style={{ animationDelay: '1.5s' }}>🎉</span>
-            <span className="text-2xl animate-sparkle" style={{ animationDelay: '2s' }}>💖</span>
-            <span className="text-2xl animate-float" style={{ animationDelay: '2.5s' }}>🌸</span>
+            <span className="animate-float" style={{ animationDelay: '0.5s' }}>🌸</span>
+            <span className="animate-sparkle" style={{ animationDelay: '1s' }}>✨</span>
+            <span className="animate-float" style={{ animationDelay: '1.5s' }}>🌸</span>
           </motion.div>
 
           {/* Call to Action */}
@@ -85,7 +83,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
               <Button 
                 onClick={onBeginJourney}
                 size="lg"
-                className="font-caveat text-lg px-8 py-6 bg-gradient-romance hover:scale-105 transition-transform duration-300 dreamy-shadow"
+                className="font-playfair text-base px-10 py-4 bg-gradient-to-r from-pink-200 to-pink-300 text-pink-800 hover:from-pink-300 hover:to-pink-400 hover:scale-105 transition-all duration-300 rounded-full shadow-lg border-0"
               >
                 Enter Your Birthday Surprise
               </Button>
@@ -93,9 +91,9 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
             
             <motion.p 
               variants={standardAnimations.staggerChild}
-              className="font-caveat text-lg text-muted-foreground"
+              className="font-caveat text-base text-muted-foreground/80 mt-4"
             >
-              Made with all my love, just for you, angel 💕
+              Made with all my love, just for you, angel
             </motion.p>
           </motion.div>
 
