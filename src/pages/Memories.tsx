@@ -19,88 +19,100 @@ interface Memory {
   category: 'date' | 'adventure' | 'everyday' | 'special';
 }
 
+// Personalized memories for Kat - LDR relationship focused
 const memories: Memory[] = [
   {
     id: '1',
-    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&h=600&fit=crop',
-    title: 'Morning Coffee Ritual',
-    date: 'March 15, 2024',
-    note: 'Your sleepy smile before the first sip ☕',
-    favorites: 12,
+    image: 'https://images.unsplash.com/photo-1588196749597-9ff075ee6b5b?w=400&h=600&fit=crop',
+    title: 'First Video Call',
+    date: 'October 25, 2023',
+    note: 'Your shy smile when you first turned on your camera, princess 📱',
+    favorites: 25,
     isFavorited: true,
-    category: 'everyday'
+    category: 'special'
   },
   {
     id: '2',
-    image: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=400&h=400&fit=crop',
-    title: 'Picnic in the Park',
-    date: 'April 2, 2024',
-    note: 'Strawberries and stolen kisses 🍓',
-    favorites: 8,
-    isFavorited: false,
+    image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=400&fit=crop',
+    title: 'Airport Arrival',
+    date: 'February 14, 2024',
+    note: 'The moment I finally held you in my arms, sweetheart ✈️',
+    favorites: 30,
+    isFavorited: true,
     hasMusic: true,
-    category: 'date'
+    category: 'special'
   },
   {
     id: '3',
-    image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=500&fit=crop',
-    title: 'Sunset on the Beach',
-    date: 'May 20, 2024',
-    note: 'The sky was jealous of your beauty that night',
-    favorites: 15,
-    isFavorited: true,
-    category: 'special'
-  },
-  {
-    id: '4',
-    image: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=550&fit=crop',
-    title: 'Bookstore Adventures',
-    date: 'June 8, 2024',
-    note: 'Getting lost in stories and each other 📚',
-    favorites: 6,
-    isFavorited: false,
-    category: 'adventure'
-  },
-  {
-    id: '5',
-    image: 'https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=400&h=450&fit=crop',
-    title: 'Dancing in the Rain',
-    date: 'July 14, 2024',
-    note: 'Puddles make the best dance floors 💃',
-    favorites: 20,
-    isFavorited: true,
-    hasMusic: true,
-    category: 'special'
-  },
-  {
-    id: '6',
-    image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=400&h=350&fit=crop',
-    title: 'Cooking Disaster',
-    date: 'August 3, 2024',
-    note: 'Burned dinner, perfect night anyway 👨‍🍳',
-    favorites: 11,
-    isFavorited: false,
-    category: 'everyday'
-  },
-  {
-    id: '7',
-    image: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=600&fit=crop',
-    title: 'Under the Stars',
-    date: 'August 15, 2024',
-    note: 'Making wishes on satellites ⭐',
-    favorites: 18,
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=500&fit=crop',
+    title: 'Phuket Beach Walks',
+    date: 'March 20, 2024',
+    note: 'You in that pink dress, looking like the princess you are 🏖️',
+    favorites: 28,
     isFavorited: true,
     category: 'date'
   },
   {
+    id: '4',
+    image: 'https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=400&h=550&fit=crop',
+    title: 'Building Our Minecraft Home',
+    date: 'April 15, 2024',
+    note: 'Making it cozy and pink, just like you make everything better, bunny 🏠',
+    favorites: 22,
+    isFavorited: true,
+    category: 'everyday'
+  },
+  {
+    id: '5',
+    image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=450&fit=crop',
+    title: 'Late Night Voice Messages',
+    date: 'May 10, 2024',
+    note: 'Your sleepy voice saying goodnight across timezones, kitten 🌙',
+    favorites: 35,
+    isFavorited: true,
+    hasMusic: true,
+    category: 'everyday'
+  },
+  {
+    id: '6',
+    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&h=350&fit=crop',
+    title: 'Your Graduation Day',
+    date: 'June 22, 2024',
+    note: 'So proud of my smart, beautiful girl, sunshine 🎓',
+    favorites: 40,
+    isFavorited: true,
+    category: 'special'
+  },
+  {
+    id: '7',
+    image: 'https://images.unsplash.com/photo-1516387938699-a93567ec168e?w=400&h=600&fit=crop',
+    title: 'Morning Good Morning Texts',
+    date: 'July 5, 2024',
+    note: 'Your sweet messages that make every morning perfect, angel 💕',
+    favorites: 18,
+    isFavorited: true,
+    category: 'everyday'
+  },
+  {
     id: '8',
-    image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&h=400&fit=crop',
-    title: 'Sunday Market',
-    date: 'September 1, 2024',
-    note: 'Fresh flowers for my favorite person 🌻',
-    favorites: 9,
-    isFavorited: false,
-    category: 'adventure'
+    image: 'https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=400&h=400&fit=crop',
+    title: 'Planning Our Future',
+    date: 'July 30, 2024',
+    note: 'Talking about our cats, dogs, and cozy home together, pretty baby 🏡',
+    favorites: 32,
+    isFavorited: true,
+    category: 'special'
+  },
+  {
+    id: '9',
+    image: 'https://images.unsplash.com/photo-1464207687429-7505649dae38?w=400&h=400&fit=crop',
+    title: 'Your Birthday Surprise',
+    date: 'August 12, 2025',
+    note: 'The day I surprised you with this whole digital love letter. Happy Birthday, my princess! 🎂',
+    favorites: 50,
+    isFavorited: true,
+    hasMusic: true,
+    category: 'special'
   }
 ];
 
