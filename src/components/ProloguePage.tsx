@@ -27,22 +27,71 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
       animate="animate"
       exit="exit"
     >
-      {/* Living Watercolor Background */}
-      <LivingBackground 
-        mousePosition={mousePosition}
-        animationIntensity="normal"
-      />
+      {/* Cozy Birthday Background */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Warm, cozy gradient base */}
+        <div 
+          className="absolute inset-0 bg-gradient-to-br from-pink-50 via-rose-50 to-amber-50"
+          style={{
+            backgroundImage: `
+              radial-gradient(circle at 20% 30%, rgba(251, 207, 232, 0.3) 0%, transparent 60%),
+              radial-gradient(circle at 80% 20%, rgba(254, 215, 215, 0.25) 0%, transparent 50%),
+              radial-gradient(circle at 60% 80%, rgba(253, 230, 138, 0.2) 0%, transparent 70%)
+            `
+          }}
+        />
+        
+        {/* Soft texture overlay */}
+        <div 
+          className="absolute inset-0 opacity-30"
+          style={{
+            backgroundImage: `
+              repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.03) 2px,
+                rgba(255, 255, 255, 0.03) 4px
+              )
+            `
+          }}
+        />
+      </div>
       
-      {/* Ethereal Memory Motes */}
-      <MemoryMotesSystem density={4} />
+      {/* Gentle floating elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute text-pink-200/40 text-sm"
+            style={{
+              left: `${20 + (i * 15)}%`,
+              top: `${30 + (i * 10)}%`,
+            }}
+            animate={{
+              y: [-10, 10, -10],
+              opacity: [0.2, 0.4, 0.2],
+              rotate: [-5, 5, -5]
+            }}
+            transition={{
+              duration: 8 + i * 2,
+              repeat: Infinity,
+              delay: i * 1.5,
+              ease: "easeInOut"
+            }}
+          >
+            {['🌸', '✨', '🤍', '🌿', '💫', '🕊️'][i]}
+          </motion.div>
+        ))}
+      </div>
 
       {/* Main Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 text-center">
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-8 text-center">
         <motion.div
           variants={standardAnimations.staggerContainer}
           initial="initial"
           animate="animate"
-          className="max-w-4xl"
+          className="max-w-3xl bg-white/20 backdrop-blur-sm rounded-3xl p-12 shadow-xl border border-white/30"
         >
           {/* Birthday Greeting */}
           <motion.h1 
@@ -109,10 +158,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
         </motion.div>
       </div>
 
-      {/* Bottom decoration */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-float opacity-40">
-        <div className="text-3xl">🌹</div>
-      </div>
+
     </motion.div>
   );
 };
