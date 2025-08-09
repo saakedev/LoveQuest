@@ -5,7 +5,7 @@ export interface Quest {
   id: string;
   title: string;
   description: string;
-  type: 'daily' | 'weekly' | 'special' | 'anniversary';
+  type: 'daily' | 'weekly' | 'special' | 'anniversary' | 'birthday';
   difficulty: 'easy' | 'medium' | 'hard';
   coinReward: number;
   personalityMatch: number; // 0-100 based on Kat's profile
