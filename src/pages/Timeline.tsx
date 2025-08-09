@@ -14,49 +14,94 @@ interface TimelineMemory {
   emotion: string;
 }
 
+// Personalized memories for Kat - based on LDR relationship and her preferences
 const memories: TimelineMemory[] = [
   {
     id: '1',
-    title: 'First Coffee Together',
-    date: 'March 15, 2024',
-    description: 'The morning you said you loved my sleepy hair and terrible jokes. That little café with the crooked tables became our place.',
-    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&h=300&fit=crop',
+    title: 'When We First Met Online',
+    date: 'October 16, 2023',
+    description: 'The day that changed everything. Your first message made my heart skip, and I knew you were special, princess.',
+    image: 'https://images.unsplash.com/photo-1516387938699-a93567ec168e?w=400&h=300&fit=crop',
     isSpecial: true,
-    emotion: '☕'
+    emotion: '💕'
   },
   {
     id: '2',
-    title: 'Rainy Day Adventures',
-    date: 'April 2, 2024',
-    description: 'Dancing in puddles like kids. You said rain was just the sky being romantic, and I believed you.',
-    image: 'https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=400&h=300&fit=crop',
-    emotion: '🌧️'
+    title: 'First Video Call',
+    date: 'October 25, 2023',
+    description: 'Seeing your beautiful face for the first time. You were so shy and cute, my heart melted instantly, sweetheart.',
+    image: 'https://images.unsplash.com/photo-1588196749597-9ff075ee6b5b?w=400&h=300&fit=crop',
+    emotion: '📱'
   },
   {
     id: '3',
-    title: 'Sunset Picnic',
-    date: 'May 20, 2024',
-    description: 'Strawberries, terrible sandwiches, and your laugh that made the sunset jealous.',
-    image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
+    title: 'First "I Love You"',
+    date: 'December 8, 2023',
+    description: 'The moment you whispered those three words through the screen. Distance meant nothing when love felt this real.',
+    image: 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=400&h=300&fit=crop',
     isSpecial: true,
-    emotion: '🌅'
+    emotion: '❤️'
   },
   {
     id: '4',
-    title: 'Bookstore Wandering',
-    date: 'June 8, 2024',
-    description: 'Getting lost in stories and stolen glances between the shelves. You picked the perfect book for me.',
-    image: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=300&fit=crop',
-    emotion: '📚'
+    title: 'First Visit to Indonesia',
+    date: 'February 14, 2024',
+    description: 'Finally holding you in my arms. Your perfume, your soft skin, your nervous giggles - everything was perfect, angel.',
+    image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=300&fit=crop',
+    isSpecial: true,
+    emotion: '✈️'
   },
   {
     id: '5',
-    title: 'Star Gazing Night',
-    date: 'July 14, 2024',
-    description: 'Making wishes on satellites and falling stars. Mostly just falling for you over and over again.',
-    image: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=300&fit=crop',
+    title: 'Phuket Adventures',
+    date: 'March 20, 2024',
+    description: 'Beach walks, sunset kisses, and you in that pink dress. You said you felt like a princess, and you looked like one too.',
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop',
     isSpecial: true,
-    emotion: '⭐'
+    emotion: '🏖️'
+  },
+  {
+    id: '6',
+    title: 'Minecraft World Building',
+    date: 'April 15, 2024',
+    description: 'Building our dream house together in pixels. You made it so cozy and pink, just like you make everything better, bunny.',
+    image: 'https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=400&h=300&fit=crop',
+    emotion: '🏠'
+  },
+  {
+    id: '7',
+    title: 'Late Night Voice Messages',
+    date: 'May 10, 2024',
+    description: 'Your sleepy voice saying goodnight across timezones. Those voice notes became my favorite lullabies, kitten.',
+    image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=300&fit=crop',
+    emotion: '🌙'
+  },
+  {
+    id: '8',
+    title: 'Your Graduation Day',
+    date: 'June 22, 2024',
+    description: 'So proud of my smart, beautiful girl. Even through the screen, your smile lit up my whole world, sunshine.',
+    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&h=300&fit=crop',
+    isSpecial: true,
+    emotion: '🎓'
+  },
+  {
+    id: '9',
+    title: 'Planning Our Future',
+    date: 'July 30, 2024',
+    description: 'Talking about our cats and dogs, our cozy home, growing old together. Every dream includes you, pretty baby.',
+    image: 'https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=400&h=300&fit=crop',
+    isSpecial: true,
+    emotion: '🏡'
+  },
+  {
+    id: '10',
+    title: 'Today - Your Birthday',
+    date: 'August 12, 2025',
+    description: 'The day I get to celebrate the most amazing girl in the world. This whole site is my love letter to you, my princess. Happy Birthday! 🎂',
+    image: 'https://images.unsplash.com/photo-1464207687429-7505649dae38?w=400&h=300&fit=crop',
+    isSpecial: true,
+    emotion: '🎂'
   }
 ];
 
