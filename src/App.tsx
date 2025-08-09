@@ -28,6 +28,7 @@ const Memories = lazy(() => import("./pages/Memories"));
 const Keepsakes = lazy(() => import("./pages/Keepsakes"));
 const Test = lazy(() => import("./pages/Test"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const CornerCoinBalance = lazy(() => import("./components/currency/CornerCoinBalance").then(m => ({ default: m.CornerCoinBalance })));
 
 // Loading component for Suspense fallback
 const PageLoader = memo(() => {
@@ -118,6 +119,13 @@ const AppContent = () => {
 
       {/* Conditional Navigation */}
       {showNavigation && <Navigation />}
+
+      {/* Corner Coin Balance - Shows after first quest */}
+      {showNavigation && (
+        <Suspense fallback={null}>
+          <CornerCoinBalance />
+        </Suspense>
+      )}
 
       {/* Aesthetic Revolution Status (development only) */}
       <AestheticStatus />

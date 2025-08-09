@@ -11,7 +11,7 @@ interface NicknameRotatorProps {
 }
 
 export const NicknameRotator: React.FC<NicknameRotatorProps> = ({
-  interval = 4000,
+  interval = 8000, // Slower, more elegant rotation
   timeBased = false,
   className = '',
   size = 'medium',
@@ -63,12 +63,12 @@ export const NicknameRotator: React.FC<NicknameRotatorProps> = ({
       <AnimatePresence mode="wait">
         <motion.span
           key={currentNickname}
-          initial={{ opacity: 0, y: 10, scale: 0.9 }}
+          initial={{ opacity: 0, y: 8, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -10, scale: 0.9 }}
+          exit={{ opacity: 0, y: -8, scale: 0.95 }}
           transition={{ 
-            duration: 0.5,
-            ease: "easeInOut"
+            duration: 0.8,
+            ease: [0.4, 0.0, 0.2, 1] // More elegant easing curve
           }}
           className={`${sizeClasses[size]} text-primary font-medium`}
         >

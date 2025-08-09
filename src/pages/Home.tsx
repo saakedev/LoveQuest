@@ -89,79 +89,67 @@ const Home = () => {
             <Sparkles className="text-accent w-6 h-6" />
           </motion.div>
           
-          <h1 className="font-dancing text-5xl md:text-6xl text-foreground mb-4">
-            Welcome Home, {getNickname()}
+          <h1 className="font-caveat text-4xl md:text-5xl text-foreground mb-4 font-medium">
+            {getPersonalizedGreeting()}
           </h1>
           
-          <p className="font-caveat text-2xl text-muted-foreground max-w-2xl mx-auto mb-6">
+          <p className="font-caveat text-xl text-muted-foreground/80 max-w-2xl mx-auto">
             Your digital sanctuary of memories, adventures, and endless affection 💕
           </p>
-          
-          {/* Prominent Coin Balance */}
-          <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 inline-block shadow-lg border border-primary/20">
-            <CoinBalance size="large" />
-          </div>
         </motion.div>
 
-        {/* Stats Overview */}
-        <motion.div
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12"
-          variants={standardAnimations.staggerChild}
-        >
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
-            <div className="text-2xl font-bold text-primary">{stats.quests}</div>
-            <div className="text-sm font-caveat text-muted-foreground">Quests Complete</div>
-          </div>
-          
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
-            <div className="text-2xl font-bold text-yellow-600">{stats.coins}</div>
-            <div className="text-sm font-caveat text-muted-foreground">Coins Earned</div>
-          </div>
-          
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
-            <div className="text-2xl font-bold text-secondary">{stats.memories}</div>
-            <div className="text-sm font-caveat text-muted-foreground">Favorite Memories</div>
-          </div>
-          
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
-            <div className="text-2xl font-bold text-accent">{stats.keepsakes}</div>
-            <div className="text-sm font-caveat text-muted-foreground">Treasures Found</div>
-          </div>
-        </motion.div>
-
-        {/* Quick Actions Grid */}
-        <motion.div
-          className="grid md:grid-cols-2 gap-6"
-          variants={standardAnimations.staggerChild}
-        >
-          {quickActions.map((action, index) => {
-            const Icon = action.icon;
+        {/* Stats Overview - Hidden until first quest completion */}
+        {completedQuests.length > 0 && (
+          <motion.div
+            className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-12"
+            variants={standardAnimations.staggerChild}
+          >
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
+              <div className="text-2xl font-bold text-primary">{stats.quests}</div>
+              <div className="text-sm font-caveat text-muted-foreground">Adventures Complete</div>
+            </div>
             
-            return (
-              <motion.div
-                key={action.title}
-                variants={standardAnimations.gentleHover}
-                whileHover="hover"
-                whileTap="tap"
-                className="cursor-pointer"
-                onClick={() => navigate(action.path)}
-              >
-                <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 dreamy-shadow hover:shadow-lg transition-all duration-300">
-                  <div className={`w-16 h-16 ${action.color} rounded-2xl flex items-center justify-center mb-6 mx-auto`}>
-                    <Icon className="w-8 h-8 text-white" />
-                  </div>
-                  
-                  <h3 className="font-playfair text-2xl text-foreground mb-3 text-center">
-                    {action.title}
-                  </h3>
-                  
-                  <p className="font-caveat text-lg text-muted-foreground text-center">
-                    {action.description}
-                  </p>
-                </div>
-              </motion.div>
-            );
-          })}
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
+              <div className="text-2xl font-bold text-secondary">{stats.memories}</div>
+              <div className="text-sm font-caveat text-muted-foreground">Precious Memories</div>
+            </div>
+            
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center dreamy-shadow">
+              <div className="text-2xl font-bold text-accent">{stats.keepsakes}</div>
+              <div className="text-sm font-caveat text-muted-foreground">Treasures Found</div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Welcome Message - No redundant navigation */}
+        <motion.div
+          className="text-center mb-12"
+          variants={standardAnimations.staggerChild}
+        >
+          <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 dreamy-shadow">
+            <motion.div
+              animate={{
+                scale: [1, 1.05, 1],
+              }}
+              transition={{ 
+                duration: 3, 
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+              className="text-4xl mb-4 will-change-transform"
+            >
+              💕
+            </motion.div>
+            
+            <h3 className="font-caveat text-2xl mb-3 text-foreground">
+              Welcome to Your Digital Sanctuary
+            </h3>
+            
+            <p className="font-caveat text-lg text-muted-foreground/80 max-w-2xl mx-auto">
+              Every corner of this space was crafted with love, just for you. 
+              Explore your memories, discover new adventures, and feel how much you mean to me.
+            </p>
+          </div>
         </motion.div>
 
         {/* Daily Inspiration */}
