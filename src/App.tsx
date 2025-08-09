@@ -23,8 +23,10 @@ initializePreloading();
 const Home = lazy(() => import("./pages/Home"));
 const Timeline = lazy(() => import("./pages/Timeline"));
 const Quests = lazy(() => import("./pages/Quests"));
+const Store = lazy(() => import("./pages/Store"));
 const Memories = lazy(() => import("./pages/Memories"));
 const Keepsakes = lazy(() => import("./pages/Keepsakes"));
+const Test = lazy(() => import("./pages/Test"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Loading component for Suspense fallback
@@ -97,8 +99,10 @@ const AppContent = () => {
               <Route path="/home" element={<Home />} />
               <Route path="/timeline" element={<Timeline />} />
               <Route path="/quests" element={<Quests />} />
+              <Route path="/store" element={<Store />} />
               <Route path="/memories" element={<Memories />} />
               <Route path="/keepsakes" element={<Keepsakes />} />
+              <Route path="/test" element={<Test />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

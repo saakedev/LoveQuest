@@ -101,8 +101,32 @@ export const GREETING_TEMPLATES = {
   ]
 };
 
+// Special birthday greeting for August 12, 2025
+export const getBirthdayGreeting = (): string => {
+  const nickname = getTimeBasedNickname();
+  const birthdayMessages = [
+    `Happy Birthday, my beautiful ${nickname}! 🎂 This whole site is my love letter to you ✨`,
+    `It's your special day, ${nickname}! I built this just for you - happy birthday! 🎉💕`,
+    `Happy Birthday to the most amazing ${nickname} in the world! Welcome to our digital love story 🌟`,
+    `Surprise! Happy Birthday, ${nickname}! Every quest, every coin, every coupon - it's all for you 🎁💖`
+  ];
+  
+  return birthdayMessages[Math.floor(Math.random() * birthdayMessages.length)];
+};
+
+// Check if today is birthday (August 12, 2025)
+export const isBirthdayToday = (): boolean => {
+  const today = new Date();
+  return today.getMonth() === 7 && today.getDate() === 12 && today.getFullYear() === 2025; // August is month 7 (0-indexed)
+};
+
 // Get personalized greeting based on time
 export const getPersonalizedGreeting = (): string => {
+  // Special birthday greeting if it's her birthday
+  if (isBirthdayToday()) {
+    return getBirthdayGreeting();
+  }
+  
   const hour = new Date().getHours();
   const nickname = getTimeBasedNickname();
   

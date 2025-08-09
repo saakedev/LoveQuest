@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, TreePine, Target, Camera, Gift } from 'lucide-react';
+import { Home, TreePine, Target, Camera, Gift, ShoppingBag } from 'lucide-react';
 import { CoinBalance } from './currency';
 
 interface NavigationProps {
@@ -12,6 +12,7 @@ const navItems = [
   { id: 'home', icon: Home, label: 'Home', path: '/home' },
   { id: 'timeline', icon: TreePine, label: 'Timeline', path: '/timeline' },
   { id: 'quests', icon: Target, label: 'Quests', path: '/quests' },
+  { id: 'store', icon: ShoppingBag, label: 'Store', path: '/store' },
   { id: 'memories', icon: Camera, label: 'Memories', path: '/memories' },
   { id: 'keepsakes', icon: Gift, label: 'Keepsakes', path: '/keepsakes' },
 ];

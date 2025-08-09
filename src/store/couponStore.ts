@@ -348,6 +348,20 @@ const INITIAL_COUPONS: Coupon[] = [
     ldrFriendly: true,
     printable: true,
     tags: ['scrapbook', 'memories', 'digital']
+  },
+  {
+    id: 'birthday-special-surprise',
+    title: '🎂 Birthday Special: Anything You Want',
+    description: 'It\'s your birthday! This coupon is good for absolutely anything your heart desires',
+    category: 'surprise',
+    cost: 50, // Special birthday discount
+    personalityMatch: 100,
+    loveLanguageAlignment: { qualityTime: 100, wordsOfAffirmation: 100, physicalTouch: 100, actsOfService: 100, gifts: 100 },
+    redemptionInstructions: 'Tell me what you want most and I\'ll make it happen - no limits on your birthday!',
+    estimatedFulfillmentTime: 'Immediate',
+    ldrFriendly: true,
+    printable: true,
+    tags: ['birthday', 'special', 'unlimited', 'surprise']
   }
 ];
 

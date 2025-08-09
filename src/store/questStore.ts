@@ -141,6 +141,19 @@ const INITIAL_QUESTS: Quest[] = [
     unlockConditions: [{ type: 'date', value: '2025-10-10' }], // Unlock a week before anniversary
     isCompleted: false,
     ldrFriendly: true
+  },
+  {
+    id: 'birthday-surprise-reaction',
+    title: '🎂 Birthday Surprise Reaction',
+    description: 'Tell me what you think of your birthday surprise! How does it feel to have your own personalized love quest?',
+    type: 'special',
+    difficulty: 'easy',
+    coinReward: 100, // Extra special birthday reward
+    personalityMatch: 100, // Perfect match - it\'s her birthday!
+    completionType: 'text',
+    unlockConditions: [{ type: 'date', value: '2025-08-12' }], // Only available on birthday
+    isCompleted: false,
+    ldrFriendly: true
   }
 ];
 
@@ -201,14 +214,12 @@ export const useQuestStore = create<QuestState>()(
       },
       
       getAvailableQuests: () => {
-        return get().availableQuests.filter(quest => 
-          !quest.isCompleted && get().canUnlockQuest(quest)
-        );
+        return get().availableQuests.filter(quest => !quest.isCompleted);
       },
       
       getQuestsByType: (type) => {
         return get().availableQuests.filter(quest => 
-          quest.type === type && !quest.isCompleted && get().canUnlockQuest(quest)
+          quest.type === type && !quest.isCompleted
         );
       },
       

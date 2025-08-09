@@ -20,10 +20,13 @@ const Quests = () => {
   const [celebrationData, setCelebrationData] = useState<CelebrationData | null>(null);
   
   // Use stable selectors to prevent infinite loops
-  const availableQuests = useQuestStore(state => state.availableQuests.filter(q => !q.isCompleted));
-  const completedQuests = useQuestStore(state => state.availableQuests.filter(q => q.isCompleted));
+  const allQuests = useQuestStore(state => state.availableQuests);
   const completeQuest = useQuestStore(state => state.completeQuest);
   const earnCoins = useCurrencyStore(state => state.earnCoins);
+  
+  // Filter quests in component to avoid selector issues
+  const availableQuests = allQuests.filter(q => !q.isCompleted);
+  const completedQuests = allQuests.filter(q => q.isCompleted);
   
   const handleQuestComplete = (questId: string, data?: any) => {
     const quest = availableQuests.find(q => q.id === questId);
