@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, TreePine, Target, Camera, Gift, ShoppingBag } from 'lucide-react';
-import { CoinBalance } from './currency';
 
 interface NavigationProps {
   className?: string;
@@ -32,18 +31,6 @@ export default function Navigation({ className = "" }: NavigationProps) {
 
   return (
     <>
-      {/* Floating Coin Balance */}
-      <motion.div
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.7 }}
-        className="fixed bottom-20 right-4 z-40"
-      >
-        <div className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg border border-primary/20">
-          <CoinBalance size="small" />
-        </div>
-      </motion.div>
-
       <motion.nav
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}

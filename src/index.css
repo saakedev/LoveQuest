@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Dancing+Script:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Dancing+Script:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Comfortaa:wght@300;400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -327,4 +327,266 @@
   .bg-gradient-enchanted {
     background: var(--gradient-enchanted);
   }
+}
+
+/* Birthday Landing Page Enhancements */
+@layer components {
+
+  /* Custom cursor styles */
+  .cursor-none {
+    cursor: none;
+  }
+
+  /* Magical gradient text animations */
+  .gradient-text-rainbow {
+    background: linear-gradient(135deg, #ec4899 0%, #f97316 25%, #eab308 50%, #22c55e 75%, #3b82f6 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: rainbow-flow 8s ease-in-out infinite;
+  }
+
+  @keyframes rainbow-flow {
+
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* Bunny hop animation */
+  @keyframes bunny-hop {
+
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+
+    25% {
+      transform: translateY(-8px) rotate(-2deg);
+    }
+
+    50% {
+      transform: translateY(-15px) rotate(0deg);
+    }
+
+    75% {
+      transform: translateY(-8px) rotate(2deg);
+    }
+  }
+
+  .animate-bunny-hop {
+    animation: bunny-hop 2s ease-in-out infinite;
+  }
+
+  /* Cozy glow effect */
+  .cozy-glow {
+    box-shadow:
+      0 0 20px rgba(236, 72, 153, 0.3),
+      0 0 40px rgba(249, 115, 22, 0.2),
+      0 0 60px rgba(234, 179, 8, 0.1);
+  }
+
+  /* Stardew Valley inspired elements */
+  .stardew-cursor {
+    width: 32px;
+    height: 32px;
+    background: radial-gradient(circle, #ffffff 30%, #ec4899 70%);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+  }
+
+  /* Cat peek animation */
+  @keyframes cat-peek {
+    0% {
+      transform: translateX(-100px) rotate(-5deg);
+    }
+
+    100% {
+      transform: translateX(0) rotate(0deg);
+    }
+  }
+
+  .animate-cat-peek {
+    animation: cat-peek 1s ease-out;
+  }
+
+  /* Birthday sparkle trail */
+  @keyframes sparkle-trail {
+    0% {
+      transform: scale(0) rotate(0deg);
+      opacity: 0;
+    }
+
+    50% {
+      transform: scale(1) rotate(180deg);
+      opacity: 1;
+    }
+
+    100% {
+      transform: scale(0) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  .animate-sparkle-trail {
+    animation: sparkle-trail 3s ease-in-out infinite;
+  }
+
+  /* Princess gradient backgrounds */
+  .bg-gradient-princess {
+    background: linear-gradient(135deg, #ec4899 0%, #f472b6 50%, #f97316 100%);
+  }
+
+  .bg-gradient-bunny {
+    background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 25%, #fbcfe8 50%, #f9a8d4 100%);
+  }
+
+  /* Cozy button hover effects */
+  .btn-cozy-hover {
+    transition: all 0.3s ease;
+  }
+
+  .btn-cozy-hover:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 10px 25px rgba(236, 72, 153, 0.3);
+  }
+
+  /* Text shadow for readability */
+  .text-shadow-soft {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .text-shadow-glow {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* Personality-driven design elements */
+@layer utilities {
+
+  /* Kat's favorite colors and styles */
+  .personality-pink {
+    color: #ec4899;
+  }
+
+  .personality-bg-pink {
+    background-color: #fdf2f8;
+  }
+
+  .personality-text-primary {
+    color: #be185d;
+  }
+
+  .personality-text-accent {
+    color: #f97316;
+  }
+
+  .personality-nickname {
+    color: #ec4899;
+    font-weight: 600;
+  }
+
+  .personality-card {
+    background: linear-gradient(135deg, rgba(253, 242, 248, 0.8) 0%, rgba(252, 231, 243, 0.6) 100%);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(236, 72, 153, 0.2);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    box-shadow: 0 8px 32px rgba(236, 72, 153, 0.1);
+  }
+
+  .personality-hover {
+    transition: all 0.3s ease;
+  }
+
+  .personality-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(236, 72, 153, 0.2);
+  }
+
+  .personality-gentle-bounce {
+    transition: transform 0.2s ease;
+  }
+
+  .personality-gentle-bounce:active {
+    transform: scale(0.98);
+  }
+
+  .personality-sparkle {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .personality-sparkle::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+    animation: sparkle-sweep 3s ease-in-out infinite;
+  }
+
+  @keyframes sparkle-sweep {
+    0% {
+      transform: translateX(-100%) translateY(-100%) rotate(45deg);
+    }
+
+    100% {
+      transform: translateX(100%) translateY(100%) rotate(45deg);
+    }
+  }
+
+  .personality-touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}/* Heart 
+Shape CSS */
+.beating-heart {
+  position: relative;
+  width: 200px;
+  height: 180px;
+  background: radial-gradient(circle at center, 
+    rgba(236, 72, 153, 0.8) 0%, 
+    rgba(219, 39, 119, 0.6) 30%, 
+    rgba(236, 72, 153, 0.4) 60%, 
+    rgba(244, 114, 182, 0.2) 80%,
+    transparent 100%
+  );
+  transform: rotate(-45deg);
+}
+
+.beating-heart::before,
+.beating-heart::after {
+  content: '';
+  position: absolute;
+  width: 100px;
+  height: 160px;
+  background: radial-gradient(ellipse at center, 
+    rgba(236, 72, 153, 0.9) 0%, 
+    rgba(219, 39, 119, 0.7) 30%, 
+    rgba(236, 72, 153, 0.5) 60%, 
+    rgba(244, 114, 182, 0.3) 80%,
+    transparent 100%
+  );
+  border-radius: 100px 100px 0 0;
+  transform: rotate(-45deg) translateX(0px) translateY(0px);
+}
+
+.beating-heart::before {
+  left: 50px;
+  transform: rotate(-45deg) translateX(-50px) translateY(-15px);
+}
+
+.beating-heart::after {
+  left: 0px;
+  transform: rotate(-45deg) translateX(50px) translateY(-15px);
 }

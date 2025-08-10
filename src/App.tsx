@@ -120,15 +120,9 @@ const AppContent = () => {
       {/* Conditional Navigation */}
       {showNavigation && <Navigation />}
 
-      {/* Corner Coin Balance - Shows after first quest */}
-      {showNavigation && (
-        <Suspense fallback={null}>
-          <CornerCoinBalance />
-        </Suspense>
-      )}
 
-      {/* Aesthetic Revolution Status (development only) */}
-      <AestheticStatus />
+
+
     </div>
   );
 };
