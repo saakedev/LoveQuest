@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, Upload, Mic, Check } from 'lucide-react';
+import { X, Send, Upload, Mic, Check, Video, FileText, Camera } from 'lucide-react';
 import { Quest } from '../../store/questStore';
 
 interface QuestCompletionProps {
@@ -16,15 +16,88 @@ export const QuestCompletion: React.FC<QuestCompletionProps> = ({
 }) => {
   const [completionData, setCompletionData] = useState<any>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isRecording, setIsRecording] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   
   const handleSubmit = async () => {
     setIsSubmitting(true);
     
-    // Simulate processing time for better UX
-    await new Promise(resolve => setTimeout(resolve, 500));
+    try {
+      // Handle file uploads
+      if (completionData instanceof File) {
+        const uploadedData = await handleFileUpload(completionData);
+        onComplete(uploadedData);
+      } else {
+        // Simulate processing time for better UX
+        await new Promise(resolve => setTimeout(resolve, 500));
+        onComplete(completionData);
+      }
+    } catch (error) {
+      console.error('Quest completion error:', error);
+      // Still complete the quest, just log the error
+      onComplete(completionData);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleFileUpload = async (file: File): Promise<any> => {
+    // Simulate upload progress
+    for (let i = 0; i <= 100; i += 10) {
+      setUploadProgress(i);
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
     
-    onComplete(completionData);
-    setIsSubmitting(false);
+    // In MVP, we'll store file metadata and create a data URL for images
+    const fileData = {
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      lastModified: file.lastModified,
+      uploadedAt: new Date().toISOString()
+    };
+
+    // For images, create a preview URL
+    if (file.type.startsWith('image/')) {
+      fileData.preview = URL.createObjectURL(file);
+    }
+
+    return fileData;
+  };
+
+  const handleAudioRecording = async () => {
+    if (!isRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        const audioChunks: BlobPart[] = [];
+
+        mediaRecorder.ondataavailable = (event) => {
+          audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+          const audioFile = new File([audioBlob], 'voice-message.wav', { type: 'audio/wav' });
+          setCompletionData(audioFile);
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorderRef.current = mediaRecorder;
+        mediaRecorder.start();
+        setIsRecording(true);
+      } catch (error) {
+        console.error('Error accessing microphone:', error);
+        alert('Could not access microphone. Please check permissions.');
+      }
+    } else {
+      if (mediaRecorderRef.current) {
+        mediaRecorderRef.current.stop();
+        setIsRecording(false);
+      }
+    }
   };
   
   const renderCompletionInput = () => {
@@ -49,35 +122,83 @@ export const QuestCompletion: React.FC<QuestCompletionProps> = ({
         return (
           <div className="space-y-4">
             <label className="block text-sm font-medium text-foreground">
-              Upload a photo:
+              Upload a photo, video, or document:
             </label>
             <div className="border-2 border-dashed border-border rounded-xl p-8 text-center">
-              <Upload size={48} className="mx-auto text-muted-foreground mb-4" />
+              <div className="flex justify-center gap-4 mb-4">
+                <Camera size={32} className="text-muted-foreground" />
+                <Video size={32} className="text-muted-foreground" />
+                <FileText size={32} className="text-muted-foreground" />
+              </div>
               <p className="text-muted-foreground mb-4">
-                Drag and drop a photo here, or click to browse
+                Drag and drop files here, or click to browse
+              </p>
+              <p className="text-xs text-muted-foreground mb-4">
+                Supports: Images, Videos, PDFs, Audio files (Max 10MB)
               </p>
               <input
+                ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/*,video/*,audio/*,.pdf,.doc,.docx"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) {
+                    if (file.size > 10 * 1024 * 1024) {
+                      alert('File size must be less than 10MB');
+                      return;
+                    }
                     setCompletionData(file);
                   }
                 }}
                 className="hidden"
-                id="photo-upload"
+                id="universal-upload"
               />
               <label
-                htmlFor="photo-upload"
-                className="inline-block px-4 py-2 bg-primary text-white rounded-lg cursor-pointer hover:bg-primary/90"
+                htmlFor="universal-upload"
+                className="inline-block px-4 py-2 bg-primary text-white rounded-lg cursor-pointer hover:bg-primary/90 mr-2"
               >
-                Choose Photo
+                Choose File
               </label>
+              <button
+                type="button"
+                onClick={handleAudioRecording}
+                className={`px-4 py-2 rounded-lg transition-colors ${
+                  isRecording 
+                    ? 'bg-red-500 text-white hover:bg-red-600' 
+                    : 'bg-blue-500 text-white hover:bg-blue-600'
+                }`}
+              >
+                <Mic size={16} className="inline mr-2" />
+                {isRecording ? 'Stop Recording' : 'Record Audio'}
+              </button>
+              
               {completionData && (
-                <p className="mt-2 text-sm text-green-600">
-                  ✓ Photo selected: {completionData.name}
-                </p>
+                <div className="mt-4 p-3 bg-green-50 rounded-lg">
+                  <p className="text-sm text-green-700">
+                    ✓ File selected: {completionData.name || 'Audio recording'}
+                  </p>
+                  {completionData.type?.startsWith('image/') && completionData.preview && (
+                    <img 
+                      src={completionData.preview} 
+                      alt="Preview" 
+                      className="mt-2 max-w-32 max-h-32 object-cover rounded"
+                    />
+                  )}
+                </div>
+              )}
+              
+              {uploadProgress > 0 && uploadProgress < 100 && (
+                <div className="mt-4">
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div 
+                      className="bg-primary h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Uploading... {uploadProgress}%
+                  </p>
+                </div>
               )}
             </div>
           </div>
@@ -90,19 +211,27 @@ export const QuestCompletion: React.FC<QuestCompletionProps> = ({
               Record your voice:
             </label>
             <div className="border border-border rounded-xl p-6 text-center">
-              <Mic size={48} className="mx-auto text-muted-foreground mb-4" />
+              <Mic size={48} className={`mx-auto mb-4 ${isRecording ? 'text-red-500 animate-pulse' : 'text-muted-foreground'}`} />
               <p className="text-muted-foreground mb-4">
-                Click to start recording your message
+                {isRecording ? 'Recording... Click to stop' : 'Click to start recording your message'}
               </p>
               <button
-                onClick={() => {
-                  // Simplified: just mark as recorded for MVP
-                  setCompletionData('voice_message_recorded');
-                }}
-                className="px-6 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+                onClick={handleAudioRecording}
+                className={`px-6 py-2 rounded-lg transition-colors ${
+                  isRecording 
+                    ? 'bg-red-500 text-white hover:bg-red-600' 
+                    : completionData 
+                      ? 'bg-green-500 text-white' 
+                      : 'bg-blue-500 text-white hover:bg-blue-600'
+                }`}
               >
-                {completionData ? '✓ Recorded' : 'Start Recording'}
+                {isRecording ? 'Stop Recording' : completionData ? '✓ Recorded' : 'Start Recording'}
               </button>
+              {completionData && !isRecording && (
+                <p className="mt-2 text-sm text-green-600">
+                  Voice message ready to send! 🎤
+                </p>
+              )}
             </div>
           </div>
         );
@@ -168,17 +297,19 @@ export const QuestCompletion: React.FC<QuestCompletionProps> = ({
   };
   
   const canSubmit = () => {
+    if (isSubmitting || isRecording) return false;
+    
     switch (quest.completionType) {
       case 'text':
         return completionData && completionData.trim().length > 0;
       case 'photo':
-        return completionData instanceof File;
       case 'audio':
+        return completionData && (completionData instanceof File || typeof completionData === 'object');
       case 'choice':
       case 'action':
         return !!completionData;
       default:
-        return false;
+        return !!completionData;
     }
   };
   
