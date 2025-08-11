@@ -86,7 +86,6 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
             </label>
             <input
               type="password"
-              autoComplete="current-password"
               value={code}
               onChange={(e) => {
                 setCode(e.target.value.replace(/\D/g, '').slice(0, 4));

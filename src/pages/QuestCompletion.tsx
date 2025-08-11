@@ -4,6 +4,8 @@ import { motion } from 'motion/react';
 import { ArrowLeft, Upload, Send, Heart, Gift } from 'lucide-react';
 import { useCurrencyStore } from '@/store/currencyStore';
 import { katEngine } from '@/services/katEngine';
+import { getStorageService } from '@/services/firebaseStorage';
+import { MakeWebhook } from '@/services/makeWebhook';
 
 interface Quest {
   id: string;
@@ -17,10 +19,11 @@ interface Quest {
 const QuestCompletion = () => {
   const { questId } = useParams();
   const navigate = useNavigate();
-  const { addCoins } = useCurrencyStore();
+  const { earnCoins } = useCurrencyStore();
   
   const [quest, setQuest] = useState<Quest | null>(null);
   const [response, setResponse] = useState('');
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -34,67 +37,177 @@ const QuestCompletion = () => {
     console.log('📊 Component State:', { isGenerating, isCompleted, quest: !!quest });
     console.groupEnd();
     
-    // Generate AI quest for birthday
-    const generateBirthdayQuest = async () => {
-      if (questId?.includes('birthday') || questId?.includes('ai_quest')) {
-        console.log('🎂 GENERATING BIRTHDAY QUEST for:', questId);
-        setIsGenerating(true);
+    const loadQuest = async () => {
+      if (!questId) return;
+      
+      // First, try to get quest from localStorage (where generated quests are temporarily stored)
+      const storedQuest = localStorage.getItem(`quest_${questId}`);
+      console.log('🔍 Looking for quest in localStorage with key:', `quest_${questId}`);
+      console.log('📦 Found stored quest:', storedQuest ? 'YES' : 'NO');
+      
+      if (storedQuest) {
         try {
-          const aiQuest = await katEngine.generateQuest(
-            'intimate',
-            'romantic', 
-            {
-              eventType: 'birthday-2025',
-              eventName: "Kat's Birthday Celebration",
-              isSpecialEvent: true,
-              isBirthday: true,
-              personalityProfile: 'ultimate_kat_analysis'
-            }
-          );
-          
-          if (aiQuest) {
-            setQuest({
-              id: aiQuest.id,
-              title: aiQuest.title,
-              description: aiQuest.description,
-              question: aiQuest.question,
-              hints: aiQuest.hints || [],
-              base_coins: aiQuest.base_coins || 500
-            });
-          }
-        } catch (error) {
-          console.error('Failed to generate birthday quest:', error);
-          // Fallback to static quest
+          const parsedQuest = JSON.parse(storedQuest);
+          console.log('✅ Found quest in localStorage:', parsedQuest);
           setQuest({
-            id: 'birthday_fallback',
-            title: "🎂 Birthday Princess Quest",
-            description: "Happy Birthday, my beautiful princess! This is your special day.",
-            question: "Tell me about the best part of your birthday, princess!",
-            hints: ["Share what made you happiest today!", "Tell me about your favorite birthday moment!"],
-            base_coins: 500
+            id: parsedQuest.id,
+            title: parsedQuest.title,
+            description: parsedQuest.description,
+            question: parsedQuest.question,
+            hints: parsedQuest.hints || [],
+            base_coins: parsedQuest.base_coins || parsedQuest.baseCoins || 50
           });
-        } finally {
-          setIsGenerating(false);
+          return;
+        } catch (error) {
+          console.error('Failed to parse stored quest:', error);
         }
       }
+      
+      // If no quest found in localStorage, show quest not found
+      console.log('❌ Quest not found in storage:', questId);
+      console.log('💾 Available localStorage keys:', Object.keys(localStorage).filter(key => key.startsWith('quest_')));
     };
     
-    generateBirthdayQuest();
+    loadQuest();
   }, [questId]);
 
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    setUploadedFiles(prev => [...prev, ...files]);
+  };
+
+  const removeFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async () => {
-    if (!response.trim() || isSubmitting) return;
+    if ((!response.trim() && uploadedFiles.length === 0) || isSubmitting) return;
     
     setIsSubmitting(true);
     
-    // Simulate submission delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    // Award coins
-    addCoins(quest?.base_coins || 500);
-    
-    setIsCompleted(true);
-    setIsSubmitting(false);
+    try {
+      const storageService = getStorageService();
+      let uploadResults = [];
+
+      // SKIP Firebase Storage - save files directly to localStorage for instant submission
+      if (uploadedFiles.length > 0) {
+        console.log('💾 Saving files to localStorage (instant)...');
+        try {
+          const base64Files = await Promise.all(
+            uploadedFiles.map(async (file) => {
+              return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({
+                  name: file.name,
+                  size: file.size,
+                  type: file.type,
+                  data: reader.result,
+                  savedAt: new Date().toISOString()
+                });
+                reader.readAsDataURL(file);
+              });
+            })
+          );
+          
+          // Store files in localStorage immediately
+          localStorage.setItem(`quest_files_${quest?.id}`, JSON.stringify(base64Files));
+          console.log('✅ Files saved instantly to localStorage');
+          
+          uploadResults = base64Files.map(file => ({
+            url: 'localStorage',
+            filename: file.name,
+            size: file.size,
+            type: file.type,
+            uploadedAt: file.savedAt
+          }));
+        } catch (error) {
+          console.error('Failed to save files:', error);
+          uploadResults = [];
+        }
+      }
+
+      // Prepare submission data
+      const submissionData = {
+        questId: quest?.id,
+        textResponse: response,
+        uploadedFiles: uploadResults.map(result => ({
+          url: result.url,
+          filename: result.filename,
+          size: result.size,
+          type: result.type,
+          uploadedAt: result.uploadedAt
+        })),
+        localFiles: uploadedFiles.map(file => ({
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          lastModified: file.lastModified
+        })),
+        submittedAt: new Date().toISOString()
+      };
+
+      // Store submission metadata in localStorage
+      localStorage.setItem(`quest_submission_${quest?.id}`, JSON.stringify(submissionData));
+      
+      console.log('📁 Quest submission completed:', submissionData);
+
+      // ALSO send to Make.com webhook instantly (non-blocking)
+      try {
+        const webhook = new MakeWebhook();
+        webhook.sendQuestSubmission(quest?.id || 'unknown', submissionData)
+          .then((success) => {
+            if (success) {
+              console.log('☁️ Quest sent to Make.com webhook successfully!');
+            } else {
+              console.log('⚠️ Webhook failed (localStorage still saved)');
+            }
+          })
+          .catch(() => console.log('⚠️ Webhook error (localStorage still saved)'));
+      } catch (error) {
+        console.log('⚠️ Webhook unavailable (localStorage still saved)');
+      }
+
+      // Verify the submission was stored
+      const storedSubmission = localStorage.getItem(`quest_submission_${quest?.id}`);
+      if (storedSubmission) {
+        console.log('✅ Submission verified in localStorage');
+        console.log('📊 Stored data size:', storedSubmission.length, 'characters');
+      } else {
+        console.error('❌ Submission not found in localStorage!');
+      }
+
+      // Award coins
+      const coinAmount = quest?.base_coins || 500;
+      const questTitle = quest?.title || 'Quest Completion';
+      
+      console.log('💰 Awarding coins:', { amount: coinAmount, source: questTitle });
+      earnCoins(coinAmount, questTitle, 'Quest completed successfully!');
+      
+      console.log('✅ Quest submission successful!');
+      
+      // Log all quest-related localStorage keys for debugging
+      const questKeys = Object.keys(localStorage).filter(key => 
+        key.startsWith('quest_') || key.includes(quest?.id || '')
+      );
+      console.log('🔍 All quest-related localStorage keys:', questKeys);
+      
+      setIsCompleted(true);
+    } catch (error) {
+      console.error('❌ Failed to submit quest:', error);
+      console.error('Error details:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
+        questId: quest?.id,
+        hasResponse: !!response.trim(),
+        fileCount: uploadedFiles.length
+      });
+      
+      // Show more specific error message
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      alert(`Failed to submit quest: ${errorMessage}. Please try again.`);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isGenerating) {
@@ -224,14 +337,74 @@ const QuestCompletion = () => {
         <div className="bg-white/90 rounded-2xl p-6 shadow-lg">
           <h3 className="text-xl font-semibold text-pink-800 mb-4">Your Response</h3>
           
-          <textarea
-            value={response}
-            onChange={(e) => setResponse(e.target.value)}
-            placeholder="Share your thoughts, upload descriptions, or tell me about your creation..."
-            className="w-full h-32 p-4 border border-pink-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-transparent"
-          />
+          {/* Text Response */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-pink-700 mb-2">
+              Text Response
+            </label>
+            <textarea
+              value={response}
+              onChange={(e) => setResponse(e.target.value)}
+              placeholder="Share your thoughts, describe your creation, or tell me about your experience..."
+              className="w-full h-32 p-4 border border-pink-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-transparent"
+            />
+          </div>
+
+          {/* File Upload */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-pink-700 mb-2">
+              Upload Files (Photos, Videos, PDFs, Documents)
+            </label>
+            <div className="border-2 border-dashed border-pink-300 rounded-xl p-6 text-center hover:border-pink-400 transition-colors">
+              <input
+                type="file"
+                multiple
+                accept="image/*,video/*,.pdf,.txt,.doc,.docx,.zip,.rar"
+                onChange={handleFileUpload}
+                className="hidden"
+                id="file-upload"
+              />
+              <label htmlFor="file-upload" className="cursor-pointer">
+                <Upload size={32} className="mx-auto text-pink-400 mb-2" />
+                <p className="text-pink-600 font-medium">Click to upload files</p>
+                <p className="text-pink-500 text-sm mt-1">
+                  Supports: Images, Videos, PDFs, Documents, Archives
+                </p>
+              </label>
+            </div>
+
+            {/* Uploaded Files List */}
+            {uploadedFiles.length > 0 && (
+              <div className="mt-4 space-y-2">
+                <h4 className="text-sm font-medium text-pink-700">Uploaded Files:</h4>
+                {uploadedFiles.map((file, index) => (
+                  <div key={index} className="flex items-center justify-between bg-pink-50 p-3 rounded-lg border border-pink-200">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-pink-200 rounded-lg flex items-center justify-center">
+                        {file.type.startsWith('image/') ? '🖼️' : 
+                         file.type.startsWith('video/') ? '🎥' : 
+                         file.type.includes('pdf') ? '📄' : '📎'}
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-pink-800">{file.name}</p>
+                        <p className="text-xs text-pink-600">
+                          {(file.size / 1024 / 1024).toFixed(2)} MB
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => removeFile(index)}
+                      className="text-pink-400 hover:text-pink-600 transition-colors"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
           
-          <div className="flex gap-3 mt-4">
+          <div className="flex gap-3">
             <button
               onClick={() => navigate('/quests')}
               className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors"
@@ -240,7 +413,7 @@ const QuestCompletion = () => {
             </button>
             <button
               onClick={handleSubmit}
-              disabled={!response.trim() || isSubmitting}
+              disabled={(!response.trim() && uploadedFiles.length === 0) || isSubmitting}
               className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
@@ -251,7 +424,7 @@ const QuestCompletion = () => {
               ) : (
                 <div className="flex items-center justify-center gap-2">
                   <Send size={18} />
-                  Complete Quest
+                  Complete Quest ({response.trim() || uploadedFiles.length > 0 ? 'Ready' : 'Add Response'})
                 </div>
               )}
             </button>

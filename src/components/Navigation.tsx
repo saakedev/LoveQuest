@@ -31,18 +31,16 @@ export default function Navigation({ className = "" }: NavigationProps) {
   const currentPage = getCurrentPage();
 
   const handleNavigation = (item: typeof navItems[0]) => {
+    console.log('[NAV_AUDIT] Navigation button clicked:', item.label, 'to', item.path);
+    
     logger.userAction(`Navigate to ${item.label}`, 'Navigation', { 
       from: currentPage, 
       to: item.id, 
       path: item.path 
     });
     
-    // Ensure navigation always works by using replace for same page
-    if (currentPage === item.id) {
-      navigate(item.path, { replace: true });
-    } else {
-      navigate(item.path);
-    }
+    // BULLETPROOF NAVIGATION - Direct navigate, no complex logic
+    navigate(item.path);
   };
 
   return (

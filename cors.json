@@ -1,0 +1,19 @@
+[
+  {
+    "origin": ["https://lovequestkat.web.app", "https://lovequestkat.firebaseapp.com", "http://localhost:5173", "http://localhost:3000"],
+    "method": ["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"],
+    "maxAgeSeconds": 3600,
+    "responseHeader": [
+      "Content-Type", 
+      "Authorization", 
+      "Content-Length", 
+      "User-Agent", 
+      "X-Requested-With",
+      "Access-Control-Allow-Origin",
+      "Access-Control-Allow-Methods",
+      "Access-Control-Allow-Headers",
+      "Access-Control-Max-Age",
+      "x-goog-resumable"
+    ]
+  }
+]

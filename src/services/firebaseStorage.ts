@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getStorage, ref, uploadBytes, getDownloadURL, listAll, deleteObject } from 'firebase/storage';
 import { UserProfile } from '@/components/ProfileAuth';
+import { ServerUploadService } from './serverUploadService';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBvOsrGai3_Hbmq4cOHiGgLJzMgEOHyLiA",
@@ -25,9 +26,11 @@ export interface UploadResult {
 
 export class FirebaseStorageService {
   private profile: UserProfile;
+  private serverUploadService: ServerUploadService;
 
   constructor(profile: UserProfile) {
     this.profile = profile;
+    this.serverUploadService = new ServerUploadService(profile);
   }
 
   // Upload quest response (text, image, audio, video)
@@ -44,16 +47,31 @@ export class FirebaseStorageService {
     const filename = `${questId}_${timestamp}.${fileExtension}`;
     const storagePath = `${userFolder}/${this.profile.code}/${filename}`;
     
+    console.log('🔄 Starting upload:', { questId, filename, storagePath, fileSize: file.size });
+    
     try {
-      // Upload file
+      // Try direct Firebase Storage upload first
       const storageRef = ref(storage, storagePath);
-      const snapshot = await uploadBytes(storageRef, file);
+      
+      // Add custom metadata to help with CORS
+      const metadata = {
+        customMetadata: {
+          'questId': questId,
+          'uploadedBy': this.profile.name,
+          'userCode': this.profile.code
+        }
+      };
+      
+      const snapshot = await uploadBytes(storageRef, file, metadata);
+      console.log('✅ Direct upload successful:', snapshot.metadata.fullPath);
+      
       const downloadURL = await getDownloadURL(snapshot.ref);
+      console.log('✅ Download URL obtained:', downloadURL);
       
       // Also save metadata and text response if provided
       if (responseText) {
         const metadataPath = `${userFolder}/${this.profile.code}/metadata/${questId}_${timestamp}.json`;
-        const metadata = {
+        const metadataObj = {
           questId,
           responseText,
           uploadedAt: timestamp,
@@ -62,11 +80,12 @@ export class FirebaseStorageService {
           userProfile: this.profile.name
         };
         
-        const metadataBlob = new Blob([JSON.stringify(metadata, null, 2)], { 
+        const metadataBlob = new Blob([JSON.stringify(metadataObj, null, 2)], { 
           type: 'application/json' 
         });
         const metadataRef = ref(storage, metadataPath);
         await uploadBytes(metadataRef, metadataBlob);
+        console.log('✅ Metadata saved:', metadataPath);
       }
       
       return {
@@ -78,8 +97,50 @@ export class FirebaseStorageService {
         uploadedAt: new Date()
       };
     } catch (error) {
-      console.error('Upload failed:', error);
-      throw new Error('Failed to upload quest response');
+      console.error('❌ Direct upload failed:', error);
+      
+      // Check if it's a CORS error and try server-side upload as fallback
+      if (error instanceof Error && (
+        error.message.includes('CORS') || 
+        error.message.includes('cors') ||
+        error.message.includes('access control') ||
+        error.message.includes('preflight')
+      )) {
+        console.log('🔄 CORS error detected, trying server-side upload...');
+        
+        try {
+          const serverResult = await this.serverUploadService.uploadQuestResponse(
+            questId, 
+            file, 
+            responseText
+          );
+          
+          console.log('✅ Server-side upload successful as CORS fallback');
+          
+          return {
+            url: serverResult.url,
+            path: serverResult.path,
+            filename: serverResult.fileName,
+            size: serverResult.size,
+            type: serverResult.type,
+            uploadedAt: new Date(serverResult.uploadedAt)
+          };
+        } catch (serverError) {
+          console.error('❌ Server-side upload also failed:', serverError);
+          throw new Error(`Both direct and server-side uploads failed. CORS: ${error.message}, Server: ${serverError instanceof Error ? serverError.message : 'Unknown error'}`);
+        }
+      }
+      
+      // Provide more specific error information for non-CORS errors
+      if (error instanceof Error) {
+        if (error.message.includes('permission')) {
+          throw new Error('Permission denied: Check Firebase Storage security rules');
+        } else if (error.message.includes('network')) {
+          throw new Error('Network error: Please check your internet connection');
+        }
+      }
+      
+      throw new Error(`Upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
 

@@ -371,6 +371,167 @@ exports.healthCheck = onRequest((request, response) => {
   });
 });
 
+// Server-side upload endpoint to bypass CORS issues
+exports.uploadQuestResponse = onCall(async (request) => {
+  const startTime = Date.now();
+  const requestId = `upload_${startTime}_${Math.random().toString(36).substring(2, 8)}`;
+  
+  try {
+    const { questId, fileData, fileName, fileType, responseText, userProfile } = request.data;
+    
+    logger.info("🔄 SERVER-SIDE UPLOAD STARTED", {
+      requestId,
+      questId,
+      fileName,
+      fileType,
+      hasResponseText: !!responseText,
+      userProfile: userProfile?.name || 'unknown',
+      timestamp: new Date().toISOString()
+    });
+    
+    // Validate required fields
+    if (!questId || !fileData || !fileName) {
+      throw new Error("Missing required fields: questId, fileData, or fileName");
+    }
+    
+    // Decode base64 file data
+    const buffer = Buffer.from(fileData, 'base64');
+    
+    // Determine storage path based on user profile
+    const userFolder = userProfile?.mode === 'intimate' ? 'kat_responses' : 'guest_responses';
+    const userCode = userProfile?.code || '0812';
+    const timestamp = new Date().toISOString();
+    const storagePath = `${userFolder}/${userCode}/${questId}_${timestamp}_${fileName}`;
+    
+    logger.info("📁 STORAGE PATH DETERMINED", {
+      requestId,
+      userFolder,
+      userCode,
+      storagePath,
+      bufferSize: buffer.length
+    });
+    
+    // Upload to Firebase Storage using Admin SDK
+    const bucket = admin.storage().bucket();
+    const file = bucket.file(storagePath);
+    
+    // Upload with metadata
+    await file.save(buffer, {
+      metadata: {
+        contentType: fileType,
+        metadata: {
+          questId: questId,
+          uploadedBy: userProfile?.name || 'unknown',
+          userCode: userCode,
+          originalFileName: fileName,
+          uploadedAt: timestamp
+        }
+      }
+    });
+    
+    logger.info("✅ FILE UPLOADED TO STORAGE", {
+      requestId,
+      storagePath,
+      fileSize: buffer.length
+    });
+    
+    // Get download URL
+    const [downloadURL] = await file.getSignedUrl({
+      action: 'read',
+      expires: '03-09-2491' // Far future date
+    });
+    
+    logger.info("🔗 DOWNLOAD URL GENERATED", {
+      requestId,
+      downloadURL: downloadURL.substring(0, 100) + '...'
+    });
+    
+    // Save metadata if response text provided
+    let metadataPath = null;
+    if (responseText) {
+      metadataPath = `${userFolder}/${userCode}/metadata/${questId}_${timestamp}.json`;
+      const metadata = {
+        questId,
+        responseText,
+        uploadedAt: timestamp,
+        fileUrl: downloadURL,
+        fileName,
+        userProfile: userProfile?.name || 'unknown'
+      };
+      
+      const metadataFile = bucket.file(metadataPath);
+      await metadataFile.save(JSON.stringify(metadata, null, 2), {
+        metadata: {
+          contentType: 'application/json'
+        }
+      });
+      
+      logger.info("📝 METADATA SAVED", {
+        requestId,
+        metadataPath
+      });
+    }
+    
+    // Store upload record in Firestore
+    await admin.firestore().collection('quest_uploads').add({
+      questId,
+      fileName,
+      fileType,
+      storagePath,
+      downloadURL,
+      responseText: responseText || null,
+      userProfile: userProfile || null,
+      uploadedAt: admin.firestore.FieldValue.serverTimestamp(),
+      requestId,
+      metadataPath
+    });
+    
+    const endTime = Date.now();
+    const totalDuration = endTime - startTime;
+    
+    logger.info("🎉 UPLOAD COMPLETE", {
+      requestId,
+      questId,
+      fileName,
+      storagePath,
+      downloadURL: downloadURL.substring(0, 100) + '...',
+      duration: `${totalDuration}ms`,
+      success: true
+    });
+    
+    return {
+      success: true,
+      url: downloadURL,
+      path: storagePath,
+      fileName,
+      size: buffer.length,
+      type: fileType,
+      uploadedAt: new Date().toISOString(),
+      requestId
+    };
+    
+  } catch (error) {
+    const endTime = Date.now();
+    const totalDuration = endTime - startTime;
+    
+    logger.error("❌ UPLOAD FAILED", {
+      requestId,
+      error: error.message,
+      stack: error.stack,
+      duration: `${totalDuration}ms`,
+      requestData: {
+        questId: request.data?.questId,
+        fileName: request.data?.fileName,
+        fileType: request.data?.fileType,
+        hasFileData: !!request.data?.fileData,
+        userProfile: request.data?.userProfile?.name
+      }
+    });
+    
+    throw new Error(`Upload failed: ${error.message}`);
+  }
+});
+
 // REAL AI QUEST GENERATION - Using sophisticated KAT_ENGINE logic
 exports.generateQuest = onCall(async (request) => {
   const startTime = Date.now();

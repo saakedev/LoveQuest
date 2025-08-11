@@ -10,7 +10,12 @@ import {
   Lock,
   CheckCircle,
   AlertCircle,
-  Sparkles
+  Sparkles,
+  Sun,
+  Zap,
+  Gift,
+  Play,
+  Info
 } from 'lucide-react';
 import { Quest } from '@/store/questStore';
 import { formatDistanceToNow, isAfter, isBefore } from 'date-fns';
@@ -34,30 +39,62 @@ export const ScheduledQuestCard: React.FC<ScheduledQuestCardProps> = ({
   const getQuestTypeIcon = () => {
     switch (quest.type) {
       case 'daily':
-        return <Calendar className="w-4 h-4" />;
+        return <Sun className="w-5 h-5" />;
       case 'weekly':
-        return <Star className="w-4 h-4" />;
+        return <Calendar className="w-5 h-5" />;
       case 'special_event':
       case 'anniversary':
       case 'birthday':
-        return <Sparkles className="w-4 h-4" />;
+        return <Sparkles className="w-5 h-5" />;
       default:
-        return <Heart className="w-4 h-4" />;
+        return <Heart className="w-5 h-5" />;
     }
   };
 
   const getQuestTypeColor = () => {
     switch (quest.type) {
       case 'daily':
-        return 'from-blue-500 to-blue-600';
+        return 'from-orange-400 to-yellow-500';
       case 'weekly':
-        return 'from-purple-500 to-purple-600';
+        return 'from-purple-500 to-indigo-600';
       case 'special_event':
       case 'anniversary':
       case 'birthday':
         return 'from-pink-500 to-rose-500';
       default:
         return 'from-gray-500 to-gray-600';
+    }
+  };
+
+  const getQuestTypeBg = () => {
+    switch (quest.type) {
+      case 'daily':
+        return 'bg-gradient-to-br from-orange-50 to-yellow-50';
+      case 'weekly':
+        return 'bg-gradient-to-br from-purple-50 to-indigo-50';
+      case 'special_event':
+      case 'anniversary':
+      case 'birthday':
+        return 'bg-gradient-to-br from-pink-50 to-rose-50';
+      default:
+        return 'bg-gradient-to-br from-gray-50 to-gray-100';
+    }
+  };
+
+  const getQuestTypeLabel = () => {
+    switch (quest.type) {
+      case 'daily':
+        return 'Daily Quest';
+      case 'weekly':
+        return 'Weekly Quest';
+      case 'special_event':
+        return 'Special Event';
+      case 'anniversary':
+        return 'Anniversary';
+      case 'birthday':
+        return 'Birthday';
+      default:
+        return 'Quest';
     }
   };
 
@@ -120,53 +157,83 @@ export const ScheduledQuestCard: React.FC<ScheduledQuestCardProps> = ({
     }
   };
 
+  const isDisabled = quest.status === 'locked' || quest.status === 'expired';
+  const isCompleted = quest.status === 'completed';
+
   return (
     <motion.div
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      className={`relative overflow-hidden rounded-2xl bg-white shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 ${className}`}
+      whileHover={!isDisabled && !isCompleted ? { y: -4, scale: 1.02 } : {}}
+      className={`relative overflow-hidden rounded-3xl shadow-lg border transition-all duration-300 ${
+        isDisabled 
+          ? 'bg-gray-50 border-gray-200 opacity-60' 
+          : isCompleted
+          ? 'bg-green-50 border-green-200'
+          : `${getQuestTypeBg()} border-white shadow-xl hover:shadow-2xl`
+      } ${className}`}
     >
-      {/* Quest Type Badge */}
-      <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${getQuestTypeColor()}`} />
-      
-      {/* NSFW Indicator */}
-      {quest.isNsfw && (
-        <div className="absolute top-3 right-3 px-2 py-1 bg-rose-100 text-rose-600 text-xs font-medium rounded-full">
-          18+
+      {/* Animated Quest Type Header */}
+      <div className={`relative h-16 bg-gradient-to-r ${getQuestTypeColor()} overflow-hidden`}>
+        {/* Animated background pattern */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute -top-2 -right-2 w-8 h-8 bg-white rounded-full animate-pulse"></div>
+          <div className="absolute top-4 right-8 w-4 h-4 bg-white rounded-full animate-pulse delay-300"></div>
+          <div className="absolute top-8 right-16 w-6 h-6 bg-white rounded-full animate-pulse delay-700"></div>
         </div>
-      )}
-
-      {/* Status Icon */}
-      <div className="absolute top-3 left-3">
-        {getStatusIcon()}
+        
+        <div className="relative flex items-center justify-between h-full px-6">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
+              {getQuestTypeIcon()}
+            </div>
+            <div>
+              <h4 className="text-white font-bold text-lg">{getQuestTypeLabel()}</h4>
+              <p className="text-white/80 text-sm">
+                {quest.type === 'daily' ? '☀️ Fresh daily challenge' : 
+                 quest.type === 'weekly' ? '📅 Weekly adventure' : 
+                 '⭐ Special experience'}
+              </p>
+            </div>
+          </div>
+          
+          {/* Status Badge */}
+          <div className="flex items-center gap-2">
+            {quest.isNsfw && (
+              <div className="px-2 py-1 bg-white/20 text-white text-xs font-medium rounded-full backdrop-blur-sm">
+                18+
+              </div>
+            )}
+            {getStatusIcon()}
+          </div>
+        </div>
       </div>
 
-      <div className="p-6 pt-8">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2">
-              {getQuestTypeIcon()}
-              <span className="text-sm font-medium text-gray-600 capitalize">
-                {quest.type.replace('_', ' ')}
+      <div className="p-6">
+        {/* Quest Content */}
+        <div className="mb-6">
+          {quest.specialEvent && (
+            <div className="flex items-center gap-2 mb-3">
+              <Gift className="w-4 h-4 text-pink-500" />
+              <span className="text-sm bg-gradient-to-r from-pink-500 to-rose-500 bg-clip-text text-transparent font-semibold">
+                {quest.specialEvent}
               </span>
-              {quest.specialEvent && (
-                <span className="text-xs bg-gradient-to-r from-pink-500 to-rose-500 text-white px-2 py-1 rounded-full">
-                  {quest.specialEvent}
-                </span>
-              )}
             </div>
-            
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 leading-tight">
-              {quest.title}
-            </h3>
-            
-            <p className="text-gray-600 text-sm line-clamp-2">
-              {quest.description}
-            </p>
-          </div>
+          )}
+          
+          <h3 className={`text-xl font-bold mb-3 leading-tight ${
+            isDisabled ? 'text-gray-400' : 'text-gray-900'
+          }`}>
+            {quest.title}
+          </h3>
+          
+          <p className={`text-sm leading-relaxed ${
+            isDisabled ? 'text-gray-400' : 'text-gray-600'
+          }`}>
+            {quest.description}
+          </p>
         </div>
 
         {/* Quest Stats */}

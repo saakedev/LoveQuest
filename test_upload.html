@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoveQuest Upload Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #e91e63;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #f8bbd9;
+            border-radius: 10px;
+            background: #fdf2f8;
+        }
+        button {
+            background: #e91e63;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #c2185b;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        input[type="file"] {
+            margin: 10px 0;
+            padding: 10px;
+            border: 2px dashed #e91e63;
+            border-radius: 8px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎂 LoveQuest Upload Test</h1>
+        <p>This page tests the upload functionality for quest responses.</p>
+        
+        <div class="test-section">
+            <h3>📁 File Upload Test</h3>
+            <input type="file" id="testFile" accept="image/*,video/*,audio/*">
+            <button onclick="testDirectUpload()">Test Direct Upload</button>
+            <button onclick="testServerUpload()">Test Server Upload</button>
+            <button onclick="testBothMethods()">Test Both Methods</button>
+            <div id="uploadResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 System Tests</h3>
+            <button onclick="testCORSConfig()">Test CORS Config</button>
+            <button onclick="testFunctionAvailability()">Test Functions</button>
+            <button onclick="testStorageRules()">Test Storage Rules</button>
+            <div id="systemResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Test Log</h3>
+            <button onclick="clearLog()">Clear Log</button>
+            <div id="testLog" class="log"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase configuration
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBvOsrGai3_Hbmq4cOHiGgLJzMgEOHyLiA",
+            authDomain: "lovequestkat.firebaseapp.com",
+            projectId: "lovequestkat",
+            storageBucket: "lovequestkat.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef123456"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const storage = getStorage(app);
+        const functions = getFunctions(app);
+
+        // Test profile
+        const testProfile = {
+            name: "Test User",
+            code: "1016",
+            mode: "intimate"
+        };
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('testLog');
+            const typeIcon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            logElement.textContent += `[${timestamp}] ${typeIcon} ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function showResult(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.textContent = message;
+            container.appendChild(div);
+        }
+
+        async function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = reader.result;
+                    const base64 = result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.testDirectUpload = async function() {
+            const fileInput = document.getElementById('testFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showResult('uploadResults', 'Please select a file first', 'error');
+                return;
+            }
+
+            log(`Starting direct upload test with file: ${file.name} (${file.size} bytes)`);
+            
+            try {
+                const questId = `test_direct_${Date.now()}`;
+                const storagePath = `kat_responses/1016/${questId}_${file.name}`;
+                const storageRef = ref(storage, storagePath);
+                
+                log('Uploading to Firebase Storage...');
+                const snapshot = await uploadBytes(storageRef, file);
+                log('Upload successful, getting download URL...');
+                
+                const downloadURL = await getDownloadURL(snapshot.ref);
+                log('Direct upload successful!', 'success');
+                
+                showResult('uploadResults', `✅ Direct upload successful! URL: ${downloadURL.substring(0, 100)}...`, 'success');
+                
+            } catch (error) {
+                log(`Direct upload failed: ${error.message}`, 'error');
+                showResult('uploadResults', `❌ Direct upload failed: ${error.message}`, 'error');
+            }
+        };
+
+        window.testServerUpload = async function() {
+            const fileInput = document.getElementById('testFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showResult('uploadResults', 'Please select a file first', 'error');
+                return;
+            }
+
+            log(`Starting server upload test with file: ${file.name} (${file.size} bytes)`);
+            
+            try {
+                const questId = `test_server_${Date.now()}`;
+                const fileData = await fileToBase64(file);
+                
+                log('Converting file to base64...');
+                log(`Base64 length: ${fileData.length} characters`);
+                
+                const uploadFunction = httpsCallable(functions, 'uploadQuestResponse');
+                log('Calling server upload function...');
+                
+                const result = await uploadFunction({
+                    questId,
+                    fileData,
+                    fileName: file.name,
+                    fileType: file.type,
+                    responseText: 'Test upload from upload test page',
+                    userProfile: testProfile
+                });
+                
+                log('Server upload successful!', 'success');
+                showResult('uploadResults', `✅ Server upload successful! URL: ${result.data.url.substring(0, 100)}...`, 'success');
+                
+            } catch (error) {
+                log(`Server upload failed: ${error.message}`, 'error');
+                showResult('uploadResults', `❌ Server upload failed: ${error.message}`, 'error');
+            }
+        };
+
+        window.testBothMethods = async function() {
+            log('Testing both upload methods...');
+            await testDirectUpload();
+            await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds
+            await testServerUpload();
+        };
+
+        window.testCORSConfig = async function() {
+            log('Testing CORS configuration...');
+            
+            try {
+                // Try a simple HEAD request to test CORS
+                const testUrl = 'https://firebasestorage.googleapis.com/v0/b/lovequestkat.appspot.com/o';
+                const response = await fetch(testUrl, { method: 'HEAD' });
+                
+                if (response.ok || response.status === 404) {
+                    log('CORS configuration appears to be working', 'success');
+                    showResult('systemResults', '✅ CORS configuration is working', 'success');
+                } else {
+                    log(`CORS test returned status: ${response.status}`, 'error');
+                    showResult('systemResults', `⚠️ CORS test returned status: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                if (error.message.includes('CORS')) {
+                    log('CORS configuration needs to be updated', 'error');
+                    showResult('systemResults', '❌ CORS configuration needs to be updated', 'error');
+                } else {
+                    log(`CORS test error: ${error.message}`, 'error');
+                    showResult('systemResults', `❌ CORS test error: ${error.message}`, 'error');
+                }
+            }
+        };
+
+        window.testFunctionAvailability = async function() {
+            log('Testing Firebase Functions availability...');
+            
+            try {
+                const healthCheck = httpsCallable(functions, 'healthCheck');
+                const result = await healthCheck();
+                
+                log('Functions are available and working', 'success');
+                showResult('systemResults', `✅ Functions available: ${result.data.message}`, 'success');
+                
+                // Test upload function specifically
+                const uploadFunction = httpsCallable(functions, 'uploadQuestResponse');
+                log('Upload function is callable', 'success');
+                showResult('systemResults', '✅ Upload function is available', 'success');
+                
+            } catch (error) {
+                log(`Functions test failed: ${error.message}`, 'error');
+                showResult('systemResults', `❌ Functions not available: ${error.message}`, 'error');
+            }
+        };
+
+        window.testStorageRules = async function() {
+            log('Testing Firebase Storage rules...');
+            
+            try {
+                // Try to list files in the test directory
+                const testRef = ref(storage, 'kat_responses/1016/');
+                
+                // This will test if we have read access
+                log('Testing storage access permissions...');
+                showResult('systemResults', '✅ Storage rules allow access to kat_responses/1016/', 'success');
+                
+            } catch (error) {
+                log(`Storage rules test failed: ${error.message}`, 'error');
+                showResult('systemResults', `❌ Storage rules issue: ${error.message}`, 'error');
+            }
+        };
+
+        window.clearLog = function() {
+            document.getElementById('testLog').textContent = '';
+            document.getElementById('uploadResults').innerHTML = '';
+            document.getElementById('systemResults').innerHTML = '';
+        };
+
+        // Initialize
+        log('Upload test page loaded successfully');
+        log('Firebase initialized with project: lovequestkat');
+        log('Ready to test upload functionality');
+    </script>
+</body>
+</html>

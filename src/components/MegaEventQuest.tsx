@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Calendar, Clock, Star, Gift, Heart } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Star, Gift } from 'lucide-react';
 import { katEngine } from '@/services/katEngine';
 import { logger } from '@/utils/logger';
 
@@ -17,6 +18,7 @@ interface MegaEvent {
 }
 
 const MegaEventQuest = () => {
+  const navigate = useNavigate();
   const [currentEvent, setCurrentEvent] = useState<MegaEvent | null>(null);
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [isGenerating, setIsGenerating] = useState(false);
@@ -68,48 +70,19 @@ const MegaEventQuest = () => {
   };
 
   useEffect(() => {
-    const events: MegaEvent[] = [
-      {
-        id: 'birthday-2025',
-        name: "Kat's Birthday Celebration",
-        description: "The most special day of the year - celebrating the amazing princess!",
-        date: new Date('2025-08-12T00:00:00+07:00'), // Indonesia time
-        isActive: true, // FORCE ACTIVE FOR BIRTHDAY
-        questTitle: "🎂 Birthday Princess Mega Quest",
-        questDescription: "A special birthday quest designed just for you, with double coin rewards and exclusive content!",
-        coinReward: 500,
-        icon: '🎂'
-      },
-      {
-        id: 'anniversary-2025',
-        name: "2-Year Anniversary",
-        description: "Celebrating two incredible years together!",
-        date: new Date('2025-10-16T00:00:00+07:00'),
-        isActive: false,
-        questTitle: "💕 Anniversary Love Mega Quest",
-        questDescription: "A romantic journey through our two years of love, memories, and dreams for the future!",
-        coinReward: 1000,
-        icon: '💕'
-      },
-      {
-        id: 'christmas-2025',
-        name: "Christmas Together",
-        description: "Our first Christmas celebration!",
-        date: new Date('2025-12-25T00:00:00+07:00'),
-        isActive: false,
-        questTitle: "🎄 Christmas Magic Mega Quest",
-        questDescription: "Spreading holiday magic and love across the distance!",
-        coinReward: 750,
-        icon: '🎄'
-      }
-    ];
-
-    // CRITICAL FIX: FORCE BIRTHDAY EVENT ACTIVE FOR KAT'S BIRTHDAY
-    const now = new Date();
-    const birthday = events.find(e => e.id === 'birthday-2025')!;
+    // Initialize birthday event - only run once
+    const birthday: MegaEvent = {
+      id: 'birthday-2025',
+      name: "Kat's Birthday Celebration",
+      description: "The most special day of the year - celebrating the amazing princess!",
+      date: new Date('2025-08-12T00:00:00+07:00'), // Indonesia time
+      isActive: true, // FORCE ACTIVE FOR BIRTHDAY
+      questTitle: "🎂 Birthday Princess Mega Quest",
+      questDescription: "A special birthday quest designed just for you, with double coin rewards and exclusive content!",
+      coinReward: 500,
+      icon: '🎂'
+    };
     
-    // ALWAYS show birthday event as active (it's her birthday!)
-    birthday.isActive = true;
     setCurrentEvent(birthday);
     
     logger.info('BIRTHDAY_EVENT', '🎂 Birthday Event Activated for Kat\'s Special Day!', {
@@ -120,24 +93,7 @@ const MegaEventQuest = () => {
       forcedActive: true,
       reason: 'Birthday launch day - August 12, 2025'
     });
-    
-    return;
-
-    // Otherwise find the next upcoming event
-    const upcomingEvents = events
-      .filter(event => event.date > now)
-      .sort((a, b) => a.date.getTime() - b.date.getTime());
-
-    if (upcomingEvents.length > 0) {
-      const nextEvent = upcomingEvents[0];
-      
-      // Check if event is today (active)
-      const isToday = now.toDateString() === nextEvent.date.toDateString();
-      nextEvent.isActive = isToday;
-      
-      setCurrentEvent(nextEvent);
-    }
-  }, []);
+  }, []); // Empty dependency array - only run once
 
   useEffect(() => {
     if (!currentEvent) return;
@@ -153,8 +109,8 @@ const MegaEventQuest = () => {
           minutes: Math.floor((difference / 1000 / 60) % 60),
           seconds: Math.floor((difference / 1000) % 60)
         });
-      } else {
-        // Event is now active!
+      } else if (!currentEvent.isActive) {
+        // Event is now active! Only update if not already active
         setCurrentEvent(prev => prev ? { ...prev, isActive: true } : null);
       }
     };
@@ -162,7 +118,7 @@ const MegaEventQuest = () => {
     updateTimer();
     const timer = setInterval(updateTimer, 1000);
     return () => clearInterval(timer);
-  }, [currentEvent]);
+  }, [currentEvent?.date, currentEvent?.isActive]); // Fixed dependency array
 
   if (!currentEvent) {
     return (
@@ -324,20 +280,10 @@ const MegaEventQuest = () => {
         )}
       </div>
       
-      {/* Generated Quest Modal */}
+      {/* SIMPLE MEGA QUEST MODAL - NO COMPLEX EVENT HANDLING */}
       {generatedQuest && (
-        <motion.div
-          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          onClick={() => setGeneratedQuest(null)}
-        >
-          <motion.div
-            className="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto"
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
             <div className="text-center mb-6">
               <h2 className="text-2xl font-bold text-pink-800 mb-2">
                 {generatedQuest.title}
@@ -377,23 +323,47 @@ const MegaEventQuest = () => {
             
             <div className="flex gap-3 mt-6">
               <button
-                onClick={() => setGeneratedQuest(null)}
+                onClick={() => {
+                  console.log('🚪 Closing mega quest modal');
+                  setGeneratedQuest(null);
+                }}
                 className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors"
               >
                 Close
               </button>
               <button
-                onClick={() => {
-                  // Navigate to quest completion page
-                  window.location.href = `/quest/${generatedQuest.id}`;
+                onClick={async (e) => {
+                  // Prevent event bubbling
+                  e.stopPropagation();
+                  
+                  console.log('🎯 MEGA QUEST START BUTTON CLICKED!');
+                  console.log('📋 Quest ID:', generatedQuest.id);
+                  
+                  const questId = generatedQuest.id;
+                  
+                  // Store the quest in localStorage so QuestCompletion can find it
+                  localStorage.setItem(`quest_${questId}`, JSON.stringify(generatedQuest));
+                  console.log('💾 Stored mega quest in localStorage for:', questId);
+                  
+                  // Use bulletproof navigation system
+                  const { navigateToQuest } = await import('@/utils/navigationHelper');
+                  const success = await navigateToQuest(navigate, questId, () => {
+                    setGeneratedQuest(null);
+                  });
+                  
+                  if (!success) {
+                    console.error('❌ All navigation methods failed for quest:', questId);
+                    // Show user-friendly error
+                    alert('Navigation failed. Please try refreshing the page.');
+                  }
                 }}
                 className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all"
               >
                 Start Quest
               </button>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       )}
     </div>
   );

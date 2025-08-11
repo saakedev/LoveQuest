@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useCurrencyStore } from '../store/currencyStore';
 import { useQuestStore } from '../store/questStore';
+import QuestSubmissionViewer from '../components/QuestSubmissionViewer';
 
 const Test: React.FC = () => {
+  const [showSubmissionViewer, setShowSubmissionViewer] = useState(false);
   const { balance, earnCoins, spendCoins, getTransactionHistory } = useCurrencyStore();
   const { availableQuests, completeQuest } = useQuestStore();
   const transactions = getTransactionHistory();
@@ -24,9 +26,21 @@ const Test: React.FC = () => {
     }
   };
 
+  if (showSubmissionViewer) {
+    return <QuestSubmissionViewer />;
+  }
+
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">LoveQuest System Test</h1>
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-2xl font-bold">LoveQuest System Test</h1>
+        <button
+          onClick={() => setShowSubmissionViewer(true)}
+          className="bg-pink-500 text-white px-4 py-2 rounded hover:bg-pink-600 transition-colors"
+        >
+          View Quest Submissions
+        </button>
+      </div>
       
       <div className="mb-6">
         <h2 className="text-xl font-semibold mb-2">Currency System</h2>

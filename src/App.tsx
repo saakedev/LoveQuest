@@ -27,26 +27,26 @@ import { nemesisScoring } from "./utils/nemesisScoring";
 import { autoAudit } from "./utils/autoAudit";
 import "./utils/aestheticTest"; // Auto-runs aesthetic tests
 
-// Run comprehensive system analysis on app load
-setTimeout(async () => {
-  // Run auto-audit first
-  const auditReport = await autoAudit.runFullAudit();
-  
-  // Then run nemesis scoring
-  const coderScore = nemesisScoring.selfEvaluate(
-    "Navigation and Logging System Fix", 
-    ['BIRTHDAY_EVENT', 'LOGGING_SYSTEM', 'QUEST_SYSTEM', 'NAVIGATION_FIX']
-  );
-  const nemesisReview = nemesisScoring.nemesisReview("Navigation and Logging System Fix", coderScore);
-  nemesisScoring.generateReport();
-  
-  // Log system health
-  logger.info('SYSTEM_HEALTH', `Auto-audit complete: ${auditReport.systemHealth}`, {
-    totalIssues: auditReport.totalIssues,
-    criticalIssues: auditReport.criticalIssues,
-    nemesisScore: nemesisReview.nemesisScore
-  });
-}, 3000);
+// DISABLED FOR BIRTHDAY LAUNCH - No more annoying scoring logs
+// setTimeout(async () => {
+//   // Run auto-audit first
+//   const auditReport = await autoAudit.runFullAudit();
+//   
+//   // Then run nemesis scoring
+//   const coderScore = nemesisScoring.selfEvaluate(
+//     "Navigation and Logging System Fix", 
+//     ['BIRTHDAY_EVENT', 'LOGGING_SYSTEM', 'QUEST_SYSTEM', 'NAVIGATION_FIX']
+//   );
+//   const nemesisReview = nemesisScoring.nemesisReview("Navigation and Logging System Fix", coderScore);
+//   nemesisScoring.generateReport();
+//   
+//   // Log system health
+//   logger.info('SYSTEM_HEALTH', `Auto-audit complete: ${auditReport.systemHealth}`, {
+//     totalIssues: auditReport.totalIssues,
+//     criticalIssues: auditReport.criticalIssues,
+//     nemesisScore: nemesisReview.nemesisScore
+//   });
+// }, 3000);
 
 // Initialize preloading early
 initializePreloading();
@@ -127,11 +127,25 @@ const AppContent = () => {
       transitionState 
     });
     completeTransition();
-    // Navigate to home after transition
+    
+    // Only navigate to home if we're on the root path
+    // Allow quest pages and other pages to stay where they are
     setTimeout(() => {
-      logger.userAction('Auto Navigate to Home', 'App', { method: 'pushState' });
-      window.history.pushState({}, '', '/home');
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      const currentPath = location.pathname;
+      if (currentPath === '/') {
+        logger.userAction('Auto Navigate to Home', 'App', { 
+          method: 'pushState',
+          from: currentPath,
+          reason: 'Root path redirect'
+        });
+        window.history.pushState({}, '', '/home');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      } else {
+        logger.userAction('Skip Auto Navigate', 'App', { 
+          currentPath,
+          reason: 'User on specific page - no redirect needed'
+        });
+      }
     }, 100);
   };
 
