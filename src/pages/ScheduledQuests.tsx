@@ -35,8 +35,8 @@ const ScheduledQuests: React.FC = () => {
   }, []);
 
   const handleStartQuest = (questId: string) => {
-    // Navigate to quest completion page or open modal
-    // TODO: Implement quest start logic
+    // Navigate to quest completion page
+    navigate(`/quest/${questId}`);
   };
 
   const handleRefreshQuest = async (questId: string) => {

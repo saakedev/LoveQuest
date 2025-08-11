@@ -4,10 +4,9 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { motion, useMotionValue, useSpring } from 'motion/react';
+import { motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { standardAnimations } from '@/utils/animations';
-import { getNickname } from '@/data/personalizedContent';
 import { logger } from '@/utils/logger';
 
 interface ProloguePageProps {
