@@ -334,6 +334,7 @@ const MegaEventQuest = () => {
               <button
                 onClick={async (e) => {
                   // Prevent event bubbling
+                  e.preventDefault();
                   e.stopPropagation();
                   
                   console.log('🎯 MEGA QUEST START BUTTON CLICKED!');
@@ -345,17 +346,27 @@ const MegaEventQuest = () => {
                   localStorage.setItem(`quest_${questId}`, JSON.stringify(generatedQuest));
                   console.log('💾 Stored mega quest in localStorage for:', questId);
                   
-                  // Use bulletproof navigation system
-                  const { navigateToQuest } = await import('@/utils/navigationHelper');
-                  const success = await navigateToQuest(navigate, questId, () => {
-                    setGeneratedQuest(null);
-                  });
+                  // FIXED: Close modal first, then navigate
+                  console.log('🚪 Closing modal and navigating...');
+                  setGeneratedQuest(null);
                   
-                  if (!success) {
-                    console.error('❌ All navigation methods failed for quest:', questId);
-                    // Show user-friendly error
-                    alert('Navigation failed. Please try refreshing the page.');
-                  }
+                  // Navigate after modal closes
+                  setTimeout(async () => {
+                    try {
+                      const { navigateToQuest } = await import('@/utils/navigationHelper');
+                      const success = await navigateToQuest(navigate, questId);
+                      
+                      if (!success) {
+                        console.error('❌ All navigation methods failed for quest:', questId);
+                        // Fallback: direct navigation
+                        navigate(`/quest/${questId}`);
+                      }
+                    } catch (error) {
+                      console.error('❌ Navigation error:', error);
+                      // Fallback: direct navigation
+                      navigate(`/quest/${questId}`);
+                    }
+                  }, 100);
                 }}
                 className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all"
               >

@@ -57,7 +57,7 @@ const Timeline = lazy(() => import("./pages/Timeline"));
 const Quests = lazy(() => import("./pages/Quests"));
 const Store = lazy(() => import("./pages/Store"));
 const Memories = lazy(() => import("./pages/Memories"));
-const Keepsakes = lazy(() => import("./pages/Keepsakes"));
+const Garden = lazy(() => import("./pages/Garden"));
 const Test = lazy(() => import("./pages/Test"));
 const QuestSystemTest = lazy(() => import("./pages/QuestSystemTest"));
 const ScheduledQuests = lazy(() => import("./pages/ScheduledQuests"));
@@ -174,7 +174,7 @@ const AppContent = () => {
                 <Route path="/quest/:questId" element={<QuestCompletion />} />
                 <Route path="/store" element={<Store />} />
                 <Route path="/memories" element={<Memories />} />
-                <Route path="/keepsakes" element={<Keepsakes />} />
+                <Route path="/garden" element={<Garden />} />
                 {/* Development/Test Routes - Only in development */}
                 {process.env.NODE_ENV === 'development' && (
                   <>

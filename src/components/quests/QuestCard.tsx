@@ -44,13 +44,49 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, onComplete }) => {
   return (
     <>
       <motion.div
-        className={`bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-border hover:shadow-xl transition-all duration-300 ${
+        className={`relative bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-border hover:shadow-xl transition-all duration-300 overflow-hidden ${
           quest.isCompleted ? 'opacity-75' : 'hover:scale-105'
         }`}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         whileHover={quest.isCompleted ? {} : { y: -4 }}
       >
+        {/* Floating Hearts */}
+        {!quest.isCompleted && (
+          <>
+            <motion.div
+              className="absolute -top-2 -right-2 text-pink-400 text-sm opacity-60"
+              animate={{
+                y: [-5, -15, -5],
+                x: [-2, 2, -2],
+                rotate: [0, 10, -10, 0]
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            >
+              💕
+            </motion.div>
+            <motion.div
+              className="absolute -bottom-2 -left-2 text-rose-400 text-xs opacity-40"
+              animate={{
+                y: [5, -5, 5],
+                x: [2, -2, 2],
+                rotate: [0, -10, 10, 0]
+              }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 1
+              }}
+            >
+              💖
+            </motion.div>
+          </>
+        )}
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">

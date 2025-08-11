@@ -14,7 +14,7 @@ const navItems = [
   { id: 'quests', icon: Target, label: 'Quests', path: '/quests' },
   { id: 'store', icon: ShoppingBag, label: 'Store', path: '/store' },
   { id: 'memories', icon: Camera, label: 'Memories', path: '/memories' },
-  { id: 'keepsakes', icon: Gift, label: 'Keepsakes', path: '/keepsakes' },
+  { id: 'garden', icon: Gift, label: 'Garden', path: '/garden' },
 ];
 
 export default function Navigation({ className = "" }: NavigationProps) {

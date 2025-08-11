@@ -12,8 +12,8 @@ interface SimpleAuthProps {
 }
 
 const PROFILE_CODES = {
-  '1016': { mode: 'intimate' as const, name: 'Kat' },
-  '0812': { mode: 'clean' as const, name: 'Guest' }
+  '1208': { mode: 'intimate' as const, name: 'Kat' },
+  '1610': { mode: 'clean' as const, name: 'Family' }
 };
 
 const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
@@ -36,7 +36,7 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
       localStorage.setItem('lovequest_profile', JSON.stringify(profile));
       onAuthenticated(profile);
     } else {
-      setError('Invalid code. Try 1016 or 0812');
+      setError('Invalid code. Try 1208 or 1610');
     }
   };
 

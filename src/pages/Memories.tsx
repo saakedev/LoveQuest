@@ -323,7 +323,7 @@ const Memories = () => {
         transition={{ duration: 0.8 }}
       >
         <h1 className="font-playfair text-5xl md:text-6xl text-primary mb-4">
-          Memory Vault
+          Our Love Story
         </h1>
         <p className="font-caveat text-2xl text-secondary max-w-md mx-auto mb-6">
           Every snapshot of our love story 📷✨

@@ -62,7 +62,7 @@ const Quests = () => {
     <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100">
       {/* Beautiful Header */}
       <div className="text-center mb-8">
-        <h1 className="font-playfair text-5xl md:text-6xl bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mb-4">
+        <h1 className="font-playfair text-4xl md:text-5xl bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mb-4">
           Love Quests
         </h1>
         
@@ -195,6 +195,7 @@ const Quests = () => {
               <button
                 onClick={async (e) => {
                   // Prevent event bubbling
+                  e.preventDefault();
                   e.stopPropagation();
                   
                   console.log('🎯 DAILY/WEEKLY QUEST START BUTTON CLICKED!');
@@ -206,17 +207,27 @@ const Quests = () => {
                   localStorage.setItem(`quest_${questId}`, JSON.stringify(generatedQuest));
                   console.log('💾 Stored quest in localStorage for:', questId);
                   
-                  // Use bulletproof navigation system
-                  const { navigateToQuest } = await import('@/utils/navigationHelper');
-                  const success = await navigateToQuest(navigate, questId, () => {
-                    setGeneratedQuest(null);
-                  });
+                  // FIXED: Close modal first, then navigate
+                  console.log('🚪 Closing modal and navigating...');
+                  setGeneratedQuest(null);
                   
-                  if (!success) {
-                    console.error('❌ All navigation methods failed for quest:', questId);
-                    // Show user-friendly error
-                    alert('Navigation failed. Please try refreshing the page.');
-                  }
+                  // Navigate after modal closes
+                  setTimeout(async () => {
+                    try {
+                      const { navigateToQuest } = await import('@/utils/navigationHelper');
+                      const success = await navigateToQuest(navigate, questId);
+                      
+                      if (!success) {
+                        console.error('❌ All navigation methods failed for quest:', questId);
+                        // Fallback: direct navigation
+                        navigate(`/quest/${questId}`);
+                      }
+                    } catch (error) {
+                      console.error('❌ Navigation error:', error);
+                      // Fallback: direct navigation
+                      navigate(`/quest/${questId}`);
+                    }
+                  }, 100);
                 }}
                 className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all"
               >

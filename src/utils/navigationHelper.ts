@@ -57,7 +57,7 @@ export class NavigationManager {
       const startTime = Date.now();
       const fromPath = window.location.pathname;
       
-      console.log('🚀 NAVIGATION INITIATED:', fromPath, '->', path);
+      console.log('🚀 BULLETPROOF NAVIGATION INITIATED:', fromPath, '->', path);
       
       try {
         // Store navigation intent immediately
@@ -68,42 +68,60 @@ export class NavigationManager {
         };
         sessionStorage.setItem('navigation_intent', JSON.stringify(navigationIntent));
         
-        // Navigate using React Router
-        navigate(path, { replace: options?.replace || false });
-        
-        // Close modal AFTER navigation is initiated
+        // FIXED: Close modal FIRST, then navigate with delay
         if (options?.closeModal) {
-          // Use requestAnimationFrame to ensure navigation happens first
-          requestAnimationFrame(() => {
-            options.closeModal!();
-          });
+          console.log('🚪 Closing modal before navigation');
+          options.closeModal();
         }
         
-        // Verify navigation success
-        const checkNavigation = () => {
-          const currentPath = window.location.pathname;
-          const success = currentPath === path;
-          
-          this.logNavigation({
-            timestamp: startTime,
-            from: fromPath,
-            to: path,
-            questId: options?.questId,
-            success,
-            method: 'react-router'
-          });
-          
-          if (success) {
-            sessionStorage.removeItem('navigation_intent');
-            resolve(true);
-          } else {
-            console.warn('⚠️ React Router navigation failed, trying fallback');
+        // Navigate with proper delay to ensure modal closes
+        const performNavigation = () => {
+          try {
+            console.log('🎯 Executing React Router navigation to:', path);
+            navigate(path, { replace: options?.replace || false });
+            
+            // Verify navigation success with multiple checks
+            let checkCount = 0;
+            const maxChecks = 10;
+            
+            const checkNavigation = () => {
+              checkCount++;
+              const currentPath = window.location.pathname;
+              const success = currentPath === path;
+              
+              console.log(`🔍 Navigation check ${checkCount}/${maxChecks}:`, currentPath, success ? '✅' : '❌');
+              
+              if (success) {
+                this.logNavigation({
+                  timestamp: startTime,
+                  from: fromPath,
+                  to: path,
+                  questId: options?.questId,
+                  success: true,
+                  method: 'react-router'
+                });
+                sessionStorage.removeItem('navigation_intent');
+                resolve(true);
+              } else if (checkCount < maxChecks) {
+                // Continue checking
+                setTimeout(checkNavigation, 50);
+              } else {
+                console.warn('⚠️ React Router navigation failed after max checks, trying fallback');
+                this.fallbackNavigation(path, fromPath, startTime, options?.questId).then(resolve);
+              }
+            };
+            
+            // Start checking after brief delay
+            setTimeout(checkNavigation, 100);
+            
+          } catch (navError) {
+            console.error('❌ React Router navigation error:', navError);
             this.fallbackNavigation(path, fromPath, startTime, options?.questId).then(resolve);
           }
         };
         
-        // Check navigation after a brief delay
-        setTimeout(checkNavigation, 100);
+        // Delay navigation to ensure modal is fully closed
+        setTimeout(performNavigation, options?.closeModal ? 150 : 50);
         
       } catch (error) {
         console.error('❌ React Router navigation failed:', error);

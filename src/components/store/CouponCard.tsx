@@ -74,11 +74,6 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase }) =>
               <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(coupon.category)}`}>
                 {coupon.category.replace('-', ' ')}
               </span>
-              {coupon.ldrFriendly && (
-                <span className="px-2 py-1 rounded-full text-xs font-medium text-blue-600 bg-blue-100">
-                  LDR Friendly
-                </span>
-              )}
               {coupon.printable && (
                 <span className="px-2 py-1 rounded-full text-xs font-medium text-green-600 bg-green-100">
                   Printable

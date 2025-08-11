@@ -39,127 +39,47 @@ const Home = () => {
   }, []);
 
   return (
-    <div 
-      className="min-h-screen p-6 relative overflow-hidden"
-    >
-      {/* Layer 1: Base Pink Fill - Like bucket tool fill (lighter) */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: "linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #f9a8d4 100%)"
-        }}
-      />
+    <div className="min-h-screen p-6 relative overflow-hidden bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100">
       
-      {/* Layer 2: Beating Heart with Romantic Glow */}
+      {/* FIXED: Single Elegant Beating Heart */}
       <motion.div
         className="absolute inset-0 flex items-center justify-center"
         animate={{
-          scale: [1, 1.15, 1, 1.08, 1],
-          opacity: [0.8, 1, 0.8, 0.95, 0.8]
+          scale: [1, 1.1, 1],
+          opacity: [0.9, 1, 0.9]
         }}
         transition={{
-          duration: 1.2,
-          repeat: Infinity,
-          ease: "easeInOut",
-          times: [0, 0.3, 0.5, 0.7, 1]
-        }}
-      >
-        <div className="relative">
-          {/* Heart emoji with multiple glow layers */}
-          <div 
-            className="text-9xl absolute inset-0 blur-3xl"
-            style={{ 
-              color: 'rgba(236, 72, 153, 0.6)',
-              transform: 'scale(1.5)'
-            }}
-          >
-            💕
-          </div>
-          <div 
-            className="text-9xl absolute inset-0 blur-2xl"
-            style={{ 
-              color: 'rgba(219, 39, 119, 0.7)',
-              transform: 'scale(1.3)'
-            }}
-          >
-            💕
-          </div>
-          <div 
-            className="text-9xl absolute inset-0 blur-xl"
-            style={{ 
-              color: 'rgba(236, 72, 153, 0.8)',
-              transform: 'scale(1.1)'
-            }}
-          >
-            💕
-          </div>
-          <div 
-            className="text-9xl relative z-10"
-            style={{ 
-              color: 'rgba(236, 72, 153, 0.9)',
-              filter: 'drop-shadow(0 0 20px rgba(236, 72, 153, 0.5))'
-            }}
-          >
-            💕
-          </div>
-        </div>
-      </motion.div>
-      
-      {/* Pinkish Smoke Effects - Multiple layers for depth */}
-      <motion.div
-        className="absolute inset-0"
-        animate={{
-          x: [-20, 20, -20],
-          y: [-10, 10, -10],
-          rotate: [0, 2, -2, 0]
-        }}
-        transition={{
-          duration: 8,
+          duration: 2,
           repeat: Infinity,
           ease: "easeInOut"
         }}
-        style={{
-          background: `
-            radial-gradient(ellipse 600px 400px at 20% 60%, 
-              rgba(244, 114, 182, 0.15) 0%, 
-              rgba(236, 72, 153, 0.1) 40%, 
-              transparent 70%
-            ),
-            radial-gradient(ellipse 500px 350px at 80% 30%, 
-              rgba(219, 39, 119, 0.12) 0%, 
-              rgba(244, 114, 182, 0.08) 50%, 
-              transparent 75%
-            )
-          `
-        }}
-      />
+      >
+        <div 
+          className="text-8xl"
+          style={{ 
+            filter: 'drop-shadow(0 0 30px rgba(236, 72, 153, 0.4))'
+          }}
+        >
+          💕
+        </div>
+      </motion.div>
       
+      {/* FIXED: Subtle Romantic Atmosphere */}
       <motion.div
-        className="absolute inset-0"
+        className="absolute inset-0 opacity-30"
         animate={{
-          x: [15, -15, 15],
-          y: [8, -8, 8],
-          rotate: [0, -1.5, 1.5, 0]
+          opacity: [0.2, 0.4, 0.2]
         }}
         transition={{
           duration: 6,
           repeat: Infinity,
-          ease: "easeInOut",
-          delay: 1
+          ease: "easeInOut"
         }}
         style={{
-          background: `
-            radial-gradient(ellipse 700px 500px at 70% 70%, 
-              rgba(251, 207, 232, 0.2) 0%, 
-              rgba(236, 72, 153, 0.12) 35%, 
-              transparent 65%
-            ),
-            radial-gradient(ellipse 400px 300px at 30% 20%, 
-              rgba(244, 114, 182, 0.18) 0%, 
-              rgba(219, 39, 119, 0.1) 45%, 
-              transparent 70%
-            )
-          `
+          background: `radial-gradient(ellipse 800px 600px at 50% 50%, 
+            rgba(244, 114, 182, 0.1) 0%, 
+            transparent 60%
+          )`
         }}
       />
       
