@@ -14,35 +14,45 @@ interface ProloguePageProps {
   onBeginJourney: () => void;
 }
 
-// Simple slow typewriter
-const NicknameRotator = () => {
-  const nicknames = ['baby', 'princess', 'beauty', 'bunny', 'pretty baby', 'angel', 'sunshine', 'kitten'];
+// Authentic typewriter using owner's voice and tone
+const AuthenticNicknameTypewriter = () => {
+  // Using owner's authentic way of addressing Kat
+  const messages = [
+    'my beautiful princess',
+    'my gorgeous sweetheart', 
+    'my amazing beauty',
+    'my silly bunny',
+    'my precious angel',
+    'my sunshine',
+    'my adorable kitten'
+  ];
+  
   const [currentIndex, setCurrentIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    const currentNickname = nicknames[currentIndex];
+    const currentMessage = messages[currentIndex];
     
     const timeout = setTimeout(() => {
       if (!isDeleting) {
-        if (displayText.length < currentNickname.length) {
-          setDisplayText(currentNickname.slice(0, displayText.length + 1));
+        if (displayText.length < currentMessage.length) {
+          setDisplayText(currentMessage.slice(0, displayText.length + 1));
         } else {
-          // Finished typing, start deleting after pause
-          setTimeout(() => setIsDeleting(true), 2000);
+          // Finished typing, pause longer for reading
+          setTimeout(() => setIsDeleting(true), 3000);
           return;
         }
       } else {
         if (displayText.length > 0) {
           setDisplayText(displayText.slice(0, -1));
         } else {
-          // Finished deleting, move to next nickname
+          // Finished deleting, move to next message
           setIsDeleting(false);
-          setCurrentIndex((prev) => (prev + 1) % nicknames.length);
+          setCurrentIndex((prev) => (prev + 1) % messages.length);
         }
       }
-    }, isDeleting ? 80 : 300);
+    }, isDeleting ? 50 : 150); // Slower, more natural typing
 
     return () => clearTimeout(timeout);
   }, [displayText, isDeleting, currentIndex]);
@@ -144,7 +154,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
                 color: "#be185d"
               }}
             >
-              Happy Birthday, My <NicknameRotator />
+              Happy Birthday, <AuthenticNicknameTypewriter />
             </motion.h1>
           </motion.div>
 

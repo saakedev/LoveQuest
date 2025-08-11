@@ -48,7 +48,9 @@ const MegaEventQuest = () => {
           eventName: currentEvent?.name || 'Birthday Celebration',
           isSpecialEvent: true,
           isBirthday: currentEvent?.id === 'birthday-2025',
-          personalityProfile: 'ultimate_kat_analysis'
+          personalityProfile: 'ultimate_kat_analysis',
+          useOwnerVoice: true, // Use "How I Talk" micro-prompt
+          ownerTone: 'loving, personal, specific, playful when appropriate'
         }
       );
       
