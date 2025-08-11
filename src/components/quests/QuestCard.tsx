@@ -88,14 +88,14 @@ export const QuestCard: React.FC<QuestCardProps> = ({ quest, onComplete }) => {
             <div className="flex items-center gap-1">
               <Coins size={16} className="text-yellow-500" />
               <span className="font-semibold text-yellow-600">
-                {quest.coinReward} coins
+                {quest.coinReward || quest.baseCoins} coins
               </span>
             </div>
             
             <div className="flex items-center gap-1">
               <Star size={16} className="text-purple-500" />
               <span className="text-sm text-muted-foreground">
-                {quest.personalityMatch}% match
+                {Math.round((quest.personalityMatch || quest.personalityMatchScore * 100))}% match
               </span>
             </div>
           </div>

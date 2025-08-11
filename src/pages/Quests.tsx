@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import FloatingElements from '@/components/FloatingElements';
 import { QuestCard } from '@/components/quests';
+import FocusedQuestExperience from '@/components/quests/FocusedQuestExperience';
 import { CoinBalance, CoinEarned } from '@/components/currency';
 import { useQuestStore } from '@/store/questStore';
 import { useCurrencyStore } from '@/store/currencyStore';
 import { getPersonalizedGreeting, getCelebrationMessage } from '@/data/personalizedContent';
-import { Trophy, Sparkles } from 'lucide-react';
+import { Trophy, Sparkles, List } from 'lucide-react';
 
 interface CelebrationData {
   coinReward: number;
@@ -18,13 +19,18 @@ interface CelebrationData {
 
 const Quests = () => {
   const [celebrationData, setCelebrationData] = useState<CelebrationData | null>(null);
+  const [showFocusedMode, setShowFocusedMode] = useState(true); // Always start in focused mode
   
   // Use stable selectors to prevent infinite loops
-  const allQuests = useQuestStore(state => state.availableQuests);
+  const staticQuests = useQuestStore(state => state.availableQuests);
+  const dynamicQuests = useQuestStore(state => state.dynamicQuests);
+  const isGeneratingQuest = useQuestStore(state => state.isGeneratingQuest);
+  const generateDynamicQuest = useQuestStore(state => state.generateDynamicQuest);
   const completeQuest = useQuestStore(state => state.completeQuest);
   const earnCoins = useCurrencyStore(state => state.earnCoins);
   
-  // Filter quests in component to avoid selector issues
+  // Combine static and dynamic quests
+  const allQuests = [...staticQuests, ...dynamicQuests];
   const availableQuests = allQuests.filter(q => !q.isCompleted);
   const completedQuests = allQuests.filter(q => q.isCompleted);
   
@@ -35,22 +41,22 @@ const Quests = () => {
     // Complete the quest
     completeQuest(questId, data);
     
-    // Award coins
+    // Award coins (handle both old and new structure)
+    const coinReward = quest.coinReward || quest.baseCoins;
     earnCoins(
-      quest.coinReward, 
+      coinReward, 
       quest.title,
-      `Completed "${quest.title}" and earned ${quest.coinReward} coins`
+      `Completed "${quest.title}" and earned ${coinReward} coins`
     );
     
     // Set celebration data
     setCelebrationData({
-      coinReward: quest.coinReward,
+      coinReward: coinReward,
       celebrationMessage: getCelebrationMessage('encouragement'),
       quest
     });
     
-    // Clear celebration after animation
-    setTimeout(() => setCelebrationData(null), 3000);
+    // Celebration will be cleared by the CoinEarned component itself (4-8s)
   };
 
   const completedCount = completedQuests.length;
@@ -113,29 +119,39 @@ const Quests = () => {
         </motion.div>
       </motion.div>
 
-      {/* Quests Grid */}
-      <div className="max-w-4xl mx-auto">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[...availableQuests, ...completedQuests].map((quest, index) => (
-            <QuestCard
-              key={quest.id}
-              quest={quest}
-              onComplete={handleQuestComplete}
-            />
-          ))}
-        </div>
-        
-        {availableQuests.length === 0 && completedQuests.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground text-lg mb-4">
-              No quests available right now.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Check back later for new adventures! 💕
-            </p>
+
+
+      {/* Content */}
+      {showFocusedMode ? (
+        <FocusedQuestExperience 
+          onComplete={() => {
+            setShowFocusedMode(false); // Return to quest list after completion
+          }}
+        />
+      ) : (
+        <div className="max-w-4xl mx-auto">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[...availableQuests, ...completedQuests].map((quest, index) => (
+              <QuestCard
+                key={quest.id}
+                quest={quest}
+                onComplete={handleQuestComplete}
+              />
+            ))}
           </div>
-        )}
-      </div>
+          
+          {availableQuests.length === 0 && completedQuests.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground text-lg mb-4">
+                No quests available right now.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Check back later for new adventures! 💕
+              </p>
+            </div>
+          )}
+        </div>
+      )}
       
       {/* Coin Earned Celebration */}
       {celebrationData && (
