@@ -1,0 +1,67 @@
+mcp-config:
+  health-check:
+    endpoint: "/health"
+    interval: 30s
+    timeout: 5s
+  
+  retry-policy:
+    max-retries: 3
+    backoff: exponential
+    initial-delay: 1s
+    max-delay: 30s
+  
+  circuit-breaker:
+    failure-threshold: 5
+    recovery-timeout: 60s
+    half-open-max-calls: 3
+  
+  concurrency:
+    max-concurrent-tasks: 5
+    queue-size: 20
+  
+  logging:
+    level: INFO
+    structured: true
+    destination: "logs/mcp-server.log"
+
+server:
+  host: "localhost"
+  port: 3001
+  cors:
+    enabled: true
+    origins: ["http://localhost:3000", "https://*.vercel.app"]
+  
+  rate-limiting:
+    enabled: true
+    requests-per-minute: 100
+    burst-size: 20
+
+quest-generation:
+  personality-profile: "src/data/comprehensivePersonalityProfile.ts"
+  voice-prompt: "PROMPTS/how-i-talk-for-kat.txt"
+  max-concurrent-generations: 3
+  cache-duration: 300s
+  
+  safety:
+    content-filter: true
+    nsfw-detection: true
+    trigger-warnings: true
+    emotional-safety-check: true
+
+monitoring:
+  metrics:
+    enabled: true
+    endpoint: "/metrics"
+    retention: "7d"
+  
+  alerts:
+    high-latency: 5s
+    low-success-rate: 80%
+    resource-limits: 100MB
+    user-rejection-rate: 50%
+
+deployment:
+  environment: "production"
+  auto-scaling: true
+  health-checks: true
+  graceful-shutdown: 30s
