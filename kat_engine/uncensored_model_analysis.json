@@ -1,0 +1,6 @@
+[
+  {
+    "id": "meta-llama/Llama-2-70b-hf",
+    "name": "LLaMA-2 (70B)",
+    "context_length": 4096,
+    "pricing": 

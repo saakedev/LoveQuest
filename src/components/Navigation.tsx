@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, TreePine, Target, Camera, Gift, ShoppingBag } from 'lucide-react';
+import { logger } from '@/utils/logger';
 
 interface NavigationProps {
   className?: string;
@@ -29,9 +30,26 @@ export default function Navigation({ className = "" }: NavigationProps) {
 
   const currentPage = getCurrentPage();
 
+  const handleNavigation = (item: typeof navItems[0]) => {
+    logger.userAction(`Navigate to ${item.label}`, 'Navigation', { 
+      from: currentPage, 
+      to: item.id, 
+      path: item.path 
+    });
+    
+    // Ensure navigation always works by using replace for same page
+    if (currentPage === item.id) {
+      navigate(item.path, { replace: true });
+    } else {
+      navigate(item.path);
+    }
+  };
+
   return (
     <>
       <motion.nav
+        role="navigation"
+        aria-label="Main navigation"
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, delay: 0.5 }}
@@ -40,6 +58,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
           background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(251, 207, 205, 0.3) 100%)',
           backdropFilter: 'blur(20px)',
           borderTop: '1px solid hsl(345, 65%, 86%, 0.3)',
+          pointerEvents: 'auto' // Ensure it's clickable
         }}
       >
       <div className="flex justify-around items-center max-w-md mx-auto relative">
@@ -64,17 +83,26 @@ export default function Navigation({ className = "" }: NavigationProps) {
           return (
             <motion.button
               key={item.id}
-              onClick={() => navigate(item.path)}
+              onClick={() => handleNavigation(item)}
+              aria-label={`Navigate to ${item.label}`}
+              aria-current={isActive ? 'page' : undefined}
               className={`relative flex flex-col items-center p-2 rounded-xl transition-all duration-300 ${
                 isActive 
                   ? 'text-primary' 
                   : 'text-gray-500 hover:text-primary'
               }`}
-              onHoverStart={() => setHoveredItem(item.id)}
+              onHoverStart={() => {
+                setHoveredItem(item.id);
+                logger.userAction(`Hover ${item.label}`, 'Navigation', { item: item.id });
+              }}
               onHoverEnd={() => setHoveredItem(null)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              style={{ minHeight: '44px', minWidth: '44px' }}
+              style={{ 
+                minHeight: '44px', 
+                minWidth: '44px',
+                pointerEvents: 'auto' // Ensure button is clickable
+              }}
             >
               {/* Hover background */}
               {isHovered && !isActive && (

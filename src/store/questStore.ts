@@ -60,6 +60,7 @@ export interface QuestState {
   error: string | null;
   
   // Actions
+  initializeQuests: () => void;
   completeQuest: (questId: string, data?: any) => void;
   startQuest: (questId: string) => void;
   updateQuestProgress: (questId: string, progress: number, data?: any) => void;
@@ -87,175 +88,37 @@ export interface QuestState {
   canRefreshQuest: (questId: string) => boolean;
 }
 
-// Personality-driven initial quests using owner's voice
-const INITIAL_QUESTS: Quest[] = [
-  {
-    id: 'daily-morning-checkin',
-    title: 'Good Morning, My Sunshine',
-    description: 'Hey sweetheart, tell me how you slept and what you\'re looking forward to today. I love starting my day knowing how my beautiful princess is doing 💕',
-    question: 'How did you sleep, beauty? And what\'s making you excited about today?',
-    hints: ['Share how you\'re feeling this morning', 'Tell me about your plans', 'Let me know if you need any encouragement'],
-    category: 'daily_connection',
-    type: 'daily',
-    difficulty: 'easy',
-    baseCoins: 15,
-    personalityMatchScore: 0.95,
-    completionType: 'text',
-    unlockDate: new Date().toISOString(),
-    expireDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-    status: 'available',
-    refreshCount: 0,
-    maxRefreshes: 2,
-    isNsfw: false,
-    isCompleted: false
-  },
-  {
-    id: 'weekly-memory-share',
-    title: 'Share Something That Made You Smile',
-    description: 'My gorgeous bunny, I want to see the world through your eyes. Upload a photo or tell me about a moment from this week that made you happy - your joy is my favorite thing 🌸',
-    question: 'What made you smile this week, princess? Show me or tell me about it!',
-    hints: ['Could be a photo you took', 'A moment that felt special', 'Something cute you saw', 'A memory that warmed your heart'],
-    category: 'memory_sharing',
-    type: 'weekly',
-    difficulty: 'medium',
-    baseCoins: 25,
-    personalityMatchScore: 0.90,
-    completionType: 'photo',
-    unlockDate: new Date().toISOString(),
-    expireDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-    status: 'available',
-    refreshCount: 0,
-    maxRefreshes: 1,
-    isNsfw: false,
-    isCompleted: false
-  },
-  {
-    id: 'special-voice-message',
-    title: 'Let Me Hear Your Beautiful Voice',
-    description: 'Angel, your voice is literally my favorite sound in the entire world. Record a little message for me - could be "I love you" or just tell me about your day. I miss hearing you talk 💕',
-    question: 'Record a voice message for me, sweetheart. What do you want to tell me?',
-    hints: ['Say "I love you" in your sweet voice', 'Tell me about something that happened today', 'Just say whatever comes to mind', 'I love hearing you laugh too'],
-    category: 'voice_connection',
-    type: 'special_event',
-    difficulty: 'medium',
-    baseCoins: 35,
-    personalityMatchScore: 0.88,
-    completionType: 'audio',
-    unlockDate: new Date().toISOString(),
-    expireDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    status: 'available',
-    refreshCount: 0,
-    maxRefreshes: 1,
-    isNsfw: false,
-    isCompleted: false
-  },
-  {
-    id: 'virtual-date-planning',
-    title: 'Plan Our Next Cozy Date',
-    description: 'My beautiful princess, I can\'t wait for our next video call together. What should we do? Watch a movie while cuddled up? Play Minecraft? Cook together? Or just talk and be silly? You choose, sweetheart 🥰',
-    question: 'What do you want to do on our next video date, beauty?',
-    hints: ['Watch a movie together', 'Play Minecraft or Stardew Valley', 'Cook the same meal while video calling', 'Just talk and catch up', 'Play games or be silly together'],
-    category: 'date_planning',
-    type: 'weekly',
-    difficulty: 'easy',
-    baseCoins: 20,
-    personalityMatchScore: 0.95,
-    completionType: 'text',
-    unlockDate: new Date().toISOString(),
-    expireDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-    status: 'available',
-    refreshCount: 0,
-    maxRefreshes: 2,
-    isNsfw: false,
-    isCompleted: false
-  },
-  {
-    id: 'timezone-goodnight',
-    title: 'Send Me Sweet Dreams',
-    description: 'Sweetheart, even with our crazy time difference, I love getting your goodnight messages. Send me something sweet before you sleep - it makes my whole day knowing my angel is thinking of me 🌙💕',
-    question: 'What do you want to tell me before you go to sleep, princess?',
-    hints: ['Tell me about your day', 'Say goodnight in your sweet way', 'Share what you\'re grateful for', 'Let me know you love me'],
-    category: 'goodnight_ritual',
-    type: 'daily',
-    difficulty: 'easy',
-    baseCoins: 12,
-    personalityMatchScore: 0.92,
-    completionType: 'text',
-    unlockDate: new Date().toISOString(),
-    expireDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-    status: 'available',
-    refreshCount: 0,
-    maxRefreshes: 1,
-    isNsfw: false,
-    isCompleted: false
-  },
-  {
-    id: 'countdown-excitement',
-    title: 'Tell Me About Our Future Together',
-    description: 'My beautiful bunny, I know the distance is hard, but I love dreaming about our next visit. What are you most excited about when we\'re finally together again? I can\'t wait to hold you 💕',
-    question: 'What are you most looking forward to when we see each other again, sweetheart?',
-    hints: ['Cuddling and being close', 'Going on adventures together', 'Just being in the same space', 'All the things we\'ve been planning'],
-    category: 'future_planning',
-    type: 'special_event',
-    difficulty: 'medium',
-    baseCoins: 40,
-    personalityMatchScore: 0.90,
-    completionType: 'text',
-    unlockDate: new Date().toISOString(),
-    expireDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    status: 'available',
-    refreshCount: 0,
-    maxRefreshes: 1,
-    isNsfw: false,
-    isCompleted: false
-  },
-  {
-    id: 'anniversary-memory',
-    title: 'Our Love Story Memory',
-    description: 'Princess, October 16th feels like yesterday and forever ago at the same time. Share your favorite memory from our beautiful love story so far - I love hearing how you remember our journey together 💕',
-    question: 'What\'s your favorite memory from our relationship, beauty?',
-    hints: ['A moment that made you feel loved', 'Something that made you laugh', 'A time you felt really close to me', 'Any memory that makes you smile'],
-    category: 'anniversary',
-    type: 'anniversary',
-    difficulty: 'medium',
-    baseCoins: 50,
-    personalityMatchScore: 0.95,
-    completionType: 'text',
-    unlockDate: '2025-10-10T00:00:00Z',
-    expireDate: '2025-10-20T23:59:59Z',
-    status: 'locked',
-    refreshCount: 0,
-    maxRefreshes: 1,
-    isNsfw: false,
-    isCompleted: false
-  },
-  {
-    id: 'birthday-surprise-reaction',
-    title: '🎂 Happy Birthday, My Everything!',
-    description: 'SURPRISE, my gorgeous princess! This entire digital world was built just for you, with all my love. Tell me what you think of your birthday surprise - every quest, every detail, every pixel was crafted thinking of your beautiful smile 💕✨',
-    question: 'What do you think of your birthday surprise, sweetheart? How does it feel?',
-    hints: ['Share your first reaction', 'Tell me what you love about it', 'How does it make you feel?', 'Any favorite parts so far?'],
-    category: 'birthday',
-    type: 'birthday',
-    difficulty: 'easy',
-    baseCoins: 100,
-    personalityMatchScore: 1.0,
-    completionType: 'text',
-    unlockDate: '2025-08-12T00:00:00Z',
-    expireDate: '2025-08-13T23:59:59Z',
-    status: 'locked',
-    refreshCount: 0,
-    maxRefreshes: 0,
-    isNsfw: false,
-    specialEvent: 'birthday_2025',
-    isCompleted: false
-  }
-];
+// Generate initial quests dynamically using the quest generator
+const generateInitialQuests = (): Quest[] => {
+  // Import the quest generator
+  const { generatePersonalizedQuest } = require('../utils/questGenerator');
+  
+  return [
+    generatePersonalizedQuest({ 
+      category: 'daily_connection', 
+      type: 'daily', 
+      seed: 'initial-daily-quest' 
+    }),
+    generatePersonalizedQuest({ 
+      category: 'memory_sharing', 
+      type: 'weekly', 
+      seed: 'initial-weekly-quest' 
+    }),
+    generatePersonalizedQuest({ 
+      category: 'voice_connection', 
+      type: 'special_event', 
+      seed: 'initial-voice-quest' 
+    })
+  ];
+};
+
+// Dynamic initial quests - no hardcoded content
+const INITIAL_QUESTS: Quest[] = [];
 
 export const useQuestStore = create<QuestState>()(
   persist(
     (set, get) => ({
-      availableQuests: INITIAL_QUESTS, // Use personality-driven initial quests
+      availableQuests: [], // Start with empty, generate dynamically
       completedQuests: [],
       questProgress: {},
       dynamicQuests: [],
@@ -416,6 +279,36 @@ export const useQuestStore = create<QuestState>()(
         });
       },
       
+      // Initialize with dynamic quests
+      initializeQuests: () => {
+        const state = get();
+        if (state.availableQuests.length === 0 && state.dynamicQuests.length === 0) {
+          logger.info('QUEST_STORE', 'Initializing with dynamic quests');
+          
+          // Generate initial quest set
+          const initialQuests = [
+            generatePersonalizedQuest({ 
+              category: 'daily_connection', 
+              type: 'daily', 
+              seed: 'initial-daily-quest' 
+            }),
+            generatePersonalizedQuest({ 
+              category: 'memory_sharing', 
+              type: 'weekly', 
+              seed: 'initial-weekly-quest' 
+            }),
+            generatePersonalizedQuest({ 
+              category: 'voice_connection', 
+              type: 'special_event', 
+              seed: 'initial-voice-quest' 
+            })
+          ];
+          
+          set({ availableQuests: initialQuests });
+          logger.info('QUEST_STORE', `Initialized with ${initialQuests.length} dynamic quests`);
+        }
+      },
+
       // Enhanced Quest Generation
       generatePersonalizedQuest: (category, emotionalState) => {
         logger.info('QUEST_GENERATION', 'Generating personalized quest', { category, emotionalState });

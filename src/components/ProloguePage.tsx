@@ -8,6 +8,7 @@ import { motion, useMotionValue, useSpring } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { standardAnimations } from '@/utils/animations';
 import { getNickname } from '@/data/personalizedContent';
+import { logger } from '@/utils/logger';
 
 interface ProloguePageProps {
   onBeginJourney: () => void;
@@ -172,7 +173,13 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
               whileTap="tap"
             >
               <Button 
-                onClick={onBeginJourney}
+                onClick={() => {
+                  logger.userAction('Enter Birthday Surprise Clicked', 'ProloguePage', { 
+                    buttonText: 'Enter Your Birthday Surprise',
+                    timestamp: new Date().toISOString()
+                  });
+                  onBeginJourney();
+                }}
                 size="lg"
                 className="font-caveat text-lg px-10 py-4 bg-gradient-to-r from-pink-400 to-rose-400 text-white hover:from-pink-500 hover:to-rose-500 hover:scale-105 transition-all duration-300 rounded-full shadow-lg border-0"
               >

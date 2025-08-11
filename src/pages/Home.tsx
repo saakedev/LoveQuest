@@ -4,12 +4,13 @@
  */
 
 import { motion } from 'motion/react';
-
-
+import { useEffect } from 'react';
+import AnniversaryCountdown from '@/components/AnniversaryCountdown';
 import { standardAnimations } from '@/utils/animations';
 import { useLoveQuestStore } from '@/store/loveQuestStore';
 import { useCurrencyStore } from '@/store/currencyStore';
 import { useQuestStore } from '@/store/questStore';
+import { logger } from '@/utils/logger';
 
 
 const Home = () => {
@@ -27,6 +28,15 @@ const Home = () => {
     memories: getFavoritedMemoriesCount(),
     coins: balance
   };
+
+  // Log home page load with stats
+  useEffect(() => {
+    logger.userAction('Home Page Loaded', 'Home', { 
+      stats,
+      isFirstTimeUser: completedQuests.length === 0,
+      hasCompletedQuests: completedQuests.length > 0
+    });
+  }, []);
 
   return (
     <div 
@@ -234,7 +244,7 @@ const Home = () => {
 
         {/* Cozy Welcome Card */}
         <motion.div
-          className="text-center mb-20"
+          className="text-center mb-12"
           variants={standardAnimations.staggerChild}
         >
           <div className="bg-white/15 backdrop-blur-sm rounded-3xl p-10 border border-white/20 shadow-lg max-w-4xl mx-auto">
@@ -248,6 +258,14 @@ const Home = () => {
               Every corner of this space was crafted with love, just for you.
             </p>
           </div>
+        </motion.div>
+
+        {/* Anniversary Countdown */}
+        <motion.div
+          className="mb-20 max-w-2xl mx-auto"
+          variants={standardAnimations.staggerChild}
+        >
+          <AnniversaryCountdown />
         </motion.div>
 
         {/* Birthday Love Note */}

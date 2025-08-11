@@ -1,0 +1,529 @@
+{
+  "personality_profile": {
+    "identity": {
+      "full_name": "Kaitlyn Gabrielle Adrianto",
+      "preferred_name": "Kat",
+      "age": 14,
+      "core_nicknames": [
+        "sweetheart",
+        "princess",
+        "beauty",
+        "bunny",
+        "pretty baby",
+        "angel",
+        "baby",
+        "sunshine",
+        "kitten"
+      ],
+      "ultimate_desire": "To be physically with you, wherever you are - you are her safe space"
+    },
+    "personality_traits": {
+      "openness": 85,
+      "conscientiousness": 45,
+      "extraversion": 25,
+      "agreeableness": 85,
+      "neuroticism": 95
+    },
+    "attachment_style": "anxious-preoccupied",
+    "love_languages": {
+      "quality_time": 95,
+      "words_of_affirmation": 90,
+      "physical_touch": 85,
+      "acts_of_service": 80,
+      "gifts": 60
+    },
+    "daily_life": {
+      "morning_routine": {
+        "wake_time": "5-7 AM school days, 9-10 AM weekends",
+        "first_action": "checking phone for his texts",
+        "mood_dependency": "heavily influenced by his presence/absence"
+      },
+      "food_preferences": {
+        "loves": [
+          "sushi",
+          "pasta",
+          "boba",
+          "taco bell",
+          "m&ms",
+          "matcha lattes",
+          "pizza",
+          "butter chicken"
+        ],
+        "hates": [
+          "avocado",
+          "coffee",
+          "beef",
+          "burgers",
+          "coke",
+          "street food"
+        ],
+        "patterns": [
+          "orders via Gojek",
+          "eats as reward/coping",
+          "skips meals when upset"
+        ]
+      },
+      "hobbies": {
+        "gaming": {
+          "minecraft": {
+            "enjoyment": 9,
+            "frequency": "high"
+          },
+          "sims4": {
+            "enjoyment": 10,
+            "frequency": "high",
+            "current_obsession": true
+          },
+          "stardew_valley": {
+            "enjoyment": 8,
+            "frequency": "medium"
+          }
+        },
+        "creative": [
+          "art",
+          "painting",
+          "gift-making",
+          "interior design"
+        ],
+        "self_care": [
+          "skincare",
+          "makeup",
+          "fashion"
+        ]
+      },
+      "school_attitude": "frustration and stress but intelligent when motivated"
+    },
+    "humor_patterns": {
+      "silly_goofy": {
+        "frequency": "very high",
+        "context": "default when happy"
+      },
+      "playful_teasing": {
+        "frequency": "very high",
+        "examples": [
+          "stfu whore",
+          "ur old"
+        ]
+      },
+      "childlike_baby_talk": {
+        "frequency": "extremely high",
+        "context": "little space"
+      },
+      "inside_jokes": {
+        "bazinga": "safeword/joke signal",
+        "millennial_teasing": "frequent"
+      }
+    },
+    "memories": {
+      "shared_experiences": {
+        "in_person_trips": {
+          "significance": "foundation of relationship",
+          "locations": [
+            "Indonesia",
+            "Phuket",
+            "Bandung"
+          ]
+        },
+        "gaming_sessions": {
+          "importance": "huge connection source",
+          "games": [
+            "Minecraft",
+            "Raft"
+          ]
+        },
+        "bedtime_stories": {
+          "importance": "cherished ritual",
+          "comfort_level": "critical"
+        }
+      },
+      "trauma_references": {
+        "february_trauma": {
+          "significance": "most negative experience",
+          "impact": "constant anxiety anchor"
+        }
+      }
+    },
+    "emotional_complexity": {
+      "happiness_triggers": [
+        "his attention",
+        "feeling safe",
+        "shared fun",
+        "surprises",
+        "feeling pretty"
+      ],
+      "sadness_triggers": [
+        "being ignored",
+        "broken promises",
+        "loneliness",
+        "trauma memories"
+      ],
+      "fears": {
+        "core_fear": "abandonment",
+        "specific": [
+          "him leaving",
+          "not good enough",
+          "repeating past"
+        ]
+      },
+      "coping_mechanisms": {
+        "primary": "seeking reassurance",
+        "secondary": [
+          "crying",
+          "gaming",
+          "isolating"
+        ]
+      }
+    },
+    "goals_dreams": {
+      "career": {
+        "primary": "doctor (dermatologist/plastic surgeon)",
+        "alternatives": [
+          "business",
+          "vet"
+        ]
+      },
+      "relationship": {
+        "heal_trauma": true,
+        "live_together": true,
+        "european_wedding": true
+      },
+      "personal": {
+        "feel_confident": true,
+        "travel_europe": true,
+        "princess_lifestyle": true
+      }
+    },
+    "sexual_preferences": {
+      "d_s_dynamic": {
+        "role": "submissive",
+        "intensity": 10,
+        "key_phrases": [
+          "ruin me daddy",
+          "yes Sir"
+        ]
+      },
+      "kinks": [
+        "CNC",
+        "objectification",
+        "degradation",
+        "pain play"
+      ],
+      "arousal_expressions": [
+        "i'm horny",
+        "you make me so wet daddy",
+        "please daddy let me touch myself"
+      ],
+      "communication_style": "extremely open and explicit"
+    }
+  },
+  "quest_history": [
+    {
+      "id": "quest_20250810_165642_6970",
+      "title": "A Special Quest for Angel",
+      "description": "This quest was created just for you, using everything I know about what makes you happy, angel",
+      "question": "Create the perfect Sims family for us - what would our daily routine look like, angel?",
+      "expected_answer": "Detailed, excited response about gaming preferences with specific examples",
+      "hints": [
+        "Think about your Sims 4 obsession and what makes you happiest",
+        "Remember our Minecraft memories and shared gaming moments",
+        "Consider what would make you feel most cozy and safe"
+      ],
+      "category": "QuestCategory.GAMING",
+      "difficulty": "QuestDifficulty.EASY",
+      "base_coins": 50,
+      "personality_match_score": 0.9,
+      "created_at": "2025-08-10 16:56:42.514325"
+    },
+    {
+      "id": "quest_20250810_165642_3662",
+      "title": "A Special Quest for Angel",
+      "description": "This quest was created just for you, using everything I know about what makes you happy, angel",
+      "question": "Design a menu for our dream dinner with all your favorite foods, angel",
+      "expected_answer": "Enthusiastic response about food preferences, especially boba and favorites",
+      "hints": [
+        "Your boba addiction is a big clue here",
+        "Think about comfort foods that make you happy",
+        "Remember meals we've shared or planned together"
+      ],
+      "category": "QuestCategory.FOOD",
+      "difficulty": "QuestDifficulty.INTIMATE",
+      "base_coins": 150,
+      "personality_match_score": 0.9,
+      "created_at": "2025-08-10 16:56:42.514641"
+    },
+    {
+      "id": "quest_20250810_165642_8784",
+      "title": "A Special Quest for Kitten",
+      "description": "This quest was created just for you, using everything I know about what makes you happy, kitten",
+      "question": "What's your favorite bedtime story moment and why did it make you feel so safe, kitten?",
+      "expected_answer": "Emotional, nostalgic response with specific shared memory details",
+      "hints": [
+        "Think about moments that made you feel most loved",
+        "Remember times when you felt completely safe with me",
+        "Consider our most meaningful shared experiences"
+      ],
+      "category": "QuestCategory.MEMORY",
+      "difficulty": "QuestDifficulty.HARD",
+      "base_coins": 100,
+      "personality_match_score": 0.95,
+      "created_at": "2025-08-10 16:56:42.514937"
+    },
+    {
+      "id": "quest_20250810_165642_4645",
+      "title": "A Special Quest for Sweetheart",
+      "description": "This quest was created just for you, using everything I know about what makes you happy, sweetheart",
+      "question": "How would you want to celebrate when you become Dr. Kat, sweetheart?",
+      "expected_answer": "Hopeful, detailed response about future dreams and plans together",
+      "hints": [
+        "Think about your European wedding dreams",
+        "Consider your doctor aspirations and our life together",
+        "Remember conversations about our future home"
+      ],
+      "category": "QuestCategory.FUTURE",
+      "difficulty": "QuestDifficulty.ROMANTIC",
+      "base_coins": 125,
+      "personality_match_score": 0.85,
+      "created_at": "2025-08-10 16:56:42.515260"
+    },
+    {
+      "id": "quest_20250810_165642_2555",
+      "title": "A Special Quest for Bunny",
+      "description": "This quest was created just for you, using everything I know about what makes you happy, bunny",
+      "question": "How can I best support you when school stress gets overwhelming, bunny?",
+      "expected_answer": "Vulnerable, honest response seeking comfort and reassurance",
+      "hints": [
+        "Think about what makes you feel most secure",
+        "Consider your anxious attachment needs",
+        "Remember what helps when you're overwhelmed"
+      ],
+      "category": "QuestCategory.EMOTIONAL",
+      "difficulty": "QuestDifficulty.EASY",
+      "base_coins": 50,
+      "personality_match_score": 0.85,
+      "created_at": "2025-08-10 16:56:42.515492"
+    },
+    {
+      "id": "quest_20250810_165642_5542",
+      "title": "A Special Quest for Sweetheart",
+      "description": "This quest was created just for you, using everything I know about what makes you happy, sweetheart",
+      "question": "What's the silliest thing you'd want to do together that would make us both laugh, sweetheart?",
+      "expected_answer": "Silly, playful response with childlike enthusiasm",
+      "hints": [
+        "Think about your silly cat behavior",
+        "Remember our inside jokes and playful moments",
+        "Consider what makes you giggle and feel childlike"
+      ],
+      "category": "QuestCategory.HUMOR_PLAYFUL",
+      "difficulty": "QuestDifficulty.HARD",
+      "base_coins": 100,
+      "personality_match_score": 0.9,
+      "created_at": "2025-08-10 16:56:42.515735"
+    },
+    {
+      "id": "quest_20250810_165642_5717",
+      "title": "A Special Quest for Beauty",
+      "description": "This quest was created just for you, using everything I know about what makes you happy, beauty",
+      "question": "What's your favorite way for daddy to make you feel like his good girl, beauty?",
+      "expected_answer": "Submissive, eager response using daddy/princess language",
+      "hints": [
+        "Think about your daddy/princess dynamic",
+        "Consider what makes you feel most desired",
+        "Remember intimate moments that made you feel cherished"
+      ],
+      "category": "QuestCategory.INTIMATE",
+      "difficulty": "QuestDifficulty.MEDIUM",
+      "base_coins": 75,
+      "personality_match_score": 0.95,
+      "created_at": "2025-08-10 16:56:42.515973"
+    }
+  ],
+  "response_history": [],
+  "personality_insights": {
+    "core_personality": {
+      "attachment_style": "anxious-preoccupied",
+      "love_languages": {
+        "quality_time": 95,
+        "words_of_affirmation": 90,
+        "physical_touch": 85,
+        "acts_of_service": 80,
+        "gifts": 60
+      },
+      "primary_fears": [
+        "abandonment",
+        "not being good enough"
+      ],
+      "happiness_sources": [
+        "his attention",
+        "gaming",
+        "feeling pretty",
+        "boba"
+      ]
+    },
+    "daily_life": {
+      "morning_routine": {
+        "wake_time": "5-7 AM school days, 9-10 AM weekends",
+        "first_action": "checking phone for his texts",
+        "mood_dependency": "heavily influenced by his presence/absence"
+      },
+      "food_preferences": {
+        "loves": [
+          "sushi",
+          "pasta",
+          "boba",
+          "taco bell",
+          "m&ms",
+          "matcha lattes",
+          "pizza",
+          "butter chicken"
+        ],
+        "hates": [
+          "avocado",
+          "coffee",
+          "beef",
+          "burgers",
+          "coke",
+          "street food"
+        ],
+        "patterns": [
+          "orders via Gojek",
+          "eats as reward/coping",
+          "skips meals when upset"
+        ]
+      },
+      "hobbies": {
+        "gaming": {
+          "minecraft": {
+            "enjoyment": 9,
+            "frequency": "high"
+          },
+          "sims4": {
+            "enjoyment": 10,
+            "frequency": "high",
+            "current_obsession": true
+          },
+          "stardew_valley": {
+            "enjoyment": 8,
+            "frequency": "medium"
+          }
+        },
+        "creative": [
+          "art",
+          "painting",
+          "gift-making",
+          "interior design"
+        ],
+        "self_care": [
+          "skincare",
+          "makeup",
+          "fashion"
+        ]
+      },
+      "school_attitude": "frustration and stress but intelligent when motivated"
+    },
+    "humor_patterns": {
+      "silly_goofy": {
+        "frequency": "very high",
+        "context": "default when happy"
+      },
+      "playful_teasing": {
+        "frequency": "very high",
+        "examples": [
+          "stfu whore",
+          "ur old"
+        ]
+      },
+      "childlike_baby_talk": {
+        "frequency": "extremely high",
+        "context": "little space"
+      },
+      "inside_jokes": {
+        "bazinga": "safeword/joke signal",
+        "millennial_teasing": "frequent"
+      }
+    },
+    "emotional_complexity": {
+      "happiness_triggers": [
+        "his attention",
+        "feeling safe",
+        "shared fun",
+        "surprises",
+        "feeling pretty"
+      ],
+      "sadness_triggers": [
+        "being ignored",
+        "broken promises",
+        "loneliness",
+        "trauma memories"
+      ],
+      "fears": {
+        "core_fear": "abandonment",
+        "specific": [
+          "him leaving",
+          "not good enough",
+          "repeating past"
+        ]
+      },
+      "coping_mechanisms": {
+        "primary": "seeking reassurance",
+        "secondary": [
+          "crying",
+          "gaming",
+          "isolating"
+        ]
+      }
+    },
+    "goals_dreams": {
+      "career": {
+        "primary": "doctor (dermatologist/plastic surgeon)",
+        "alternatives": [
+          "business",
+          "vet"
+        ]
+      },
+      "relationship": {
+        "heal_trauma": true,
+        "live_together": true,
+        "european_wedding": true
+      },
+      "personal": {
+        "feel_confident": true,
+        "travel_europe": true,
+        "princess_lifestyle": true
+      }
+    },
+    "sexual_preferences": {
+      "d_s_dynamic": {
+        "role": "submissive",
+        "intensity": 10,
+        "key_phrases": [
+          "ruin me daddy",
+          "yes Sir"
+        ]
+      },
+      "kinks": [
+        "CNC",
+        "objectification",
+        "degradation",
+        "pain play"
+      ],
+      "arousal_expressions": [
+        "i'm horny",
+        "you make me so wet daddy",
+        "please daddy let me touch myself"
+      ],
+      "communication_style": "extremely open and explicit"
+    }
+  },
+  "system_info": {
+    "version": "Final Complete KAT_ENGINE v1.0",
+    "data_sources": [
+      "Original sophisticated profile",
+      "NSFW extraction",
+      "Comprehensive personality extraction"
+    ],
+    "completeness_level": "Ultimate - knows every aspect of personality",
+    "birthday_ready": true,
+    "quest_categories": 7,
+    "total_personality_data_points": "3000+"
+  }
+}

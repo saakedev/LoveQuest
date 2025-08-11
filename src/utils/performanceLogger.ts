@@ -72,23 +72,8 @@ class PerformanceLogger {
   }
 
   startMonitoring() {
-    if (this.isMonitoring) return;
-    
-    this.isMonitoring = true;
-    this.monitoringStartTime = performance.now();
-    
-    console.log('🚀 LoveQuest Performance Monitoring Started');
-    console.log(`📊 Monitoring thresholds: FPS Warning: ${this.FPS_WARNING_THRESHOLD}, Critical: ${this.FPS_CRITICAL_THRESHOLD}`);
-    console.log(`💾 Memory thresholds: Warning: ${this.MEMORY_WARNING_THRESHOLD}MB, Critical: ${this.MEMORY_CRITICAL_THRESHOLD}MB`);
-    
-    this.startFPSMonitoring();
-    this.startMemoryMonitoring();
-    this.startPeriodicLogging();
-    
-    // Auto-stop monitoring after 5 minutes
-    setTimeout(() => {
-      this.stopMonitoring();
-    }, 5 * 60 * 1000);
+    // Disabled for birthday launch - clean console for Kat! 💕
+    return;
   }
 
   stopMonitoring() {

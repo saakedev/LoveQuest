@@ -56,4 +56,21 @@ cd .agent-snapshots 2>/dev/null || exit 0
 ls -t | tail -n +11 | xargs rm -rf 2>/dev/null || true
 cd - > /dev/null
 
+# Check owner approval requirements
+if [ "$REQUIRE_OWNER_APPROVAL" = "true" ]; then
+    echo "⚠️  Owner approval required for this operation"
+    echo "📋 Operation: ${AGENT_OPERATION:-unknown}"
+    echo "🔒 Waiting for owner confirmation..."
+    
+    # Wait for owner approval (simulated)
+    read -p "🤔 Owner, do you approve this operation? (y/N): " approval
+    
+    if [[ $approval =~ ^[Yy]$ ]]; then
+        echo "✅ Owner approval granted"
+    else
+        echo "❌ Owner approval denied - operation cancelled"
+        exit 1
+    fi
+fi
+
 echo "✅ Pre-check completed successfully"

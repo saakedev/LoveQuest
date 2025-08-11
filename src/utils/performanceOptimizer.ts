@@ -37,12 +37,20 @@ class PerformanceOptimizer {
     // Check if mobile
     const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     
-    // Adjust settings based on device
-    if (isMobile || memory < 4 || cores < 4) {
+    // Ultra aggressive memory optimization for birthday launch
+    if (isMobile || memory < 8 || cores < 6) {
+      this.settings = {
+        animationQuality: 'low',
+        particleCount: 0, // No particles for low-end devices
+        animationDuration: 0.3,
+        enableBlur: false,
+        enableShadows: false
+      };
+    } else {
       this.settings = {
         animationQuality: 'medium',
-        particleCount: 3,
-        animationDuration: 0.8,
+        particleCount: 1, // Minimal particles
+        animationDuration: 0.6,
         enableBlur: false,
         enableShadows: false
       };

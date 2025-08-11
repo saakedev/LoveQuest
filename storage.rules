@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for LoveQuest
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Kat's intimate responses (code: 1016)
+    match /kat_responses/1016/{allPaths=**} {
+      allow read, write: if true; // Allow all access for Kat's content
+    }
+    
+    // Guest/clean responses (code: 0812)  
+    match /guest_responses/0812/{allPaths=**} {
+      allow read, write: if true; // Allow all access for guest content
+    }
+    
+    // Deny access to other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

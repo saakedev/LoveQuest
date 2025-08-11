@@ -1,13 +1,11 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
-import FloatingElements from '@/components/FloatingElements';
-import { QuestCard } from '@/components/quests';
-import FocusedQuestExperience from '@/components/quests/FocusedQuestExperience';
-import { CoinBalance, CoinEarned } from '@/components/currency';
-import { useQuestStore } from '@/store/questStore';
+import { useState, useEffect } from 'react';
+import MegaEventQuest from '@/components/MegaEventQuest';
+import TimedQuestTab from '@/components/TimedQuestTab';
+import { CoinEarned } from '@/components/currency';
 import { useCurrencyStore } from '@/store/currencyStore';
-import { getPersonalizedGreeting, getCelebrationMessage } from '@/data/personalizedContent';
-import { Trophy, Sparkles, List } from 'lucide-react';
+import { katEngine } from '@/services/katEngine';
+import { Calendar, Clock, Zap } from 'lucide-react';
+import { logger } from '@/utils/logger';
 
 interface CelebrationData {
   coinReward: number;
@@ -17,141 +15,140 @@ interface CelebrationData {
 
 
 
+type QuestFilter = 'mega' | 'all' | 'daily' | 'weekly' | 'event';
+
 const Quests = () => {
   const [celebrationData, setCelebrationData] = useState<CelebrationData | null>(null);
-  const [showFocusedMode, setShowFocusedMode] = useState(true); // Always start in focused mode
-  
-  // Use stable selectors to prevent infinite loops
-  const staticQuests = useQuestStore(state => state.availableQuests);
-  const dynamicQuests = useQuestStore(state => state.dynamicQuests);
-  const isGeneratingQuest = useQuestStore(state => state.isGeneratingQuest);
-  const generateDynamicQuest = useQuestStore(state => state.generateDynamicQuest);
-  const completeQuest = useQuestStore(state => state.completeQuest);
-  const earnCoins = useCurrencyStore(state => state.earnCoins);
-  
-  // Combine static and dynamic quests
-  const allQuests = [...staticQuests, ...dynamicQuests];
-  const availableQuests = allQuests.filter(q => !q.isCompleted);
-  const completedQuests = allQuests.filter(q => q.isCompleted);
-  
-  const handleQuestComplete = (questId: string, data?: any) => {
-    const quest = availableQuests.find(q => q.id === questId);
-    if (!quest || quest.isCompleted) return;
-    
-    // Complete the quest
-    completeQuest(questId, data);
-    
-    // Award coins (handle both old and new structure)
-    const coinReward = quest.coinReward || quest.baseCoins;
-    earnCoins(
-      coinReward, 
-      quest.title,
-      `Completed "${quest.title}" and earned ${coinReward} coins`
-    );
-    
-    // Set celebration data
-    setCelebrationData({
-      coinReward: coinReward,
-      celebrationMessage: getCelebrationMessage('encouragement'),
-      quest
+  const [activeFilter, setActiveFilter] = useState<QuestFilter>('mega'); // Default to mega event
+
+  // Log page load
+  useEffect(() => {
+    logger.userAction('Quests Page Loaded', 'Quests', { 
+      defaultFilter: activeFilter,
+      coinBalance: useCurrencyStore.getState().balance
     });
+  }, []);
+
+  // Log filter changes
+  useEffect(() => {
+    if (activeFilter !== 'mega') { // Don't log initial load
+      logger.userAction(`Quest Filter Changed`, 'Quests', { 
+        newFilter: activeFilter,
+        previousFilter: 'previous' // Could track this better
+      });
+    }
+  }, [activeFilter]);
+
+  const handleGenerateQuest = async (type: 'daily' | 'weekly') => {
+    logger.userAction(`Generate ${type} Quest Clicked`, 'Quests', { questType: type });
     
-    // Celebration will be cleared by the CoinEarned component itself (4-8s)
+    try {
+      const quest = await katEngine.generateQuest(
+        type === 'daily' ? 'daily_life' : 'future',
+        type === 'daily' ? 'easy' : 'medium',
+        {
+          questType: type,
+          personalityProfile: 'ultimate_kat_analysis',
+          usePersonalizedContent: true
+        }
+      );
+      
+      if (quest) {
+        logger.questGenerated(quest);
+        // TODO: Add quest to store or show in modal
+      }
+    } catch (error) {
+      logger.error('QUEST_GENERATION', `Failed to generate ${type} quest`, error as Error, { questType: type });
+    }
   };
 
-  const completedCount = completedQuests.length;
-  const totalCount = availableQuests.length + completedCount;
 
   return (
-    <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden">
-      <FloatingElements />
-      
-      {/* Floating decorations */}
-      <motion.div
-        className="absolute top-16 right-8 text-3xl opacity-30 animate-float"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.3 }}
-        transition={{ delay: 1 }}
-      >
-        🏆
-      </motion.div>
-
-      {/* Header */}
-      <motion.div
-        className="text-center mb-8"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-      >
-        <div className="flex items-center justify-center gap-4 mb-4">
-          <h1 className="font-playfair text-5xl md:text-6xl text-primary">
-            Love Quests
-          </h1>
-          <CoinBalance size="large" />
-        </div>
-        <p className="font-caveat text-2xl text-secondary max-w-md mx-auto mb-6">
-          {getPersonalizedGreeting().split('!')[0]}! Complete quests to earn coins ✨
-        </p>
-
-        {/* Progress indicator */}
-        <motion.div
-          className="bg-white/60 backdrop-blur-sm rounded-full p-4 max-w-sm mx-auto shadow-lg border border-primary/20"
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 0.5, type: "spring" }}
-        >
-          <div className="flex items-center justify-center space-x-3">
-            <span className="font-caveat text-lg text-primary">
-              Progress:
-            </span>
-            <div className="flex-1 bg-background rounded-full h-3 overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-romance"
-                initial={{ width: 0 }}
-                animate={{ width: `${(completedCount / totalCount) * 100}%` }}
-                transition={{ duration: 1, delay: 0.8 }}
-              />
-            </div>
-            <span className="font-inter text-sm text-primary font-medium">
-              {completedCount}/{totalCount}
-            </span>
+    <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100">
+      {/* Beautiful Header */}
+      <div className="text-center mb-8">
+        <h1 className="font-playfair text-5xl md:text-6xl bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mb-4">
+          Love Quests
+        </h1>
+        
+        {/* Beautiful Coin Balance */}
+        <div className="inline-flex items-center gap-3 bg-gradient-to-r from-pink-400 to-rose-400 text-white px-6 py-3 rounded-2xl shadow-lg mb-4">
+          <div className="text-2xl">💕</div>
+          <div>
+            <div className="text-xl font-semibold">{useCurrencyStore.getState().balance} Coins</div>
+            <div className="text-xs opacity-90">Love Currency</div>
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+        
+        <p className="text-pink-700/70 text-lg max-w-md mx-auto">
+          Complete quests to earn rewards and create beautiful memories together ✨
+        </p>
+      </div>
 
-
+      {/* Beautiful Tab Navigation */}
+      <div className="flex justify-center mb-8">
+        <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-2 shadow-lg border border-pink-200/50">
+          <div className="flex items-center gap-1">
+            {[
+              { key: 'mega', label: 'MEGA EVENT', icon: Zap, special: true },
+              { key: 'daily', label: 'Daily', icon: Clock },
+              { key: 'weekly', label: 'Weekly', icon: Calendar }
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeFilter === tab.key;
+              
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => {
+                    logger.userAction(`Quest Tab Clicked`, 'Quests', { 
+                      tabKey: tab.key,
+                      tabLabel: tab.label,
+                      wasActive: isActive
+                    });
+                    setActiveFilter(tab.key as QuestFilter);
+                  }}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all duration-300 relative ${
+                    isActive
+                      ? 'bg-gradient-to-r from-pink-400 to-rose-500 text-white shadow-md'
+                      : 'text-pink-700/70 hover:bg-pink-50 hover:text-pink-800'
+                  }`}
+                >
+                  <Icon size={18} />
+                  <span className="font-semibold">{tab.label}</span>
+                  {isActive && tab.special && (
+                    <div className="absolute -top-1 -right-1 w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
       {/* Content */}
-      {showFocusedMode ? (
-        <FocusedQuestExperience 
-          onComplete={() => {
-            setShowFocusedMode(false); // Return to quest list after completion
-          }}
-        />
-      ) : (
-        <div className="max-w-4xl mx-auto">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {[...availableQuests, ...completedQuests].map((quest, index) => (
-              <QuestCard
-                key={quest.id}
-                quest={quest}
-                onComplete={handleQuestComplete}
-              />
-            ))}
-          </div>
-          
-          {availableQuests.length === 0 && completedQuests.length === 0 && (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground text-lg mb-4">
-                No quests available right now.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Check back later for new adventures! 💕
-              </p>
-            </div>
-          )}
+      <div className="max-w-6xl mx-auto">
+        {activeFilter === 'mega' ? (
+          <MegaEventQuest />
+        ) : activeFilter === 'daily' ? (
+          <TimedQuestTab type="daily" onGenerateQuest={handleGenerateQuest} />
+        ) : activeFilter === 'weekly' ? (
+          <TimedQuestTab type="weekly" onGenerateQuest={handleGenerateQuest} />
+        ) : null}
+      </div>
+      
+      {/* Motivational message */}
+      <div className="text-center mt-12">
+        <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-pink-200/50">
+          <p className="text-lg font-semibold text-pink-800 mb-2">
+            Remember, my love...
+          </p>
+          <p className="text-sm text-pink-700">
+            Every quest completed is another memory we create together. 
+            The real treasure isn't the reward—it's the journey we share. 💕
+          </p>
         </div>
-      )}
+      </div>
       
       {/* Coin Earned Celebration */}
       {celebrationData && (
@@ -161,24 +158,6 @@ const Quests = () => {
           onComplete={() => setCelebrationData(null)}
         />
       )}
-
-      {/* Motivational message */}
-      <motion.div
-        className="text-center mt-12"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: availableQuests.length * 0.15 + 0.5 }}
-      >
-        <div className="bg-gradient-enchanted rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-muted/30">
-          <p className="font-caveat text-xl text-primary mb-2">
-            Remember, my love...
-          </p>
-          <p className="font-inter text-sm text-gray-700">
-            Every quest completed is another memory we create together. 
-            The real treasure isn't the reward—it's the journey we share. 💕
-          </p>
-        </div>
-      </motion.div>
     </div>
   );
 };

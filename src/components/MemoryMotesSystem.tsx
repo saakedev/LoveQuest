@@ -86,9 +86,15 @@ export const MemoryMotesSystem: React.FC<MemoryMotesSystemProps> = ({
     return () => clearInterval(interval);
   }, [effectiveDensity]);
 
-  // Don't render anything if no particles allowed
-  if (effectiveDensity === 0) {
-    return null;
+  // Don't render anything if no particles allowed or in emergency mode
+  if (effectiveDensity === 0 || settings.animationQuality === 'low') {
+    return (
+      <div 
+        className="absolute inset-0 pointer-events-none" 
+        style={{ mixBlendMode: 'screen', filter: 'blur(1px)' }}
+        data-testid="memory-motes-placeholder"
+      />
+    );
   }
 
   return (

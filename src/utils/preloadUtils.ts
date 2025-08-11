@@ -54,9 +54,12 @@ export const initializePreloading = () => {
   addPreloadHints();
   
   // Preload critical images that appear on first load
-  const criticalImages = [
-    '/images/hero-romantic.jpg', // If this exists
+  const criticalImages: string[] = [
+    // Add actual image paths here when you have them
+    // '/images/hero-romantic.jpg',
   ];
   
-  preloadImages(criticalImages.filter(Boolean));
+  if (criticalImages.length > 0) {
+    preloadImages(criticalImages);
+  }
 };

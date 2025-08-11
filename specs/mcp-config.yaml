@@ -59,9 +59,39 @@ monitoring:
     low-success-rate: 80%
     resource-limits: 100MB
     user-rejection-rate: 50%
+  
+  fail-fast:
+    enabled: true
+    thresholds:
+      quest_generation_timeout: 10000  # 10s max for quest generation
+      api_response_timeout: 5000       # 5s max for API calls
+      file_upload_timeout: 30000       # 30s max for file uploads
+      consecutive_failures: 3          # Fail fast after 3 consecutive failures
+      memory_usage_limit: 100MB        # Memory threshold
+      error_rate_threshold: 50%        # Error rate threshold
+    actions:
+      - log_error
+      - notify_owner
+      - fallback_mode
+      - circuit_breaker_open
 
 deployment:
   environment: "production"
   auto-scaling: true
   health-checks: true
   graceful-shutdown: 30s
+  
+  owner-approval:
+    enabled: true
+    required-for:
+      - commit
+      - push
+      - deploy
+      - config-changes
+    approval-timeout: 300s  # 5 minutes
+    notification-channels:
+      - console
+      - log-file
+    bypass-conditions:
+      - emergency-mode
+      - owner-override-flag

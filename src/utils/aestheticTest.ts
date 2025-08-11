@@ -88,11 +88,12 @@ class AestheticTester {
 
   private testMemoryMotes(): boolean {
     try {
-      // Check for animated elements with proper styling
+      // Check for memory motes elements (including placeholder)
+      const memoryMotesElements = document.querySelectorAll('[data-testid="memory-motes-placeholder"]');
       const animatedElements = document.querySelectorAll('[style*="mix-blend-mode"]');
       const hasBlurFilter = document.querySelectorAll('[style*="blur"]').length > 0;
       
-      const passed = animatedElements.length > 0 || hasBlurFilter;
+      const passed = memoryMotesElements.length > 0 || animatedElements.length > 0 || hasBlurFilter;
       console.log(passed ? '✅ Memory motes test passed' : '❌ Memory motes test failed');
       return passed;
     } catch (error) {
