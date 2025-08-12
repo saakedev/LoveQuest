@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -272,6 +272,35 @@ function MemoryCard({ memory, index, onToggleFavorite }: MemoryCardProps) {
 const Memories = () => {
   const [memoryList, setMemoryList] = useState(memories);
   const [filter, setFilter] = useState<string>('all');
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Cache busting and error handling
+  useEffect(() => {
+    const initializeMemories = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        // Simulate loading and ensure fresh data
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Force cache refresh
+        if ('caches' in window) {
+          const cacheNames = await caches.keys();
+          await Promise.all(cacheNames.map(name => caches.delete(name)));
+        }
+        
+        setMemoryList(memories);
+        setIsLoading(false);
+      } catch (err) {
+        setError('Failed to load memories. Please refresh the page.');
+        setIsLoading(false);
+      }
+    };
+
+    initializeMemories();
+  }, []);
 
   const handleToggleFavorite = (id: string) => {
     setMemoryList(prev => prev.map(memory => 
@@ -290,6 +319,53 @@ const Memories = () => {
     : memoryList.filter(memory => memory.category === filter);
 
   const favoriteCount = memoryList.filter(m => m.isFavorited).length;
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-gradient-warm-blush flex items-center justify-center">
+        <motion.div
+          className="text-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          <motion.div
+            className="text-6xl mb-4"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+          >
+            💕
+          </motion.div>
+          <p className="font-caveat text-xl text-pink-700">Loading our beautiful memories...</p>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-gradient-warm-blush flex items-center justify-center">
+        <motion.div
+          className="text-center max-w-md mx-auto"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+        >
+          <div className="text-6xl mb-4">🐰</div>
+          <h2 className="font-playfair text-2xl text-pink-800 mb-4">No memories yet — let's make some!</h2>
+          <p className="font-caveat text-lg text-pink-700 mb-6">
+            Our memory collection is waiting to be filled with beautiful moments together.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-6 py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all"
+          >
+            Try Again
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden">

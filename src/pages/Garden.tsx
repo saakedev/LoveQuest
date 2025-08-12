@@ -2,32 +2,37 @@ import { motion } from 'motion/react';
 import { Heart, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 
-const Garden = () => {
+const DreamHome = () => {
   const [clickedPets, setClickedPets] = useState<Set<string>>(new Set());
   const [hearts, setHearts] = useState<Array<{id: string, x: number, y: number}>>([]);
+  const [clickedUs, setClickedUs] = useState(false);
 
-  const bunnies = [
-    { id: 1, emoji: '🐰', name: 'Fluffy', mood: 'happy', x: 20, y: 30 },
-    { id: 2, emoji: '🐇', name: 'Hopscotch', mood: 'playful', x: 60, y: 50 },
-    { id: 3, emoji: '🐰', name: 'Cuddles', mood: 'sleepy', x: 40, y: 70 },
-    { id: 4, emoji: '🐇', name: 'Princess', mood: 'royal', x: 80, y: 25 },
-  ];
-
+  // Our future pets in our cozy bedroom
   const cats = [
-    { id: 1, emoji: '🐱', name: 'Whiskers', mood: 'curious', x: 15, y: 60 },
-    { id: 2, emoji: '😺', name: 'Mittens', mood: 'happy', x: 75, y: 80 },
-    { id: 3, emoji: '🐈', name: 'Shadow', mood: 'mysterious', x: 35, y: 20 },
+    { id: 1, emoji: '🐱', name: 'Luna', mood: 'sleepy', x: 25, y: 45, sound: 'purr' },
+    { id: 2, emoji: '😺', name: 'Mochi', mood: 'cozy', x: 70, y: 35, sound: 'purr' },
   ];
 
-  const handlePetClick = (petId: string, x: number, y: number) => {
+  const dog = { id: 1, emoji: '🐕', name: 'Buddy', mood: 'peaceful', x: 50, y: 70, sound: 'woof' };
+
+  // Us sleeping peacefully
+  const couple = { id: 'us', emoji: '💑', name: 'Us', mood: 'sleeping', x: 50, y: 50 };
+
+  const handlePetClick = (petId: string, x: number, y: number, sound?: string) => {
     // Add to clicked pets
     setClickedPets(prev => new Set([...prev, petId]));
+    
+    // Show sound effect
+    if (sound) {
+      const soundText = sound === 'purr' ? '😸 purr...' : '🐕 woof!';
+      // You could add sound effect display here
+    }
     
     // Create floating hearts
     const newHearts = Array.from({length: 3}, (_, i) => ({
       id: `heart-${petId}-${Date.now()}-${i}`,
-      x: x + (Math.random() - 0.5) * 10,
-      y: y + (Math.random() - 0.5) * 10
+      x: x + (Math.random() - 0.5) * 15,
+      y: y + (Math.random() - 0.5) * 15
     }));
     
     setHearts(prev => [...prev, ...newHearts]);
@@ -38,6 +43,24 @@ const Garden = () => {
         !newHearts.some(newHeart => newHeart.id === heart.id)
       ));
     }, 2000);
+  };
+
+  const handleCoupleClick = () => {
+    setClickedUs(true);
+    
+    // Create heart thought bubble
+    const thoughtBubble = {
+      id: `thought-${Date.now()}`,
+      x: 50,
+      y: 35
+    };
+    
+    setHearts(prev => [...prev, thoughtBubble]);
+    
+    setTimeout(() => {
+      setClickedUs(false);
+      setHearts(prev => prev.filter(heart => heart.id !== thoughtBubble.id));
+    }, 3000);
   };
 
   return (
@@ -80,7 +103,7 @@ const Garden = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          Bunny Garden 🐰
+          Our Dream Home 🏠
         </motion.h1>
         <motion.p 
           className="text-pink-700 text-lg max-w-md mx-auto"
@@ -88,37 +111,51 @@ const Garden = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.8 }}
         >
-          A magical place where our future pets play together, just like we dreamed ✨
+          A cozy bedroom where we sleep peacefully with our future pets, princess ✨
         </motion.p>
       </div>
 
-      {/* Garden Scene */}
+      {/* Dream Bedroom Scene */}
       <div className="relative z-10 max-w-4xl mx-auto">
         <div className="relative bg-gradient-to-br from-pink-200/30 to-rose-200/30 rounded-3xl p-8 min-h-[500px] border border-pink-200/50 backdrop-blur-sm">
           
-          {/* Bunnies */}
-          {bunnies.map((bunny) => (
-            <motion.div
-              key={bunny.id}
-              className="absolute cursor-pointer"
-              style={{ left: `${bunny.x}%`, top: `${bunny.y}%` }}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: bunny.id * 0.2, type: "spring", stiffness: 200 }}
-              whileHover={{ scale: 1.2, y: -5 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => handlePetClick(`bunny-${bunny.id}`, bunny.x, bunny.y)}
-            >
-              <div className="text-center">
-                <div className="text-4xl mb-2 animate-bounce" style={{ animationDelay: `${bunny.id * 0.5}s` }}>
-                  {bunny.emoji}
-                </div>
-                <div className="bg-white/80 backdrop-blur-sm rounded-lg px-2 py-1 text-xs font-medium text-pink-700 shadow-sm">
-                  {bunny.name}
-                </div>
+          {/* Bedroom Background Elements */}
+          <div className="absolute inset-0 rounded-3xl overflow-hidden">
+            {/* Bed outline */}
+            <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 h-32 bg-pink-100/40 rounded-2xl border-2 border-pink-200/30"></div>
+            
+            {/* Pillows */}
+            <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 -translate-y-8 w-40 h-8 bg-pink-50/60 rounded-full"></div>
+            
+            {/* Window */}
+            <div className="absolute top-4 right-8 w-16 h-20 bg-blue-100/30 rounded-lg border border-blue-200/40">
+              <div className="absolute top-2 left-2 text-lg">🌙</div>
+            </div>
+            
+            {/* Nightstand */}
+            <div className="absolute top-1/2 right-12 w-8 h-12 bg-pink-100/50 rounded border border-pink-200/40"></div>
+          </div>
+
+          {/* Us sleeping in bed */}
+          <motion.div
+            className="absolute cursor-pointer"
+            style={{ left: `${couple.x}%`, top: `${couple.y}%` }}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={handleCoupleClick}
+          >
+            <div className="text-center">
+              <div className="text-5xl mb-2">
+                {couple.emoji}
               </div>
-            </motion.div>
-          ))}
+              <div className="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-1 text-xs font-medium text-pink-700 shadow-sm">
+                {clickedUs ? "Sleeping peacefully 💤" : "Us"}
+              </div>
+            </div>
+          </motion.div>
 
           {/* Cats */}
           {cats.map((cat) => (
@@ -128,14 +165,14 @@ const Garden = () => {
               style={{ left: `${cat.x}%`, top: `${cat.y}%` }}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: (cat.id + 4) * 0.2, type: "spring", stiffness: 200 }}
-              whileHover={{ scale: 1.2, y: -5 }}
+              transition={{ delay: cat.id * 0.3, type: "spring", stiffness: 200 }}
+              whileHover={{ scale: 1.2, y: -3 }}
               whileTap={{ scale: 0.9 }}
-              onClick={() => handlePetClick(`cat-${cat.id}`, cat.x, cat.y)}
+              onClick={() => handlePetClick(`cat-${cat.id}`, cat.x, cat.y, cat.sound)}
             >
               <div className="text-center">
-                <div className="text-4xl mb-2" style={{ 
-                  animation: `sway 3s ease-in-out infinite`,
+                <div className="text-3xl mb-2" style={{ 
+                  animation: `breathe 4s ease-in-out infinite`,
                   animationDelay: `${cat.id * 0.7}s`
                 }}>
                   {cat.emoji}
@@ -147,18 +184,31 @@ const Garden = () => {
             </motion.div>
           ))}
 
-          {/* Garden Elements */}
-          <div className="absolute bottom-4 left-4 text-3xl opacity-60">🌳</div>
-          <div className="absolute bottom-4 right-4 text-3xl opacity-60">🌳</div>
-          <div className="absolute top-4 left-1/2 transform -translate-x-1/2 text-2xl opacity-40">☀️</div>
+          {/* Dog */}
+          <motion.div
+            className="absolute cursor-pointer"
+            style={{ left: `${dog.x}%`, top: `${dog.y}%` }}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.8, type: "spring", stiffness: 200 }}
+            whileHover={{ scale: 1.2, y: -3 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => handlePetClick(`dog-${dog.id}`, dog.x, dog.y, dog.sound)}
+          >
+            <div className="text-center">
+              <div className="text-3xl mb-2" style={{ 
+                animation: `breathe 3s ease-in-out infinite`,
+                animationDelay: `1s`
+              }}>
+                {dog.emoji}
+              </div>
+              <div className="bg-white/80 backdrop-blur-sm rounded-lg px-2 py-1 text-xs font-medium text-amber-700 shadow-sm">
+                {dog.name}
+              </div>
+            </div>
+          </motion.div>
           
-          {/* Scattered flowers */}
-          <div className="absolute bottom-8 left-1/4 text-xl opacity-50">🌸</div>
-          <div className="absolute bottom-12 right-1/3 text-xl opacity-50">🌺</div>
-          <div className="absolute top-1/3 left-8 text-xl opacity-50">🌻</div>
-          <div className="absolute top-1/2 right-8 text-xl opacity-50">🌷</div>
-          
-          {/* FLOATING HEARTS FROM PET CLICKS */}
+          {/* FLOATING HEARTS FROM CLICKS */}
           {hearts.map((heart) => (
             <motion.div
               key={heart.id}
@@ -175,7 +225,7 @@ const Garden = () => {
                 ease: "easeOut"
               }}
             >
-              💕
+              {heart.id.includes('thought') ? '💭💕' : '💕'}
             </motion.div>
           ))}
         </div>
@@ -274,7 +324,7 @@ const Garden = () => {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 2.1, duration: 0.8 }}
               >
-                Until then, they live here in our hearts and dreams, my beautiful princess. 💕
+                Every night, we'll fall asleep surrounded by love and warmth, my beautiful princess. 💕
               </motion.p>
               
               {/* Elegant signature */}
@@ -303,4 +353,4 @@ const Garden = () => {
   );
 };
 
-export default Garden;
+export default DreamHome;

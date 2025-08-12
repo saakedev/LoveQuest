@@ -68,7 +68,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, bala
   
   return (
     <motion.div
-      className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-border hover:shadow-xl transition-all duration-300"
+      className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-border hover:shadow-xl transition-all duration-300 h-80 flex flex-col"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -4, scale: 1.02 }}
@@ -96,7 +96,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, bala
       </div>
       
       {/* Description */}
-      <p className="text-muted-foreground mb-4 leading-relaxed text-sm">
+      <p className="text-muted-foreground mb-4 leading-relaxed text-sm flex-grow">
         {coupon.description}
       </p>
       
@@ -113,7 +113,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, bala
       </div>
       
       {/* Cost and Purchase */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between mt-auto">
         <div className="flex items-center gap-2">
           <span className="text-xl">💕</span>
           <span className="font-semibold text-xl text-pink-600">
@@ -154,12 +154,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, bala
         </motion.button>
       </div>
       
-      {/* Redemption Instructions (preview) */}
-      <div className="mt-4 pt-4 border-t border-border/50">
-        <p className="text-xs text-muted-foreground">
-          <strong>How to redeem:</strong> {coupon.redemptionInstructions}
-        </p>
-      </div>
+
     </motion.div>
   );
 };

@@ -149,15 +149,15 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
             : 'rgba(255,255,255,0.8)'
         }}
       >
-        {/* Special badge */}
+        {/* Special badge - NO SPARKLES */}
         {memory.isSpecial && (
           <motion.div
-            className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-romance rounded-full flex items-center justify-center text-white text-xs animate-sparkle"
+            className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full flex items-center justify-center text-white text-lg"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: index * 0.2 + 0.5 }}
           >
-            ✨
+            {memory.emotion}
           </motion.div>
         )}
 
@@ -219,19 +219,56 @@ const Timeline = () => {
   return (
     <div className="min-h-screen pt-8 pb-24 px-4 bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100">
       
-      {/* ELEGANT HEADER */}
+      {/* ELEGANT HEADER WITH TEXT REVEAL */}
       <motion.div
-        className="text-center mb-12"
+        className="text-center mb-12 relative"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
       >
-        <h1 className="font-playfair text-4xl md:text-5xl text-pink-800 mb-4">
+        {/* Floating hearts behind text */}
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(6)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute text-pink-300 text-lg opacity-20"
+              style={{
+                left: `${20 + i * 12}%`,
+                top: `${30 + (i % 2) * 40}%`,
+              }}
+              animate={{
+                y: [-10, 10, -10],
+                x: [-5, 5, -5],
+                rotate: [0, 10, -10, 0]
+              }}
+              transition={{
+                duration: 4 + i,
+                repeat: Infinity,
+                delay: i * 0.5,
+                ease: "easeInOut"
+              }}
+            >
+              💕
+            </motion.div>
+          ))}
+        </div>
+        
+        <motion.h1 
+          className="font-playfair text-4xl md:text-5xl text-pink-800 mb-4 relative z-10"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3, duration: 1, type: "spring" }}
+        >
           Our Love Story
-        </h1>
-        <p className="font-caveat text-xl text-pink-700 max-w-md mx-auto">
-          Every moment captured, every memory treasured ✨
-        </p>
+        </motion.h1>
+        <motion.p 
+          className="font-caveat text-xl text-pink-700 max-w-md mx-auto relative z-10"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6, duration: 0.8 }}
+        >
+          Every moment captured, every memory treasured
+        </motion.p>
       </motion.div>
 
       {/* PROPER TIMELINE - VERTICAL WITH LINE */}
@@ -271,10 +308,10 @@ const Timeline = () => {
                   memory.isSpecial ? 'ring-2 ring-pink-300/50' : ''
                 }`}>
                   
-                  {/* Special badge */}
+                  {/* Special badge - NO SPARKLES */}
                   {memory.isSpecial && (
-                    <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full flex items-center justify-center text-white text-xs">
-                      ✨
+                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full flex items-center justify-center text-white text-lg">
+                      {memory.emotion}
                     </div>
                   )}
 
@@ -331,18 +368,23 @@ const Timeline = () => {
             <div className="absolute -inset-3 bg-pink-400 rounded-full animate-pulse opacity-40"></div>
           </div>
           
-          <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-8 max-w-md mx-auto shadow-lg border border-pink-200/50 mt-12">
-            <div className="font-caveat text-2xl text-pink-800 mb-2">
-              To be continued... 💕
-            </div>
+          <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-3xl p-8 max-w-md mx-auto shadow-lg border border-pink-200/50 mt-12">
             <motion.div 
-              className="text-3xl text-pink-600"
+              className="font-caveat text-2xl text-pink-800 mb-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+            >
+              To be continued... 💕
+            </motion.div>
+            <motion.div 
+              className="text-4xl text-pink-600"
               animate={{ 
-                scale: [1, 1.1, 1],
-                rotate: [0, 5, -5, 0]
+                scale: [1, 1.05, 1],
+                opacity: [0.8, 1, 0.8]
               }}
               transition={{ 
-                duration: 3,
+                duration: 2,
                 repeat: Infinity,
                 ease: "easeInOut"
               }}
