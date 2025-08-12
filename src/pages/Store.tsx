@@ -4,6 +4,7 @@ import { Search, Filter, Heart, Clock, Gift, Coffee, Sparkles, ShoppingBag } fro
 import { CouponCard } from '../components/store/CouponCard';
 import { CoinBalance, CoinEarned } from '../components/currency';
 import { useCouponStore } from '../store/couponStore';
+import { useCurrencyStore } from '../store/currencyStore';
 import { useCouponPurchase } from '../hooks/useCouponPurchase';
 import { getNickname } from '../data/personalizedContent';
 import { Coupon } from '../store/couponStore';
@@ -34,6 +35,7 @@ const Store: React.FC = () => {
     getCouponsByCategory
   } = useCouponStore();
   
+  const { balance } = useCurrencyStore();
   const { redeemedCoupons } = useCouponPurchase();
   const [showFilters, setShowFilters] = useState(false);
   const [purchasedCoupon, setPurchasedCoupon] = useState<Coupon | null>(null);
@@ -68,7 +70,7 @@ const Store: React.FC = () => {
           <div className="flex items-center gap-2">
             <div className="text-lg">💕</div>
             <div>
-              <div className="text-lg font-semibold text-pink-800">{useCurrencyStore.getState().balance}</div>
+              <div className="text-lg font-semibold text-pink-800">{balance}</div>
               <div className="text-xs text-pink-600">Coins</div>
             </div>
           </div>

@@ -234,80 +234,104 @@ const Timeline = () => {
         </p>
       </motion.div>
 
-      {/* CLEAN MEMORY GRID - NO UGLY LINES */}
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* PROPER TIMELINE - VERTICAL WITH LINE */}
+      <div className="max-w-4xl mx-auto relative">
+        
+        {/* TIMELINE LINE */}
+        <div className="absolute left-1/2 transform -translate-x-1/2 w-1 bg-gradient-to-b from-pink-300 via-rose-300 to-pink-300 h-full opacity-30"></div>
+        
+        {/* TIMELINE ITEMS */}
+        <div className="space-y-12">
           {memories.map((memory, index) => (
             <motion.div
               key={memory.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
+              animate={{ opacity: 1, x: 0 }}
               transition={{ 
-                delay: index * 0.1,
+                delay: index * 0.2,
                 duration: 0.6,
                 type: "spring",
                 stiffness: 100
               }}
-              className="group"
+              className={`relative flex items-center ${
+                index % 2 === 0 ? 'flex-row' : 'flex-row-reverse'
+              }`}
             >
-              <div className={`bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-pink-200/50 hover:shadow-xl transition-all duration-300 hover:scale-105 ${
-                memory.isSpecial ? 'ring-2 ring-pink-300/50' : ''
-              }`}>
-                
-                {/* Special badge */}
+              
+              {/* TIMELINE DOT */}
+              <div className="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-pink-400 rounded-full border-4 border-white shadow-lg z-10">
                 {memory.isSpecial && (
-                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full flex items-center justify-center text-white text-xs">
-                    ✨
-                  </div>
+                  <div className="absolute -inset-2 bg-pink-300 rounded-full animate-ping opacity-30"></div>
                 )}
-
-                {/* Image */}
-                <div className="relative mb-4 rounded-xl overflow-hidden">
-                  <img
-                    src={memory.image}
-                    alt={memory.title}
-                    className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+              </div>
+              
+              {/* MEMORY CARD */}
+              <div className={`w-5/12 ${index % 2 === 0 ? 'pr-8' : 'pl-8'}`}>
+                <div className={`bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-pink-200/50 hover:shadow-xl transition-all duration-300 hover:scale-105 ${
+                  memory.isSpecial ? 'ring-2 ring-pink-300/50' : ''
+                }`}>
                   
-                  {/* Emotion overlay */}
-                  <div className="absolute top-3 left-3 text-2xl bg-white/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center">
-                    {memory.emotion}
+                  {/* Special badge */}
+                  {memory.isSpecial && (
+                    <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full flex items-center justify-center text-white text-xs">
+                      ✨
+                    </div>
+                  )}
+
+                  {/* Image */}
+                  <div className="relative mb-4 rounded-xl overflow-hidden">
+                    <img
+                      src={memory.image}
+                      alt={memory.title}
+                      className="w-full h-48 object-cover transition-transform duration-300 hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+                    
+                    {/* Emotion overlay */}
+                    <div className="absolute top-3 left-3 text-2xl bg-white/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center">
+                      {memory.emotion}
+                    </div>
                   </div>
-                </div>
 
-                {/* Content */}
-                <div>
-                  <h3 className="font-playfair text-lg font-medium text-pink-800 mb-2">
-                    {memory.title}
-                  </h3>
-                  
-                  <p className="font-caveat text-lg text-pink-600 mb-3">
-                    {memory.date}
-                  </p>
-                  
-                  <p className="text-sm text-pink-700 leading-relaxed">
-                    {memory.description}
-                  </p>
-                </div>
+                  {/* Content */}
+                  <div>
+                    <h3 className="font-playfair text-lg font-medium text-pink-800 mb-2">
+                      {memory.title}
+                    </h3>
+                    
+                    <p className="font-caveat text-lg text-pink-600 mb-3">
+                      {memory.date}
+                    </p>
+                    
+                    <p className="text-sm text-pink-700 leading-relaxed">
+                      {memory.description}
+                    </p>
+                  </div>
 
-                {/* Corner decoration */}
-                <div className="absolute bottom-4 right-4 text-pink-400 opacity-30 text-sm">
-                  💕
+                  {/* Corner decoration */}
+                  <div className="absolute bottom-4 right-4 text-pink-400 opacity-30 text-sm">
+                    💕
+                  </div>
                 </div>
               </div>
+              
             </motion.div>
           ))}
         </div>
 
         {/* ELEGANT ENDING */}
         <motion.div
-          className="text-center mt-12"
+          className="text-center mt-12 relative"
           initial={{ opacity: 0, scale: 0 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: memories.length * 0.1 + 1 }}
+          transition={{ delay: memories.length * 0.2 + 1 }}
         >
-          <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-8 max-w-md mx-auto shadow-lg border border-pink-200/50">
+          {/* Final timeline dot */}
+          <div className="absolute left-1/2 transform -translate-x-1/2 w-6 h-6 bg-pink-500 rounded-full border-4 border-white shadow-lg mb-8">
+            <div className="absolute -inset-3 bg-pink-400 rounded-full animate-pulse opacity-40"></div>
+          </div>
+          
+          <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-8 max-w-md mx-auto shadow-lg border border-pink-200/50 mt-12">
             <div className="font-caveat text-2xl text-pink-800 mb-2">
               To be continued... 💕
             </div>
