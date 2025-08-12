@@ -57,7 +57,7 @@ const QuestCompletion = () => {
             description: parsedQuest.description,
             question: parsedQuest.question,
             hints: parsedQuest.hints || [],
-            base_coins: parsedQuest.base_coins || parsedQuest.baseCoins || 50
+            base_coins: Math.min(parsedQuest.base_coins || parsedQuest.baseCoins || 10, 50)
           });
           return;
         } catch (error) {
@@ -140,8 +140,20 @@ const QuestCompletion = () => {
         console.log('⚠️ Webhook unavailable (server storage still successful)');
       }
 
-      // Award coins
-      const coinAmount = quest?.base_coins || 500;
+      // Award coins - ENFORCED CAPS: Daily 10, Weekly 20, Mega 50
+      let coinAmount = quest?.base_coins || 10;
+      
+      // Enforce server-side caps based on quest type
+      if (quest?.id?.includes('daily')) {
+        coinAmount = Math.min(coinAmount, 10);
+      } else if (quest?.id?.includes('weekly')) {
+        coinAmount = Math.min(coinAmount, 20);
+      } else if (quest?.id?.includes('mega') || quest?.id?.includes('birthday') || quest?.id?.includes('anniversary')) {
+        coinAmount = Math.min(coinAmount, 50);
+      } else {
+        // Default daily cap for unknown quest types
+        coinAmount = Math.min(coinAmount, 10);
+      }
       const questTitle = quest?.title || 'Quest Completion';
       
       console.log('💰 Awarding coins:', { amount: coinAmount, source: questTitle });

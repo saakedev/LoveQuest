@@ -110,7 +110,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
           ? "Start your day with a personalized quest designed to bring us closer together, princess!"
           : "Daily quests unlock at 6 AM Indonesia time - perfect for our morning connection ritual!",
         availableTime: '6 AM - 10 PM daily',
-        coinReward: '25-50',
+        coinReward: '10',
         bgGradient: 'from-pink-100 via-rose-100 to-pink-200',
         cardGradient: 'from-pink-400 to-rose-500',
         icon: '💕',
@@ -124,7 +124,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
           ? "Ready for a bigger adventure? Create your weekly quest for deeper connection, beautiful!"
           : "Weekly quests unlock every Monday at 6 AM - time for our weekly love adventure!",
         availableTime: 'Every Monday at 6 AM',
-        coinReward: '75-150',
+        coinReward: '20',
         bgGradient: 'from-pink-100 via-rose-100 to-fuchsia-100',
         cardGradient: 'from-pink-500 to-fuchsia-600',
         icon: '🌸',

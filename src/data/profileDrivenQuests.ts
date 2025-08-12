@@ -72,7 +72,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'Start your day by telling me how you slept and what you\'re looking forward to today',
     type: 'daily',
     difficulty: 'easy',
-    coinReward: 50,
+    coinReward: 10,
     personalityMatch: 95, // Perfect for anxious attachment + words of affirmation
     loveLanguageAlignment: {
       qualityTime: 80,
@@ -99,7 +99,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'Quick check-in: How are you feeling about us today? Any worries I can help with?',
     type: 'daily',
     difficulty: 'easy',
-    coinReward: 75,
+    coinReward: 10,
     personalityMatch: 98, // Perfect for anxious attachment
     loveLanguageAlignment: {
       qualityTime: 90,
@@ -124,7 +124,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'Send me a selfie so I can see your beautiful smile today 📸',
     type: 'daily',
     difficulty: 'easy',
-    coinReward: 50,
+    coinReward: 10,
     personalityMatch: 85, // Good for visual sensory preference
     loveLanguageAlignment: {
       qualityTime: 60,
@@ -150,7 +150,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'Do something special today and share it with me - could be trying a new café, taking a pretty photo, or just enjoying a moment',
     type: 'weekly',
     difficulty: 'medium',
-    coinReward: 150,
+    coinReward: 20,
     personalityMatch: 90,
     loveLanguageAlignment: {
       qualityTime: 95,
@@ -175,7 +175,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'Record a voice message telling me about your week - your voice is my favorite sound',
     type: 'weekly',
     difficulty: 'medium',
-    coinReward: 150,
+    coinReward: 20,
     personalityMatch: 88,
     loveLanguageAlignment: {
       qualityTime: 85,
@@ -201,7 +201,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'Choose what we should do together on our next video call - movie, games, cooking together, or just talking?',
     type: 'ldr',
     difficulty: 'easy',
-    coinReward: 75,
+    coinReward: 10,
     personalityMatch: 95, // Perfect for quality time love language
     loveLanguageAlignment: {
       qualityTime: 100,
@@ -236,7 +236,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'Send me a sweet goodnight message considering our time difference - I love hearing from you before bed',
     type: 'ldr',
     difficulty: 'easy',
-    coinReward: 50,
+    coinReward: 10,
     personalityMatch: 92,
     loveLanguageAlignment: {
       qualityTime: 70,
@@ -264,7 +264,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'If something is making you anxious today, share it with me. Let me help carry the worry with you',
     type: 'personality',
     difficulty: 'medium',
-    coinReward: 150,
+    coinReward: 20,
     personalityMatch: 95, // Perfect for high neuroticism + anxious attachment
     loveLanguageAlignment: {
       qualityTime: 90,
@@ -289,7 +289,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'Create something beautiful - could be decorating your room, trying a new makeup look, or making something cute',
     type: 'personality',
     difficulty: 'medium',
-    coinReward: 150,
+    coinReward: 20,
     personalityMatch: 85, // Good for high openness + visual sensory preference
     loveLanguageAlignment: {
       qualityTime: 60,
@@ -428,7 +428,7 @@ const createBasicQuest = (
     description: `A personalized quest created just for you, ${nickname}`,
     type: questType,
     difficulty: 'easy',
-    coinReward: 50,
+    coinReward: 10,
     personalityMatch: 70,
     loveLanguageAlignment: {
       qualityTime: 80,

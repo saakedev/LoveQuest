@@ -1,19 +1,7 @@
-import { initializeApp } from 'firebase/app';
 import { getStorage, ref, uploadBytes, getDownloadURL, listAll, deleteObject } from 'firebase/storage';
 import { UserProfile } from '@/components/ProfileAuth';
 import { ServerUploadService } from './serverUploadService';
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBvOsrGai3_Hbmq4cOHiGgLJzMgEOHyLiA",
-  authDomain: "lovequestkat.firebaseapp.com",
-  projectId: "lovequestkat",
-  storageBucket: "lovequestkat.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef123456"
-};
-
-const app = initializeApp(firebaseConfig);
-const storage = getStorage(app);
+import app, { storage } from '@/lib/firebase';
 
 export interface UploadResult {
   url: string;

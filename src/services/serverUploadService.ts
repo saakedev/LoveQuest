@@ -1,18 +1,6 @@
-import { getFunctions, httpsCallable } from 'firebase/functions';
-import { initializeApp } from 'firebase/app';
+import { httpsCallable } from 'firebase/functions';
 import { UserProfile } from '@/components/ProfileAuth';
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBvOsrGai3_Hbmq4cOHiGgLJzMgEOHyLiA",
-  authDomain: "lovequestkat.firebaseapp.com",
-  projectId: "lovequestkat",
-  storageBucket: "lovequestkat.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef123456"
-};
-
-const app = initializeApp(firebaseConfig);
-const functions = getFunctions(app);
+import { functions } from '@/lib/firebase';
 
 export interface ServerUploadResult {
   success: boolean;
@@ -189,7 +177,6 @@ export const getServerUploadService = (): ServerUploadService | null => {
 // Utility function to check if server upload is available
 export const isServerUploadAvailable = async (): Promise<boolean> => {
   try {
-    const functions = getFunctions();
     const testFunction = httpsCallable(functions, 'healthCheck');
     await testFunction();
     return true;
