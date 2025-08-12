@@ -17,16 +17,16 @@ interface ProloguePageProps {
 const AuthenticNicknameTypewriter = () => {
   // Using YOUR actual voice and HER actual favorite nicknames from the personality analysis
   const messages = [
-    'My baby',
-    'My princess', 
-    'My beauty',
-    'My bunny',
-    'My pretty baby',
-    'My girl',
-    'My angel',
-    'My sunshine',
-    'My kitten',
-    'My sweetheart'
+    'baby',
+    'princess', 
+    'beauty',
+    'bunny',
+    'pretty baby',
+    'my girl',
+    'angel',
+    'sunshine',
+    'kitten',
+    'sweetheart'
   ];
   
   const [messageIndex, setMessageIndex] = useState(0);
@@ -160,7 +160,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
                 color: "#be185d"
               }}
             >
-              Happy Birthday, <AuthenticNicknameTypewriter />
+              Happy Birthday, My <AuthenticNicknameTypewriter />
             </motion.h1>
           </motion.div>
 
