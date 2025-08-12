@@ -144,23 +144,6 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
             Enter LoveQuest
           </button>
         </form>
-
-        <div style={{ 
-          marginTop: '2rem', 
-          paddingTop: '1.5rem', 
-          borderTop: '1px solid #e5e7eb',
-          fontSize: '0.75rem',
-          color: '#6b7280'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-            <span>Intimate Mode:</span>
-            <span style={{ fontFamily: 'monospace' }}>1208</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>Family Mode:</span>
-            <span style={{ fontFamily: 'monospace' }}>1610</span>
-          </div>
-        </div>
       </div>
     </div>
   );
