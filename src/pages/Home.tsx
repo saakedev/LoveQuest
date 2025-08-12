@@ -6,11 +6,13 @@
 import { motion } from 'motion/react';
 import { useEffect } from 'react';
 import AnniversaryCountdown from '@/components/AnniversaryCountdown';
+import { PersonalizedGreeting } from '@/components/personalization/PersonalizedGreeting';
 import { standardAnimations } from '@/utils/animations';
 import { useLoveQuestStore } from '@/store/loveQuestStore';
 import { useCurrencyStore } from '@/store/currencyStore';
 import { useQuestStore } from '@/store/questStore';
 import { logger } from '@/utils/logger';
+import { getTimeBasedNickname, isBirthdayToday } from '@/data/personalizedContent';
 
 
 const Home = () => {
@@ -96,7 +98,7 @@ const Home = () => {
             variants={standardAnimations.staggerChild}
           >
             <motion.h1 
-              className="font-playfair text-3xl md:text-4xl lg:text-5xl text-pink-800 mb-4 font-medium whitespace-nowrap"
+              className="font-playfair text-3xl md:text-4xl lg:text-5xl text-pink-800 mb-4 font-medium"
               animate={{
                 scale: [1, 1.01, 1]
               }}
@@ -106,7 +108,10 @@ const Home = () => {
                 ease: "easeInOut"
               }}
             >
-              Happy Birthday Princess! 🎂
+              {isBirthdayToday() 
+                ? `Happy Birthday ${getTimeBasedNickname()}! 🎂`
+                : `Welcome back, ${getTimeBasedNickname()}! ✨`
+              }
             </motion.h1>
             
             <p className="font-caveat text-lg md:text-xl color-rose-primary/80 max-w-2xl mx-auto leading-relaxed">
@@ -153,8 +158,10 @@ const Home = () => {
                   Today's Love Note
                 </h2>
                 <p className="font-caveat text-lg text-pink-700 leading-relaxed max-w-2xl mx-auto">
-                  Happy Birthday, my beautiful princess! This entire digital world was created just for you, 
-                  filled with adventures, surprises, and all my love. You deserve everything magical! 🎉
+                  {isBirthdayToday() 
+                    ? `Happy Birthday, my beautiful ${getTimeBasedNickname()}! This entire digital world was created just for you, filled with adventures, surprises, and all my love. You deserve everything magical! 🎉`
+                    : `Hello my sweet ${getTimeBasedNickname()}! This magical space is yours to explore, filled with love, quests, and surprises crafted just for you. Every moment here is a celebration of us! 💕`
+                  }
                 </p>
               </div>
             </div>

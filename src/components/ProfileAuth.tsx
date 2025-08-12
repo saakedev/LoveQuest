@@ -16,17 +16,17 @@ export interface UserProfile {
 }
 
 const PROFILE_CODES = {
-  '1016': { // October 16 - Anniversary
+  '1208': { // December 8 - Kat's code
     mode: 'intimate' as const,
     name: 'Kat',
     description: 'Full intimate experience with personalized content',
     resetCoins: false
   },
-  '0812': { // August 12 - Birthday  
+  '1610': { // Family mode code
     mode: 'clean' as const,
-    name: 'Anubhav',
-    description: 'Developer mode with coin reset',
-    resetCoins: true
+    name: 'Family',
+    description: 'Family-friendly mode with clean content',
+    resetCoins: false // Family mode should persist coins
   }
 };
 

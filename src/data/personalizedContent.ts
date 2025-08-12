@@ -1,6 +1,6 @@
 // Kat's personality profile and personalized content
 export const PERSONALITY_PROFILE = {
-  // Preferred nicknames in order of preference
+  // Preferred nicknames in order of preference (Kat's favorites)
   nicknames: [
     'sweetheart',
     'princess', 
@@ -9,7 +9,12 @@ export const PERSONALITY_PROFILE = {
     'pretty baby',
     'angel',
     'sunshine',
-    'kitten'
+    'kitten',
+    'baby',
+    'love',
+    'babe',
+    'darling',
+    'honey'
   ],
   
   // Love language priorities (0-100)

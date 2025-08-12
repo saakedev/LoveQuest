@@ -13,9 +13,9 @@ interface ProloguePageProps {
   onBeginJourney: () => void;
 }
 
-// Authentic typewriter using owner's voice and tone
+// Authentic typewriter using owner's voice and tone - Kat's favorites
 const AuthenticNicknameTypewriter = () => {
-  // Using owner's authentic way of addressing Kat - PROPERLY CAPITALIZED
+  // Using owner's authentic way of addressing Kat - mix of formal and casual (her favorites)
   const messages = [
     'My Beautiful Princess',
     'My Gorgeous Sweetheart', 
@@ -23,7 +23,13 @@ const AuthenticNicknameTypewriter = () => {
     'My Silly Bunny',
     'My Precious Angel',
     'My Sunshine',
-    'My Adorable Kitten'
+    'My Adorable Kitten',
+    'baby',
+    'love',
+    'babe',
+    'darling',
+    'honey',
+    'pretty baby'
   ];
   
   const [currentIndex, setCurrentIndex] = useState(0);

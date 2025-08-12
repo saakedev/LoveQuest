@@ -16,7 +16,7 @@ interface SimpleAuthProps {
 
 const PROFILE_CODES = {
   '1208': { mode: 'intimate' as const, name: 'Kat', resetCoins: false },
-  '1610': { mode: 'clean' as const, name: 'Anubhav', resetCoins: true }
+  '1610': { mode: 'clean' as const, name: 'Family', resetCoins: false }
 };
 
 const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
@@ -38,17 +38,19 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
         resetCoins: profileConfig.resetCoins
       };
       
-      // Handle coin reset logic based on profile
-      if (profileConfig.resetCoins) {
-        // Anubhav (dev) - always reset coins to 0
-        resetCurrency();
-        console.log('🔄 Dev profile: Coins reset to 0');
-      } else {
+      // Handle coin initialization based on profile
+      if (profile.name === 'Kat') {
         // Kat - preserve existing coins, or initialize with welcome gift
         const existingProfile = localStorage.getItem('lovequest_profile');
         if (!existingProfile) {
           initializeKatBalance();
           console.log('💕 Kat profile: Initialized with welcome coins');
+        }
+      } else {
+        // Family mode - preserve existing coins, start at 0 if new
+        const existingProfile = localStorage.getItem('lovequest_profile');
+        if (!existingProfile) {
+          console.log('👨‍👩‍👧‍👦 Family profile: Starting fresh');
         }
       }
       
