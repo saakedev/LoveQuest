@@ -32,43 +32,34 @@ const AuthenticNicknameTypewriter = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const currentMessage = messages[currentIndex];
+    let timeout: NodeJS.Timeout;
     
-    // If paused, wait before starting to delete
-    if (isPaused) {
-      const pauseTimeout = setTimeout(() => {
-        setIsPaused(false);
+    if (!isDeleting && displayText.length < currentMessage.length) {
+      // Typing
+      timeout = setTimeout(() => {
+        setDisplayText(currentMessage.slice(0, displayText.length + 1));
+      }, 100);
+    } else if (!isDeleting && displayText.length === currentMessage.length) {
+      // Finished typing, pause then start deleting
+      timeout = setTimeout(() => {
         setIsDeleting(true);
       }, 2000);
-      return () => clearTimeout(pauseTimeout);
+    } else if (isDeleting && displayText.length > 0) {
+      // Deleting
+      timeout = setTimeout(() => {
+        setDisplayText(displayText.slice(0, -1));
+      }, 50);
+    } else if (isDeleting && displayText.length === 0) {
+      // Finished deleting, move to next
+      setIsDeleting(false);
+      setCurrentIndex((prev) => (prev + 1) % messages.length);
     }
-    
-    const timeout = setTimeout(() => {
-      if (!isDeleting) {
-        if (displayText.length < currentMessage.length) {
-          // Still typing
-          setDisplayText(currentMessage.slice(0, displayText.length + 1));
-        } else {
-          // Finished typing, pause before deleting
-          setIsPaused(true);
-        }
-      } else {
-        if (displayText.length > 0) {
-          // Still deleting
-          setDisplayText(displayText.slice(0, -1));
-        } else {
-          // Finished deleting, move to next message
-          setIsDeleting(false);
-          setCurrentIndex((prev) => (prev + 1) % messages.length);
-        }
-      }
-    }, isDeleting ? 50 : 100);
 
     return () => clearTimeout(timeout);
-  }, [displayText, isDeleting, isPaused, currentIndex, messages]);
+  }, [displayText, isDeleting, currentIndex, messages]);
 
   return (
     <span className="text-black font-semibold">
