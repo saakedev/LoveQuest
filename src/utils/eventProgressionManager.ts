@@ -24,7 +24,7 @@ export class EventProgressionManager {
       date: new Date('2025-08-12T00:00:00+07:00'), // Indonesia time
       questTitle: "🎂 Birthday Princess Mega Quest",
       questDescription: "A special birthday quest designed just for you, with double coin rewards and exclusive content!",
-      coinReward: 500,
+      coinReward: 50,
       icon: '🎂'
     },
     {
@@ -34,7 +34,7 @@ export class EventProgressionManager {
       date: new Date('2025-10-16T00:00:00+07:00'), // Indonesia time
       questTitle: "💕 Two Year Love Anniversary Quest",
       questDescription: "A romantic quest celebrating our journey together and the love we've built!",
-      coinReward: 750,
+      coinReward: 50,
       icon: '💕'
     },
     {
@@ -44,7 +44,7 @@ export class EventProgressionManager {
       date: new Date('2025-12-25T00:00:00+07:00'), // Indonesia time
       questTitle: "🎄 Christmas Magic Quest",
       questDescription: "A festive quest filled with holiday spirit and romantic surprises!",
-      coinReward: 600,
+      coinReward: 50,
       icon: '🎄'
     },
     {
@@ -54,7 +54,7 @@ export class EventProgressionManager {
       date: new Date('2026-01-01T00:00:00+07:00'), // Indonesia time
       questTitle: "✨ New Year Dreams Quest",
       questDescription: "A quest about our hopes and dreams for the year ahead together!",
-      coinReward: 800,
+      coinReward: 50,
       icon: '✨'
     }
   ];

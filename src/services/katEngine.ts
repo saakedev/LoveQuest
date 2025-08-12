@@ -86,7 +86,7 @@ class KatEngineService {
       ],
       category: category || 'daily_life',
       difficulty: difficulty || 'easy',
-      base_coins: 25,
+      base_coins: 10,
       personality_match_score: 0.85,
       created_at: new Date().toISOString()
     };
@@ -418,7 +418,7 @@ class KatEngineService {
       ],
       category: category || 'memory',
       difficulty: difficulty || 'medium',
-      base_coins: difficulty === 'hard' ? 35 : difficulty === 'easy' ? 10 : 20,
+      base_coins: difficulty === 'hard' ? 20 : difficulty === 'easy' ? 10 : 15,
       personality_match_score: 75,
       created_at: new Date().toISOString()
     };

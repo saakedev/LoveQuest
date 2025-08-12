@@ -457,15 +457,15 @@ const getCompletionType = (category: keyof typeof QUEST_TEMPLATES): Quest['compl
 
 const calculateCoinReward = (difficulty: string, personalityMatchScore: number): number => {
   const baseRewards = {
-    easy: 50,
-    medium: 150,
-    hard: 300
+    easy: 10,
+    medium: 20,
+    hard: 50
   };
   
-  const baseReward = baseRewards[difficulty as keyof typeof baseRewards] || 15;
-  const personalityBonus = Math.round(personalityMatchScore * 10);
+  const baseReward = baseRewards[difficulty as keyof typeof baseRewards] || 10;
+  // Remove personality bonus to enforce strict caps
   
-  return baseReward + personalityBonus;
+  return baseReward;
 };
 
 const getExpirationTime = (type: Quest['type']): number => {

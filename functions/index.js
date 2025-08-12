@@ -1107,11 +1107,28 @@ exports.submitQuestResponse = onCall(async (request) => {
       throw new Error(timingValidation.errorMessage || 'Quest submission not allowed at this time');
     }
 
+    // ENFORCE COIN CAPS based on quest type
+    let maxCoins;
+    switch (questType) {
+      case 'daily':
+        maxCoins = 10;
+        break;
+      case 'weekly':
+        maxCoins = 20;
+        break;
+      case 'special_event':
+      case 'mega':
+        maxCoins = 50;
+        break;
+      default:
+        maxCoins = 10;
+    }
+
     // Get Indonesia time
     const now = new Date();
     const indonesiaTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
 
-    // Create submission document
+    // Create submission document with enforced coin caps
     const submission = {
       id: submissionId,
       questId,
@@ -1131,7 +1148,9 @@ exports.submitQuestResponse = onCall(async (request) => {
       analysis: null,
       processingTime: Date.now() - startTime,
       serverValidated: true,
-      regenerationNumber: timingValidation.regenerationsUsed + 1
+      regenerationNumber: timingValidation.regenerationsUsed + 1,
+      maxCoinsAllowed: maxCoins,
+      coinCapEnforced: true
     };
 
     // Store in Firestore
@@ -1461,3 +1480,135 @@ async function analyzeQuestSubmissionAsync(submissionId, submission) {
     logger.error("Async analysis failed", error, { submissionId });
   }
 }
+
+// GARDEN COIN VALIDATION - Enforce daily limits server-side
+exports.validateGardenCoins = onCall(async (request) => {
+  try {
+    const { userName = 'Kat', coinsToEarn = 0 } = request.data;
+    const MAX_GARDEN_COINS_PER_DAY = 10;
+    
+    logger.info("Validating garden coin earning", { userName, coinsToEarn });
+
+    // Get Indonesia time for daily tracking
+    const now = new Date();
+    const indonesiaTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+    
+    // Get start and end of today in Indonesia time
+    const todayStart = new Date(indonesiaTime);
+    todayStart.setHours(0, 0, 0, 0);
+    const todayEnd = new Date(indonesiaTime);
+    todayEnd.setHours(23, 59, 59, 999);
+    
+    // Count garden coins earned today
+    const gardenSubmissions = await db.collection('garden_activities')
+      .where('userProfile.name', '==', userName)
+      .where('submittedAt', '>=', todayStart)
+      .where('submittedAt', '<=', todayEnd)
+      .get();
+    
+    let coinsEarnedToday = 0;
+    gardenSubmissions.forEach(doc => {
+      const data = doc.data();
+      coinsEarnedToday += data.coinsEarned || 0;
+    });
+    
+    const canEarn = (coinsEarnedToday + coinsToEarn) <= MAX_GARDEN_COINS_PER_DAY;
+    const actualCoinsToEarn = canEarn ? coinsToEarn : Math.max(0, MAX_GARDEN_COINS_PER_DAY - coinsEarnedToday);
+    
+    const result = {
+      success: true,
+      canEarn,
+      coinsEarnedToday,
+      maxCoinsPerDay: MAX_GARDEN_COINS_PER_DAY,
+      requestedCoins: coinsToEarn,
+      actualCoinsToEarn,
+      remainingCoins: MAX_GARDEN_COINS_PER_DAY - coinsEarnedToday,
+      indonesiaTime: indonesiaTime.toISOString()
+    };
+
+    logger.info("Garden coin validation completed", result);
+    return result;
+
+  } catch (error) {
+    logger.error("Garden coin validation failed", error);
+    throw new Error(`Garden validation failed: ${error.message}`);
+  }
+});
+
+// RECORD GARDEN ACTIVITY - Track garden coin earning
+exports.recordGardenActivity = onCall(async (request) => {
+  try {
+    const { userName = 'Kat', taskId, taskName, coinsEarned, userProfile } = request.data;
+    const startTime = Date.now();
+    const activityId = `garden_${startTime}_${Math.random().toString(36).substring(2, 8)}`;
+    
+    logger.info("Recording garden activity", { 
+      activityId, 
+      userName, 
+      taskId, 
+      taskName,
+      coinsEarned
+    });
+
+    // Validate coins first
+    const validation = await exports.validateGardenCoins.run({
+      data: { userName, coinsToEarn: coinsEarned }
+    });
+
+    if (!validation.canEarn || validation.actualCoinsToEarn <= 0) {
+      logger.warn("Garden activity rejected - daily limit reached", {
+        activityId,
+        userName,
+        taskId,
+        coinsEarnedToday: validation.coinsEarnedToday,
+        maxCoinsPerDay: validation.maxCoinsPerDay
+      });
+
+      throw new Error('Daily garden coin limit reached');
+    }
+
+    // Get Indonesia time
+    const now = new Date();
+    const indonesiaTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+
+    // Create activity record
+    const activity = {
+      id: activityId,
+      taskId,
+      taskName,
+      coinsEarned: validation.actualCoinsToEarn,
+      submittedAt: admin.firestore.FieldValue.serverTimestamp(),
+      indonesiaTime: indonesiaTime.toISOString(),
+      userProfile: {
+        name: userName,
+        deviceInfo: userProfile?.deviceInfo || {},
+        sessionId: userProfile?.sessionId || 'unknown'
+      },
+      validated: true,
+      processingTime: Date.now() - startTime
+    };
+
+    // Store in Firestore
+    await db.collection('garden_activities').doc(activityId).set(activity);
+
+    logger.info("Garden activity recorded successfully", { 
+      activityId, 
+      taskId,
+      coinsAwarded: validation.actualCoinsToEarn,
+      processingTime: Date.now() - startTime 
+    });
+
+    return {
+      success: true,
+      activityId,
+      coinsAwarded: validation.actualCoinsToEarn,
+      message: "Garden activity recorded successfully",
+      indonesiaTime: indonesiaTime.toISOString(),
+      processingTime: Date.now() - startTime
+    };
+
+  } catch (error) {
+    logger.error("Garden activity recording failed", error);
+    throw new Error(`Garden activity failed: ${error.message}`);
+  }
+});

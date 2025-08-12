@@ -2,48 +2,12 @@ import { motion } from 'motion/react';
 import { Heart, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 
-const DreamHome = () => {
-  const [clickedPets, setClickedPets] = useState<Set<string>>(new Set());
+const LoveGarden = () => {
   const [hearts, setHearts] = useState<Array<{id: string, x: number, y: number}>>([]);
   const [clickedUs, setClickedUs] = useState(false);
 
-  // Our future pets in our cozy bedroom
-  const cats = [
-    { id: 1, emoji: '🐱', name: 'Luna', mood: 'sleepy', x: 25, y: 45, sound: 'purr' },
-    { id: 2, emoji: '😺', name: 'Mochi', mood: 'cozy', x: 70, y: 35, sound: 'purr' },
-  ];
-
-  const dog = { id: 1, emoji: '🐕', name: 'Buddy', mood: 'peaceful', x: 50, y: 70, sound: 'woof' };
-
-  // Us sleeping peacefully
-  const couple = { id: 'us', emoji: '💑', name: 'Us', mood: 'sleeping', x: 50, y: 50 };
-
-  const handlePetClick = (petId: string, x: number, y: number, sound?: string) => {
-    // Add to clicked pets
-    setClickedPets(prev => new Set([...prev, petId]));
-    
-    // Show sound effect
-    if (sound) {
-      const soundText = sound === 'purr' ? '😸 purr...' : '🐕 woof!';
-      // You could add sound effect display here
-    }
-    
-    // Create floating hearts
-    const newHearts = Array.from({length: 3}, (_, i) => ({
-      id: `heart-${petId}-${Date.now()}-${i}`,
-      x: x + (Math.random() - 0.5) * 15,
-      y: y + (Math.random() - 0.5) * 15
-    }));
-    
-    setHearts(prev => [...prev, ...newHearts]);
-    
-    // Remove hearts after animation
-    setTimeout(() => {
-      setHearts(prev => prev.filter(heart => 
-        !newHearts.some(newHeart => newHeart.id === heart.id)
-      ));
-    }, 2000);
-  };
+  // Us in our beautiful love garden
+  const couple = { id: 'us', emoji: '💑', name: 'Us', mood: 'romantic', x: 50, y: 50 };
 
   const handleCoupleClick = () => {
     setClickedUs(true);
@@ -103,7 +67,7 @@ const DreamHome = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          Our Dream Home 🏠
+          Our Love Garden 🌹
         </motion.h1>
         <motion.p 
           className="text-pink-700 text-lg max-w-md mx-auto"
@@ -111,32 +75,31 @@ const DreamHome = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.8 }}
         >
-          A cozy bedroom where we sleep peacefully with our future pets, princess ✨
+          A beautiful garden where our love grows stronger every day, princess ✨
         </motion.p>
       </div>
 
-      {/* Dream Bedroom Scene */}
+      {/* Love Garden Scene */}
       <div className="relative z-10 max-w-4xl mx-auto">
         <div className="relative bg-gradient-to-br from-pink-200/30 to-rose-200/30 rounded-3xl p-8 min-h-[500px] border border-pink-200/50 backdrop-blur-sm">
           
-          {/* Bedroom Background Elements */}
+          {/* Garden Background Elements */}
           <div className="absolute inset-0 rounded-3xl overflow-hidden">
-            {/* Bed outline */}
-            <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 h-32 bg-pink-100/40 rounded-2xl border-2 border-pink-200/30"></div>
+            {/* Garden path */}
+            <div className="absolute left-1/2 top-3/4 transform -translate-x-1/2 w-32 h-16 bg-pink-100/40 rounded-full"></div>
             
-            {/* Pillows */}
-            <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 -translate-y-8 w-40 h-8 bg-pink-50/60 rounded-full"></div>
+            {/* Flower beds */}
+            <div className="absolute top-1/4 left-1/4 w-20 h-12 bg-rose-100/50 rounded-full"></div>
+            <div className="absolute top-1/4 right-1/4 w-20 h-12 bg-rose-100/50 rounded-full"></div>
             
-            {/* Window */}
-            <div className="absolute top-4 right-8 w-16 h-20 bg-blue-100/30 rounded-lg border border-blue-200/40">
-              <div className="absolute top-2 left-2 text-lg">🌙</div>
-            </div>
+            {/* Garden bench */}
+            <div className="absolute bottom-1/4 left-1/2 transform -translate-x-1/2 w-24 h-8 bg-pink-100/60 rounded border border-pink-200/40"></div>
             
-            {/* Nightstand */}
-            <div className="absolute top-1/2 right-12 w-8 h-12 bg-pink-100/50 rounded border border-pink-200/40"></div>
+            {/* Sun */}
+            <div className="absolute top-4 right-8 text-3xl">☀️</div>
           </div>
 
-          {/* Us sleeping in bed */}
+          {/* Us in the garden */}
           <motion.div
             className="absolute cursor-pointer"
             style={{ left: `${couple.x}%`, top: `${couple.y}%` }}
@@ -148,209 +111,71 @@ const DreamHome = () => {
             onClick={handleCoupleClick}
           >
             <div className="text-center">
-              <div className="text-5xl mb-2">
-                {couple.emoji}
+              <div className="text-4xl mb-2">{couple.emoji}</div>
+              <div className="text-xs text-pink-700 font-medium bg-white/80 px-2 py-1 rounded-full">
+                {couple.name}
               </div>
-              <div className="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-1 text-xs font-medium text-pink-700 shadow-sm">
-                {clickedUs ? "Sleeping peacefully 💤" : "Us"}
-              </div>
+              {clickedUs && (
+                <motion.div
+                  className="absolute -top-8 left-1/2 transform -translate-x-1/2 text-lg"
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0 }}
+                >
+                  💭💕
+                </motion.div>
+              )}
             </div>
           </motion.div>
 
-          {/* Cats */}
-          {cats.map((cat) => (
-            <motion.div
-              key={cat.id}
-              className="absolute cursor-pointer"
-              style={{ left: `${cat.x}%`, top: `${cat.y}%` }}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: cat.id * 0.3, type: "spring", stiffness: 200 }}
-              whileHover={{ scale: 1.2, y: -3 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => handlePetClick(`cat-${cat.id}`, cat.x, cat.y, cat.sound)}
-            >
-              <div className="text-center">
-                <div className="text-3xl mb-2" style={{ 
-                  animation: `breathe 4s ease-in-out infinite`,
-                  animationDelay: `${cat.id * 0.7}s`
-                }}>
-                  {cat.emoji}
-                </div>
-                <div className="bg-white/80 backdrop-blur-sm rounded-lg px-2 py-1 text-xs font-medium text-purple-700 shadow-sm">
-                  {cat.name}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-
-          {/* Dog */}
-          <motion.div
-            className="absolute cursor-pointer"
-            style={{ left: `${dog.x}%`, top: `${dog.y}%` }}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.8, type: "spring", stiffness: 200 }}
-            whileHover={{ scale: 1.2, y: -3 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={() => handlePetClick(`dog-${dog.id}`, dog.x, dog.y, dog.sound)}
-          >
-            <div className="text-center">
-              <div className="text-3xl mb-2" style={{ 
-                animation: `breathe 3s ease-in-out infinite`,
-                animationDelay: `1s`
-              }}>
-                {dog.emoji}
-              </div>
-              <div className="bg-white/80 backdrop-blur-sm rounded-lg px-2 py-1 text-xs font-medium text-amber-700 shadow-sm">
-                {dog.name}
-              </div>
-            </div>
-          </motion.div>
-          
-          {/* FLOATING HEARTS FROM CLICKS */}
+          {/* Floating hearts */}
           {hearts.map((heart) => (
             <motion.div
               key={heart.id}
-              className="absolute text-pink-500 text-lg pointer-events-none z-20"
+              className="absolute text-2xl pointer-events-none"
               style={{ left: `${heart.x}%`, top: `${heart.y}%` }}
-              initial={{ scale: 0, opacity: 1, y: 0 }}
+              initial={{ opacity: 0, scale: 0, y: 0 }}
               animate={{ 
-                scale: [0, 1.2, 0.8],
-                opacity: [1, 1, 0],
-                y: [-20, -40, -60]
+                opacity: [0, 1, 1, 0], 
+                scale: [0, 1.2, 1, 0.8], 
+                y: [-20, -40, -60, -80] 
               }}
-              transition={{ 
-                duration: 2,
-                ease: "easeOut"
-              }}
-            >
-              {heart.id.includes('thought') ? '💭💕' : '💕'}
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* ELEGANT LOVE MESSAGE - REDESIGNED */}
-      <motion.div 
-        className="relative z-10 text-center mt-12"
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.2, duration: 1 }}
-      >
-        <div className="max-w-2xl mx-auto">
-          {/* Floating hearts decoration */}
-          <div className="relative mb-6">
-            <motion.div
-              className="absolute -top-4 left-1/4 text-pink-400 text-lg opacity-60"
-              animate={{
-                y: [-5, 5, -5],
-                rotate: [0, 10, -10, 0]
-              }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
+              transition={{ duration: 2, ease: "easeOut" }}
             >
               💕
             </motion.div>
-            <motion.div
-              className="absolute -top-2 right-1/3 text-rose-400 text-sm opacity-50"
-              animate={{
-                y: [3, -3, 3],
-                rotate: [0, -8, 8, 0]
-              }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 1
-              }}
-            >
-              💖
-            </motion.div>
-          </div>
+          ))}
 
-          {/* Main message card */}
-          <div className="bg-white/95 backdrop-blur-sm rounded-3xl p-8 shadow-xl border border-pink-200/30 relative overflow-hidden">
-            
-            {/* Subtle background pattern */}
-            <div className="absolute inset-0 opacity-5">
-              <div className="absolute top-4 left-4 text-4xl">🐰</div>
-              <div className="absolute top-8 right-6 text-3xl">🐱</div>
-              <div className="absolute bottom-6 left-8 text-2xl">🌸</div>
-              <div className="absolute bottom-4 right-4 text-3xl">💕</div>
-            </div>
-            
-            <div className="relative z-10">
-              {/* Elegant title */}
-              <motion.h3 
-                className="font-playfair text-2xl md:text-3xl text-pink-800 mb-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.5, duration: 0.8 }}
-              >
-                Our Dream Home
-              </motion.h3>
-              
-              {/* Beautiful divider */}
-              <div className="flex items-center justify-center mb-6">
-                <div className="h-px bg-gradient-to-r from-transparent via-pink-300 to-transparent w-24"></div>
-                <motion.div
-                  className="mx-4 text-pink-400"
-                  animate={{ scale: [1, 1.1, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                >
-                  ✨
-                </motion.div>
-                <div className="h-px bg-gradient-to-r from-transparent via-pink-300 to-transparent w-24"></div>
-              </div>
-              
-              {/* Romantic message */}
-              <motion.p 
-                className="font-caveat text-xl md:text-2xl text-pink-700 leading-relaxed mb-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.8, duration: 0.8 }}
-              >
-                Someday, we'll wake up in our cozy home, watching bunnies hop through our garden 
-                while our cats nap in the morning sun.
-              </motion.p>
-              
-              <motion.p 
-                className="text-pink-600 text-lg italic"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2.1, duration: 0.8 }}
-              >
-                Every night, we'll fall asleep surrounded by love and warmth, my beautiful princess. 💕
-              </motion.p>
-              
-              {/* Elegant signature */}
-              <motion.div
-                className="mt-6 pt-4 border-t border-pink-200/50"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2.4, duration: 0.8 }}
-              >
-                <p className="text-pink-500 text-sm font-medium">
-                  Forever yours, with all my love
-                </p>
-              </motion.div>
-            </div>
+          {/* Garden decorations */}
+          <div className="absolute top-1/4 left-1/4 text-2xl">🌹</div>
+          <div className="absolute top-1/3 right-1/3 text-2xl">🌸</div>
+          <div className="absolute bottom-1/3 left-1/3 text-2xl">🌺</div>
+          <div className="absolute bottom-1/4 right-1/4 text-2xl">🌻</div>
+          <div className="absolute top-1/2 left-1/6 text-xl">🦋</div>
+          <div className="absolute top-2/3 right-1/6 text-xl">🐝</div>
+        </div>
+      </div>
+
+      {/* Garden Message */}
+      <div className="relative z-10 text-center mt-8">
+        <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-pink-200/50">
+          <div className="text-2xl mb-3">🌹</div>
+          <p className="text-lg font-semibold text-pink-800 mb-2">
+            Our Love Grows Here
+          </p>
+          <p className="text-sm text-pink-700">
+            In this beautiful garden, every flower represents a memory we've shared, 
+            every butterfly a moment of joy, and every ray of sunshine the warmth of our love.
+          </p>
+          <div className="mt-4 flex items-center justify-center gap-2 text-pink-600">
+            <Heart size={16} />
+            <span className="text-sm font-medium">Click on us to see our love bloom</span>
+            <Heart size={16} />
           </div>
         </div>
-      </motion.div>
-
-      <style jsx>{`
-        @keyframes sway {
-          0%, 100% { transform: rotate(-2deg); }
-          50% { transform: rotate(2deg); }
-        }
-      `}</style>
+      </div>
     </div>
   );
 };
 
-export default DreamHome;
+export default LoveGarden;

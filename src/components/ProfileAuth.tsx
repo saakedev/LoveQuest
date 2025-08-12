@@ -12,18 +12,21 @@ export interface UserProfile {
   name: string;
   isAuthenticated: boolean;
   createdAt?: number;
+  resetCoins: boolean;
 }
 
 const PROFILE_CODES = {
   '1016': { // October 16 - Anniversary
     mode: 'intimate' as const,
     name: 'Kat',
-    description: 'Full intimate experience with personalized content'
+    description: 'Full intimate experience with personalized content',
+    resetCoins: false
   },
   '0812': { // August 12 - Birthday  
     mode: 'clean' as const,
-    name: 'Guest',
-    description: 'Family-friendly version with general romantic content'
+    name: 'Anubhav',
+    description: 'Developer mode with coin reset',
+    resetCoins: true
   }
 };
 
@@ -73,7 +76,8 @@ const ProfileAuth = ({ onAuthenticated }: ProfileAuthProps) => {
         mode: profileConfig.mode,
         name: profileConfig.name,
         isAuthenticated: true,
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        resetCoins: profileConfig.resetCoins
       };
 
       // Save to localStorage
