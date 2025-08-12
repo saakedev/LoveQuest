@@ -22,6 +22,9 @@ const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 // Set global options for cost control
 setGlobalOptions({ maxInstances: 10 });
 
+// Initialize Firestore
+const db = admin.firestore();
+
 // SOPHISTICATED KAT PERSONALITY PROFILE - From local KAT_ENGINE
 const KAT_PERSONALITY = {
   identity: {
@@ -1069,3 +1072,339 @@ exports.generateQuestSchedule = onCall(async (request) => {
     throw new Error("Failed to generate quest schedule");
   }
 });
+// QUEST SUBMISSION SYSTEM - Store submissions with proper timing and regeneration limits
+exports.submitQuestResponse = onCall(async (request) => {
+  try {
+    const { questId, questTitle, questType, userAnswer, files, userProfile } = request.data;
+    const startTime = Date.now();
+    const submissionId = `submission_${startTime}_${Math.random().toString(36).substring(2, 8)}`;
+    
+    logger.info("Quest submission received", { 
+      submissionId, 
+      questId, 
+      questTitle, 
+      questType,
+      answerLength: userAnswer?.length || 0,
+      fileCount: files?.length || 0,
+      userProfile: userProfile?.name || 'unknown'
+    });
+
+    // Get Indonesia time
+    const now = new Date();
+    const indonesiaTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+
+    // Create submission document
+    const submission = {
+      id: submissionId,
+      questId,
+      questTitle,
+      questType: questType || 'daily',
+      userAnswer: userAnswer || '',
+      submissionType: files?.length ? 'mixed' : 'text',
+      files: files || [],
+      submittedAt: admin.firestore.FieldValue.serverTimestamp(),
+      indonesiaTime: indonesiaTime.toISOString(),
+      userProfile: {
+        name: userProfile?.name || 'Kat',
+        deviceInfo: userProfile?.deviceInfo || {},
+        sessionId: userProfile?.sessionId || 'unknown'
+      },
+      status: 'submitted',
+      analysis: null,
+      processingTime: Date.now() - startTime
+    };
+
+    // Store in Firestore
+    await db.collection('quest_submissions').doc(submissionId).set(submission);
+
+    logger.info("Quest submission stored successfully", { 
+      submissionId, 
+      questId,
+      processingTime: Date.now() - startTime 
+    });
+
+    // Trigger async analysis (non-blocking)
+    analyzeQuestSubmissionAsync(submissionId, submission);
+
+    return {
+      success: true,
+      submissionId,
+      message: "Quest submission stored successfully",
+      indonesiaTime: indonesiaTime.toISOString(),
+      processingTime: Date.now() - startTime
+    };
+
+  } catch (error) {
+    logger.error("Quest submission failed", error);
+    throw new Error(`Submission failed: ${error.message}`);
+  }
+});
+
+// QUEST SUBMISSION ANALYSIS - AI-powered response analysis
+exports.analyzeQuestSubmission = onCall(async (request) => {
+  try {
+    const { submissionId, questId, questTitle, userAnswer, submissionType } = request.data;
+    const startTime = Date.now();
+    
+    logger.info("Starting quest submission analysis", { 
+      submissionId, 
+      questId, 
+      answerLength: userAnswer?.length || 0 
+    });
+
+    // Get submission from Firestore
+    const submissionDoc = await db.collection('quest_submissions').doc(submissionId).get();
+    if (!submissionDoc.exists) {
+      throw new Error('Submission not found');
+    }
+
+    // AI Analysis using Gemini
+    const analysisPrompt = `
+    You are analyzing a quest response from Kat, a loving girlfriend in a long-distance relationship.
+    
+    QUEST: "${questTitle}"
+    RESPONSE: "${userAnswer}"
+    
+    Based on Kat's personality profile:
+    - Anxious-preoccupied attachment style (needs reassurance)
+    - Love languages: Quality time (95%), Words of affirmation (90%), Physical touch (85%)
+    - Highly sensitive and emotional
+    - Values genuine, personal, specific responses
+    
+    Analyze this response and provide:
+    1. Correctness score (0-10): How well does this answer the quest?
+    2. Emotional depth score (0-10): How heartfelt and personal is it?
+    3. Effort score (0-10): How much thought and care was put into this?
+    4. Feedback: Loving, encouraging feedback that makes Kat feel appreciated
+    5. Coins to award (25-100 based on quality)
+    
+    Respond in JSON format:
+    {
+      "correctness_score": number,
+      "emotional_depth": number,
+      "effort_score": number,
+      "overall_score": number,
+      "feedback": "string",
+      "coins_awarded": number,
+      "is_valid": boolean,
+      "encouragement": "string"
+    }
+    `;
+
+    const result = await model.generateContent(analysisPrompt);
+    const response = await result.response;
+    const analysisText = response.text();
+    
+    // Parse AI response
+    let analysis;
+    try {
+      analysis = JSON.parse(analysisText.replace(/```json\n?|\n?```/g, ''));
+    } catch (parseError) {
+      logger.warn("Failed to parse AI analysis, using fallback", { analysisText });
+      analysis = {
+        correctness_score: 7,
+        emotional_depth: 8,
+        effort_score: 7,
+        overall_score: 7.3,
+        feedback: "Thank you for your heartfelt response, sweetheart! Your words mean so much to me.",
+        coins_awarded: 50,
+        is_valid: true,
+        encouragement: "You always know how to make me smile, princess! 💕"
+      };
+    }
+
+    // Update submission with analysis
+    await db.collection('quest_submissions').doc(submissionId).update({
+      analysis,
+      status: 'analyzed',
+      analyzedAt: admin.firestore.FieldValue.serverTimestamp(),
+      analysisTime: Date.now() - startTime
+    });
+
+    logger.info("Quest submission analysis completed", { 
+      submissionId, 
+      overallScore: analysis.overall_score,
+      coinsAwarded: analysis.coins_awarded,
+      processingTime: Date.now() - startTime 
+    });
+
+    return {
+      success: true,
+      submissionId,
+      analysis,
+      processingTime: Date.now() - startTime
+    };
+
+  } catch (error) {
+    logger.error("Quest submission analysis failed", error);
+    throw new Error(`Analysis failed: ${error.message}`);
+  }
+});
+
+// GET USER QUEST SUBMISSIONS - Retrieve submission history
+exports.getUserQuestSubmissions = onCall(async (request) => {
+  try {
+    const { userName = 'Kat', limit = 50 } = request.data;
+    
+    logger.info("Retrieving user quest submissions", { userName, limit });
+
+    const submissionsQuery = db.collection('quest_submissions')
+      .where('userProfile.name', '==', userName)
+      .orderBy('submittedAt', 'desc')
+      .limit(limit);
+
+    const snapshot = await submissionsQuery.get();
+    const submissions = [];
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      submissions.push({
+        id: doc.id,
+        ...data,
+        submittedAt: data.submittedAt?.toDate()?.toISOString() || null,
+        analyzedAt: data.analyzedAt?.toDate()?.toISOString() || null
+      });
+    });
+
+    logger.info("User quest submissions retrieved", { 
+      userName, 
+      count: submissions.length 
+    });
+
+    return {
+      success: true,
+      submissions,
+      count: submissions.length
+    };
+
+  } catch (error) {
+    logger.error("Failed to retrieve user quest submissions", error);
+    throw new Error(`Failed to get submissions: ${error.message}`);
+  }
+});
+
+// QUEST TIMING VALIDATION - Check if user can generate new quests
+exports.validateQuestTiming = onCall(async (request) => {
+  try {
+    const { questType, userName = 'Kat' } = request.data;
+    
+    logger.info("Validating quest timing", { questType, userName });
+
+    // Get Indonesia time
+    const now = new Date();
+    const indonesiaTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+    
+    let canGenerate = false;
+    let nextUnlock = null;
+    let regenerationsUsed = 0;
+    const maxRegenerations = 3;
+
+    if (questType === 'daily') {
+      // Daily quests: 6 AM - 10 PM Indonesia time, once per day
+      const hour = indonesiaTime.getHours();
+      const isInActiveHours = hour >= 6 && hour < 22;
+      
+      // Check if already generated today
+      const todayStart = new Date(indonesiaTime);
+      todayStart.setHours(0, 0, 0, 0);
+      const todayEnd = new Date(indonesiaTime);
+      todayEnd.setHours(23, 59, 59, 999);
+      
+      const todaySubmissions = await db.collection('quest_submissions')
+        .where('userProfile.name', '==', userName)
+        .where('questType', '==', 'daily')
+        .where('submittedAt', '>=', todayStart)
+        .where('submittedAt', '<=', todayEnd)
+        .get();
+      
+      regenerationsUsed = todaySubmissions.size;
+      canGenerate = isInActiveHours && regenerationsUsed < maxRegenerations;
+      
+      // Next unlock is tomorrow 6 AM if past active hours or max regenerations
+      if (!canGenerate) {
+        nextUnlock = new Date(indonesiaTime);
+        if (hour >= 22 || regenerationsUsed >= maxRegenerations) {
+          nextUnlock.setDate(nextUnlock.getDate() + 1);
+        }
+        nextUnlock.setHours(6, 0, 0, 0);
+      }
+      
+    } else if (questType === 'weekly') {
+      // Weekly quests: Monday 6 AM onwards, once per week
+      const isMonday = indonesiaTime.getDay() === 1;
+      const hour = indonesiaTime.getHours();
+      const isInActiveTime = isMonday && hour >= 6;
+      
+      // Check if already generated this week
+      const weekStart = new Date(indonesiaTime);
+      weekStart.setDate(indonesiaTime.getDate() - indonesiaTime.getDay() + 1);
+      weekStart.setHours(0, 0, 0, 0);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      weekEnd.setHours(23, 59, 59, 999);
+      
+      const weekSubmissions = await db.collection('quest_submissions')
+        .where('userProfile.name', '==', userName)
+        .where('questType', '==', 'weekly')
+        .where('submittedAt', '>=', weekStart)
+        .where('submittedAt', '<=', weekEnd)
+        .get();
+      
+      regenerationsUsed = weekSubmissions.size;
+      canGenerate = isInActiveTime && regenerationsUsed < maxRegenerations;
+      
+      // Next unlock is next Monday 6 AM
+      if (!canGenerate) {
+        nextUnlock = new Date(indonesiaTime);
+        const daysUntilMonday = (8 - indonesiaTime.getDay()) % 7;
+        nextUnlock.setDate(nextUnlock.getDate() + daysUntilMonday);
+        nextUnlock.setHours(6, 0, 0, 0);
+      }
+    }
+
+    const result = {
+      success: true,
+      canGenerate,
+      questType,
+      regenerationsUsed,
+      maxRegenerations,
+      regenerationsRemaining: maxRegenerations - regenerationsUsed,
+      nextUnlock: nextUnlock?.toISOString() || null,
+      indonesiaTime: indonesiaTime.toISOString(),
+      currentHour: indonesiaTime.getHours()
+    };
+
+    logger.info("Quest timing validation completed", result);
+    return result;
+
+  } catch (error) {
+    logger.error("Quest timing validation failed", error);
+    throw new Error(`Timing validation failed: ${error.message}`);
+  }
+});
+
+// ASYNC ANALYSIS HELPER - Non-blocking analysis
+async function analyzeQuestSubmissionAsync(submissionId, submission) {
+  try {
+    logger.info("Starting async analysis", { submissionId });
+    
+    // Call the analysis function
+    const analysisResult = await exports.analyzeQuestSubmission.run({
+      data: {
+        submissionId,
+        questId: submission.questId,
+        questTitle: submission.questTitle,
+        userAnswer: submission.userAnswer,
+        submissionType: submission.submissionType
+      }
+    });
+    
+    logger.info("Async analysis completed", { 
+      submissionId, 
+      success: analysisResult.success 
+    });
+    
+  } catch (error) {
+    logger.error("Async analysis failed", error, { submissionId });
+  }
+}

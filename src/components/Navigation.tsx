@@ -23,11 +23,6 @@ export default function Navigation({ className = "" }: NavigationProps) {
   const navigate = useNavigate();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
-  // Initialize bulletproof navigation
-  useEffect(() => {
-    initializeNavigation(navigate);
-  }, [navigate]);
-
   const getCurrentPage = () => {
     const path = location.pathname;
     if (path === '/' || path === '/home') return 'home';
@@ -36,7 +31,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
 
   const currentPage = getCurrentPage();
 
-  const handleNavigation = async (item: typeof navItems[0]) => {
+  const handleNavigation = (item: typeof navItems[0]) => {
     console.log('[NAV_AUDIT] Navigation button clicked:', item.label, 'to', item.path);
     
     logger.userAction(`Navigate to ${item.label}`, 'Navigation', { 
@@ -45,11 +40,8 @@ export default function Navigation({ className = "" }: NavigationProps) {
       path: item.path 
     });
     
-    // Use bulletproof navigation system
-    const success = await safeNavigate(item.path);
-    if (!success) {
-      logger.error('NAVIGATION', `Failed to navigate to ${item.path}`, new Error('Navigation failed'));
-    }
+    // BULLETPROOF NAVIGATION - Direct navigate, no complex logic
+    navigate(item.path);
   };
 
   return (

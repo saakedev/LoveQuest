@@ -237,30 +237,18 @@ export const generatePersonalizedQuest = (options: QuestGenerationOptions = {}):
   // Determine completion type based on category
   const completionType = getCompletionType(category);
   
-  // Calculate coin reward with STRICT CAPS
+  // Calculate coin reward based on difficulty and personality match
   let baseCoins = calculateCoinReward(difficulty, personalityMatchScore);
   
-  // ENFORCE REWARD CAPS
-  const rewardCaps = {
-    daily: 10,
-    weekly: 20,
-    special_event: 50,
-    anniversary: 30,
-    birthday: 50
-  };
-  
-  const maxReward = rewardCaps[type] || 10;
-  baseCoins = Math.min(baseCoins, maxReward);
-  
-  // Special birthday bonus (August 12, 2025) - CAPPED
+  // Special birthday bonus (August 12, 2025)
   const today = new Date();
   const birthday = new Date('2025-08-12');
   const isBirthday = today.toDateString() === birthday.toDateString();
   
-  if (isBirthday && type === 'birthday') {
-    // Birthday quests are already capped at 50, no additional bonus
+  if (isBirthday) {
+    baseCoins = Math.round(baseCoins * 2); // Double coins on birthday!
     title = `🎂 Birthday Special: ${title}`;
-    description = `Happy Birthday, princess! 🎉 ${description} (Special birthday quest just for you!)`;
+    description = `Happy Birthday, princess! 🎉 ${description} (This quest gives DOUBLE coins because it's your special day!)`;
   }
   
   const quest: Quest = {

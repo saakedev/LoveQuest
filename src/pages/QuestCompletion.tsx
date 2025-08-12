@@ -6,6 +6,7 @@ import { useCurrencyStore } from '@/store/currencyStore';
 import { katEngine } from '@/services/katEngine';
 import { getStorageService } from '@/services/firebaseStorage';
 import { MakeWebhook } from '@/services/makeWebhook';
+import { questSubmissionService } from '@/services/questSubmissionService';
 
 interface Quest {
   id: string;
@@ -86,94 +87,56 @@ const QuestCompletion = () => {
     setIsSubmitting(true);
     
     try {
-      const storageService = getStorageService();
-      let uploadResults = [];
+      console.log('🚀 Starting quest submission with server storage...');
+      
+      // Submit to server with proper storage
+      const submissionResult = await questSubmissionService.submitQuestResponse(
+        quest?.id || 'unknown',
+        quest?.title || 'Unknown Quest',
+        'daily', // Default type, could be enhanced
+        response.trim(),
+        uploadedFiles.length > 0 ? uploadedFiles : undefined
+      );
 
-      // SKIP Firebase Storage - save files directly to localStorage for instant submission
-      if (uploadedFiles.length > 0) {
-        console.log('💾 Saving files to localStorage (instant)...');
-        try {
-          const base64Files = await Promise.all(
-            uploadedFiles.map(async (file) => {
-              return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve({
-                  name: file.name,
-                  size: file.size,
-                  type: file.type,
-                  data: reader.result,
-                  savedAt: new Date().toISOString()
-                });
-                reader.readAsDataURL(file);
-              });
-            })
-          );
-          
-          // Store files in localStorage immediately
-          localStorage.setItem(`quest_files_${quest?.id}`, JSON.stringify(base64Files));
-          console.log('✅ Files saved instantly to localStorage');
-          
-          uploadResults = base64Files.map(file => ({
-            url: 'localStorage',
-            filename: file.name,
-            size: file.size,
-            type: file.type,
-            uploadedAt: file.savedAt
-          }));
-        } catch (error) {
-          console.error('Failed to save files:', error);
-          uploadResults = [];
-        }
+      if (!submissionResult.success) {
+        throw new Error(submissionResult.error || 'Submission failed');
       }
 
-      // Prepare submission data
-      const submissionData = {
+      console.log('✅ Quest submitted to server successfully!', {
+        submissionId: submissionResult.submissionId,
         questId: quest?.id,
-        textResponse: response,
-        uploadedFiles: uploadResults.map(result => ({
-          url: result.url,
-          filename: result.filename,
-          size: result.size,
-          type: result.type,
-          uploadedAt: result.uploadedAt
-        })),
-        localFiles: uploadedFiles.map(file => ({
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          lastModified: file.lastModified
-        })),
-        submittedAt: new Date().toISOString()
+        hasFiles: uploadedFiles.length > 0
+      });
+
+      // BACKUP: Also save to localStorage for immediate access
+      const backupData = {
+        questId: quest?.id,
+        questTitle: quest?.title,
+        userAnswer: response.trim(),
+        submittedAt: new Date().toISOString(),
+        indonesiaTime: new Date(Date.now() + (7 * 60 * 60 * 1000)).toISOString(),
+        fileCount: uploadedFiles.length,
+        serverSubmissionId: submissionResult.submissionId,
       };
 
-      // Store submission metadata in localStorage
-      localStorage.setItem(`quest_submission_${quest?.id}`, JSON.stringify(submissionData));
-      
-      console.log('📁 Quest submission completed:', submissionData);
+      // Store backup in localStorage
+      localStorage.setItem(`quest_submission_${quest?.id}`, JSON.stringify(backupData));
+      console.log('💾 Backup stored in localStorage');
 
-      // ALSO send to Make.com webhook instantly (non-blocking)
+      // ALSO send to Make.com webhook (non-blocking)
       try {
         const webhook = new MakeWebhook();
-        webhook.sendQuestSubmission(quest?.id || 'unknown', submissionData)
+        webhook.sendQuestSubmission(quest?.id || 'unknown', backupData)
           .then((success) => {
             if (success) {
               console.log('☁️ Quest sent to Make.com webhook successfully!');
             } else {
-              console.log('⚠️ Webhook failed (localStorage still saved)');
+              console.log('⚠️ Webhook failed (server storage still successful)');
             }
           })
-          .catch(() => console.log('⚠️ Webhook error (localStorage still saved)'));
+          .catch(() => console.log('⚠️ Webhook error (server storage still successful)'));
       } catch (error) {
-        console.log('⚠️ Webhook unavailable (localStorage still saved)');
-      }
-
-      // Verify the submission was stored
-      const storedSubmission = localStorage.getItem(`quest_submission_${quest?.id}`);
-      if (storedSubmission) {
-        console.log('✅ Submission verified in localStorage');
-        console.log('📊 Stored data size:', storedSubmission.length, 'characters');
-      } else {
-        console.error('❌ Submission not found in localStorage!');
+        console.log('⚠️ Webhook unavailable (server storage still successful)');
       }
 
       // Award coins

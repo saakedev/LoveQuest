@@ -1,60 +1,44 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Clock, Calendar, Zap, Lock, Star, Heart, Sparkles, Sun, Moon } from 'lucide-react';
+import { QuestTimingManager } from '@/utils/questTimingManager';
 
 interface TimedQuestTabProps {
   type: 'daily' | 'weekly';
   onGenerateQuest: (type: 'daily' | 'weekly') => void;
 }
 
+interface QuestTimingData {
+  lastGenerated: string;
+  regenerationCount: number;
+  maxRegenerations: number;
+}
+
 const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [canGenerate, setCanGenerate] = useState(true); // FORCE AVAILABLE FOR TESTING - VIBRANT UI
+  const [canGenerate, setCanGenerate] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [questData, setQuestData] = useState<QuestTimingData>({ 
+    lastGenerated: '', 
+    regenerationCount: 0, 
+    maxRegenerations: 3 
+  });
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
   useEffect(() => {
     const updateTimer = () => {
-      const now = new Date();
-      let nextUnlock: Date;
-
-      if (type === 'daily') {
-        // Daily quests unlock at 6 AM
-        nextUnlock = new Date();
-        nextUnlock.setHours(6, 0, 0, 0);
-        
-        // If it's past 6 AM today, set for tomorrow
-        if (now.getHours() >= 6) {
-          nextUnlock.setDate(nextUnlock.getDate() + 1);
-        }
-        
-        // Check if we can generate (6 AM - 10 PM)
-        const hour = now.getHours();
-        setCanGenerate(true); // FORCE TRUE FOR TESTING
-      } else {
-        // Weekly quests unlock on Monday 6 AM Indonesia time
-        nextUnlock = new Date();
-        const dayOfWeek = nextUnlock.getDay();
-        const daysUntilMonday = dayOfWeek === 0 ? 1 : 8 - dayOfWeek;
-        
-        nextUnlock.setDate(nextUnlock.getDate() + daysUntilMonday);
-        nextUnlock.setHours(6, 0, 0, 0);
-        
-        // Check if we can generate (Monday 6 AM onwards)
-        const isMonday = now.getDay() === 1;
-        const hour = now.getHours();
-        setCanGenerate(true); // FORCE TRUE FOR TESTING
-      }
-
-      const difference = nextUnlock.getTime() - now.getTime();
+      const timingResult = QuestTimingManager.canGenerateQuest(type);
       
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60)
-        });
-      }
+      setCanGenerate(timingResult.canGenerate);
+      setTimeLeft(timingResult.timeUntilNext);
+      setErrorMessage(timingResult.errorMessage || '');
+      
+      // Update quest data for display
+      setQuestData({
+        lastGenerated: '', // Not needed for display
+        regenerationCount: timingResult.regenerationsUsed,
+        maxRegenerations: timingResult.maxRegenerations
+      });
     };
 
     updateTimer();
@@ -68,6 +52,10 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
     setIsGenerating(true);
     try {
       await onGenerateQuest(type);
+      
+      // Record the quest generation
+      QuestTimingManager.recordQuestGeneration(type);
+      
     } finally {
       setIsGenerating(false);
     }
@@ -225,6 +213,14 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
                 Princess Quest Locked
                 <Lock size={18} />
               </div>
+              {errorMessage && (
+                <div className="mt-4 bg-red-50 border border-red-200 rounded-xl p-4">
+                  <p className="text-red-700 text-sm font-medium">{errorMessage}</p>
+                  <p className="text-red-600 text-xs mt-2">
+                    Regenerations used: {questData.regenerationCount}/{questData.maxRegenerations}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Why is it locked? */}
@@ -287,6 +283,14 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
                 <Heart size={16} />
                 <span>{questInfo.coinReward} love coins reward</span>
                 <Heart size={16} />
+              </div>
+              
+              {/* Regeneration counter */}
+              <div className="mt-3 pt-3 border-t border-pink-200">
+                <div className="text-xs text-pink-500 mb-1">Quest regenerations available:</div>
+                <div className="text-sm font-medium text-pink-700">
+                  {questData.maxRegenerations - questData.regenerationCount} of {questData.maxRegenerations} remaining
+                </div>
               </div>
               
               {/* Schedule info */}
