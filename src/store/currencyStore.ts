@@ -144,6 +144,30 @@ export const useCurrencyStore = create<CurrencyState>()(
           totalEarned: 0,
           totalSpent: 0
         });
+      },
+
+      // Special function for Kat's fresh start
+      initializeKatBalance: () => {
+        logger.info('CURRENCY_SYSTEM', '💕 Initializing fresh balance for Kat', {
+          newBalance: 100,
+          reason: 'birthday_gift'
+        });
+
+        const welcomeTransaction: Transaction = {
+          id: `welcome_kat_${Date.now()}`,
+          type: 'earn',
+          amount: 100,
+          source: 'Birthday Welcome Gift',
+          timestamp: Date.now(),
+          description: 'Happy Birthday, Princess! Here\'s 100 Love Coins to start your adventure 🎂💕'
+        };
+
+        set({
+          balance: 100,
+          transactions: [welcomeTransaction],
+          totalEarned: 100,
+          totalSpent: 0
+        });
       }
     }),
     {

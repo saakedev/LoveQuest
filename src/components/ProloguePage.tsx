@@ -8,6 +8,8 @@ import { motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { standardAnimations } from '@/utils/animations';
 import { logger } from '@/utils/logger';
+import { katSession } from '@/utils/katSession';
+import { useCurrencyStore } from '@/store/currencyStore';
 
 interface ProloguePageProps {
   onBeginJourney: () => void;

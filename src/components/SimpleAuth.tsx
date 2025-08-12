@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { katSession } from '@/utils/katSession';
+import { useCurrencyStore } from '@/store/currencyStore';
 
 export interface UserProfile {
   code: string;
@@ -19,8 +21,9 @@ const PROFILE_CODES = {
 const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const { resetCurrency, initializeKatBalance } = useCurrencyStore();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     const profileConfig = PROFILE_CODES[code as keyof typeof PROFILE_CODES];
@@ -32,6 +35,19 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
         name: profileConfig.name,
         isAuthenticated: true
       };
+      
+      // Special handling for Kat (code 1208)
+      if (code === '1208') {
+        const sessionInitialized = await katSession.initializeKatSession(code);
+        if (sessionInitialized) {
+          // Reset currency and give fresh start
+          resetCurrency();
+          initializeKatBalance();
+          
+          // Log special Kat session
+          console.log('💕 Special session initialized for Kat with device fingerprinting and location tracking');
+        }
+      }
       
       localStorage.setItem('lovequest_profile', JSON.stringify(profile));
       onAuthenticated(profile);
