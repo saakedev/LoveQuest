@@ -3,6 +3,7 @@ import { Heart, Sparkles, Star, Gift } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { katSession, KatSessionData } from '../utils/katSession';
 import { useCurrencyStore } from '../store/currencyStore';
+import { SophisticatedBed } from '../components/garden/PetComponents';
 
 const Garden = () => {
   // Game State
