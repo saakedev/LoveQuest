@@ -32,36 +32,45 @@ const AuthenticNicknameTypewriter = () => {
   const [messageIndex, setMessageIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isPausing, setIsPausing] = useState(false);
 
   useEffect(() => {
     const currentMessage = messages[messageIndex];
     
-    const handleType = () => {
-      if (!isDeleting) {
-        // Typing phase
-        if (displayText.length < currentMessage.length) {
+    if (isPausing) {
+      // In pause state, wait then start deleting
+      const pauseTimer = setTimeout(() => {
+        setIsPausing(false);
+        setIsDeleting(true);
+      }, 3000);
+      return () => clearTimeout(pauseTimer);
+    }
+    
+    if (!isDeleting) {
+      // Typing phase
+      if (displayText.length < currentMessage.length) {
+        const typeTimer = setTimeout(() => {
           setDisplayText(currentMessage.substring(0, displayText.length + 1));
-        } else {
-          // Finished typing, wait then start deleting
-          setTimeout(() => setIsDeleting(true), 3000);
-          return;
-        }
+        }, 150);
+        return () => clearTimeout(typeTimer);
       } else {
-        // Deleting phase
-        if (displayText.length > 0) {
-          setDisplayText(displayText.substring(0, displayText.length - 1));
-        } else {
-          // Finished deleting, move to next message
-          setIsDeleting(false);
-          setMessageIndex((prev) => (prev + 1) % messages.length);
-          return;
-        }
+        // Finished typing, enter pause state
+        setIsPausing(true);
       }
-    };
-
-    const timer = setTimeout(handleType, isDeleting ? 75 : 150);
-    return () => clearTimeout(timer);
-  }, [displayText, isDeleting, messageIndex, messages]);
+    } else {
+      // Deleting phase
+      if (displayText.length > 0) {
+        const deleteTimer = setTimeout(() => {
+          setDisplayText(displayText.substring(0, displayText.length - 1));
+        }, 75);
+        return () => clearTimeout(deleteTimer);
+      } else {
+        // Finished deleting, move to next message
+        setIsDeleting(false);
+        setMessageIndex((prev) => (prev + 1) % messages.length);
+      }
+    }
+  }, [displayText, isDeleting, isPausing, messageIndex, messages]);
 
   return (
     <span className="text-black font-semibold">
