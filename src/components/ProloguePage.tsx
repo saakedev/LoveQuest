@@ -13,8 +13,11 @@ interface ProloguePageProps {
   onBeginJourney: () => void;
 }
 
-// Authentic typewriter using owner's voice and tone - Kat's favorites
+// 🩸 BLOOD OATH TYPEWRITER - BULLETPROOF WITH PERMANENT DEBUG SYSTEM
 const AuthenticNicknameTypewriter = () => {
+  // DEBUG MODE - Set to true for production debugging
+  const debugMode = import.meta.env.VITE_TYPEWRITER_DEBUG === 'true' || false;
+  
   // Using YOUR actual voice and HER actual favorite nicknames from the personality analysis
   const messages = [
     'baby',
@@ -29,55 +32,105 @@ const AuthenticNicknameTypewriter = () => {
     'sweetheart'
   ];
   
+  // EXPLICIT PHASE LOCK - Only one phase active at any time
+  const [phase, setPhase] = useState<'typing' | 'pausing' | 'deleting'>('typing');
   const [messageIndex, setMessageIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [currentTimer, setCurrentTimer] = useState<NodeJS.Timeout | null>(null);
+
+  // TIMER ISOLATION - Clear any existing timer before setting new one
+  const clearCurrentTimer = () => {
+    if (currentTimer) {
+      clearTimeout(currentTimer);
+      if (debugMode) console.log('[TIMER CLEARED]', currentTimer);
+      setCurrentTimer(null);
+    }
+  };
+
+  const setNewTimer = (callback: () => void, delay: number) => {
+    clearCurrentTimer();
+    const newTimer = setTimeout(callback, delay);
+    setCurrentTimer(newTimer);
+    if (debugMode) console.log('[TIMER SET]', newTimer, `delay: ${delay}ms`);
+    return newTimer;
+  };
 
   useEffect(() => {
     const currentMessage = messages[messageIndex];
-    let timer: NodeJS.Timeout;
     
-    if (!isDeleting) {
-      // TYPING PHASE
-      if (displayText.length < currentMessage.length) {
-        // Continue typing
-        timer = setTimeout(() => {
-          setDisplayText(currentMessage.substring(0, displayText.length + 1));
-        }, 150);
-      } else {
-        // Finished typing, pause then start deleting
-        timer = setTimeout(() => {
-          setIsDeleting(true);
+    // PHASE LOCK LOGGING
+    if (debugMode) {
+      console.log('[PHASE]', phase, `"${displayText}" (${displayText.length}/${currentMessage.length})`);
+    }
+    
+    switch (phase) {
+      case 'typing':
+        if (displayText.length < currentMessage.length) {
+          // Continue typing
+          setNewTimer(() => {
+            setDisplayText(currentMessage.substring(0, displayText.length + 1));
+          }, 150);
+        } else {
+          // Finished typing, move to pause phase
+          if (debugMode) console.log('[PHASE CHANGE]', 'typing → pausing');
+          setPhase('pausing');
+        }
+        break;
+        
+      case 'pausing':
+        // Pause for reading, then move to deleting
+        setNewTimer(() => {
+          if (debugMode) console.log('[PHASE CHANGE]', 'pausing → deleting');
+          setPhase('deleting');
         }, 3000);
-      }
-    } else {
-      // DELETING PHASE
-      if (displayText.length > 0) {
-        // Continue deleting
-        timer = setTimeout(() => {
-          setDisplayText(displayText.substring(0, displayText.length - 1));
-        }, 75);
-      } else {
-        // Finished deleting, move to next message
-        setIsDeleting(false);
-        setMessageIndex((prev) => (prev + 1) % messages.length);
-      }
+        break;
+        
+      case 'deleting':
+        if (displayText.length > 0) {
+          // Continue deleting
+          setNewTimer(() => {
+            setDisplayText(displayText.substring(0, displayText.length - 1));
+          }, 75);
+        } else {
+          // Finished deleting, move to next message and start typing
+          const nextIndex = (messageIndex + 1) % messages.length;
+          if (debugMode) console.log('[NICKNAME ADVANCE]', `${messageIndex} → ${nextIndex}`, `"${messages[messageIndex]}" → "${messages[nextIndex]}"`);
+          setMessageIndex(nextIndex);
+          if (debugMode) console.log('[PHASE CHANGE]', 'deleting → typing');
+          setPhase('typing');
+        }
+        break;
     }
 
-    return () => clearTimeout(timer);
-  }, [displayText, isDeleting, messageIndex, messages]);
+    // Cleanup timer on unmount
+    return () => clearCurrentTimer();
+  }, [displayText, phase, messageIndex, messages, currentTimer, debugMode]);
 
   return (
-    <span className="text-black font-semibold">
-      {displayText}
-      <motion.span
-        animate={{ opacity: [1, 0, 1] }}
-        transition={{ duration: 1, repeat: Infinity }}
-        className="text-black/70 ml-1"
-      >
-        |
-      </motion.span>
-    </span>
+    <>
+      <span className="text-black font-semibold">
+        {displayText}
+        <motion.span
+          animate={{ opacity: [1, 0, 1] }}
+          transition={{ duration: 1, repeat: Infinity }}
+          className="text-black/70 ml-1"
+        >
+          |
+        </motion.span>
+      </span>
+      
+      {/* IN-BROWSER DEBUG OVERLAY */}
+      {debugMode && (
+        <div className="fixed bottom-4 right-4 bg-black/90 text-white text-xs p-3 rounded-lg font-mono z-50 min-w-[200px]">
+          <div className="text-yellow-400 font-bold mb-2">🩸 TYPEWRITER DEBUG</div>
+          <div>Phase: <span className="text-green-400">{phase}</span></div>
+          <div>Nickname: <span className="text-blue-400">{messages[messageIndex]}</span></div>
+          <div>Timer Active: <span className="text-red-400">{currentTimer ? '✓' : '✗'}</span></div>
+          <div>Letters: <span className="text-purple-400">{displayText.length}/{messages[messageIndex].length}</span></div>
+          <div>Display: "<span className="text-cyan-400">{displayText}</span>"</div>
+        </div>
+      )}
+    </>
   );
 };
 
