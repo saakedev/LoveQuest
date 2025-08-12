@@ -15,15 +15,15 @@ interface ProloguePageProps {
 
 // Authentic typewriter using owner's voice and tone
 const AuthenticNicknameTypewriter = () => {
-  // Using owner's authentic way of addressing Kat
+  // Using owner's authentic way of addressing Kat - PROPERLY CAPITALIZED
   const messages = [
-    'my beautiful princess',
-    'my gorgeous sweetheart', 
-    'my amazing beauty',
-    'my silly bunny',
-    'my precious angel',
-    'my sunshine',
-    'my adorable kitten'
+    'My Beautiful Princess',
+    'My Gorgeous Sweetheart', 
+    'My Amazing Beauty',
+    'My Silly Bunny',
+    'My Precious Angel',
+    'My Sunshine',
+    'My Adorable Kitten'
   ];
   
   const [currentIndex, setCurrentIndex] = useState(0);

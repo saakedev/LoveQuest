@@ -16,16 +16,16 @@ const Garden = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 p-4 pb-24 relative overflow-hidden">
-      {/* Magical Garden Background */}
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 pb-24 relative overflow-hidden">
+      {/* ELEGANT ROMANTIC BACKGROUND - MATCHES SITE PALETTE */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-100/30 via-emerald-100/20 to-teal-100/30" />
+        <div className="absolute inset-0 bg-gradient-to-br from-pink-100/20 via-rose-100/15 to-pink-100/20" />
         
         {/* Floating flowers */}
         {[...Array(8)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute text-2xl opacity-20"
+            className="absolute text-2xl opacity-15"
             style={{
               left: `${10 + i * 12}%`,
               top: `${20 + (i % 3) * 25}%`,
@@ -42,7 +42,7 @@ const Garden = () => {
               ease: "easeInOut"
             }}
           >
-            {['🌸', '🌺', '🌻', '🌷', '🌹', '🌼', '💐', '🌿'][i]}
+            {['🌸', '🌺', '🌻', '🌷', '🌹', '🌼', '💐', '🦋'][i]}
           </motion.div>
         ))}
       </div>
@@ -50,7 +50,7 @@ const Garden = () => {
       {/* Header */}
       <div className="relative z-10 text-center mb-8">
         <motion.h1 
-          className="font-playfair text-5xl md:text-6xl bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-4"
+          className="font-playfair text-5xl md:text-6xl text-pink-800 mb-4"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
@@ -58,7 +58,7 @@ const Garden = () => {
           Bunny Garden 🐰
         </motion.h1>
         <motion.p 
-          className="text-green-700/70 text-lg max-w-md mx-auto"
+          className="text-pink-700 text-lg max-w-md mx-auto"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.8 }}
@@ -69,7 +69,7 @@ const Garden = () => {
 
       {/* Garden Scene */}
       <div className="relative z-10 max-w-4xl mx-auto">
-        <div className="relative bg-gradient-to-br from-green-200/40 to-emerald-200/40 rounded-3xl p-8 min-h-[500px] border border-green-200/50 backdrop-blur-sm">
+        <div className="relative bg-gradient-to-br from-pink-200/30 to-rose-200/30 rounded-3xl p-8 min-h-[500px] border border-pink-200/50 backdrop-blur-sm">
           
           {/* Bunnies */}
           {bunnies.map((bunny) => (
@@ -87,7 +87,7 @@ const Garden = () => {
                 <div className="text-4xl mb-2 animate-bounce" style={{ animationDelay: `${bunny.id * 0.5}s` }}>
                   {bunny.emoji}
                 </div>
-                <div className="bg-white/80 backdrop-blur-sm rounded-lg px-2 py-1 text-xs font-medium text-green-700 shadow-sm">
+                <div className="bg-white/80 backdrop-blur-sm rounded-lg px-2 py-1 text-xs font-medium text-pink-700 shadow-sm">
                   {bunny.name}
                 </div>
               </div>

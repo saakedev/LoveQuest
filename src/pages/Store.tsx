@@ -60,19 +60,30 @@ const Store: React.FC = () => {
   };
   
   return (
-    <div className="min-h-screen bg-gradient-enchanted p-4 pb-24">
-      {/* Header */}
-      <div className="max-w-4xl mx-auto mb-8">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-4xl font-playfair text-foreground mb-2">
-              Love Store 💕
-            </h1>
-            <p className="text-muted-foreground font-caveat text-xl">
-              Spend your coins on meaningful rewards, {getNickname()}
-            </p>
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 pb-24">
+      
+      {/* CURRENCY DISPLAY - TOP RIGHT */}
+      <div className="absolute top-6 right-6 z-10">
+        <div className="bg-white/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border border-pink-200/50">
+          <div className="flex items-center gap-2">
+            <div className="text-lg">💕</div>
+            <div>
+              <div className="text-lg font-semibold text-pink-800">{useCurrencyStore.getState().balance}</div>
+              <div className="text-xs text-pink-600">Coins</div>
+            </div>
           </div>
-          <CoinBalance size="large" />
+        </div>
+      </div>
+
+      {/* ELEGANT HEADER */}
+      <div className="max-w-4xl mx-auto mb-8">
+        <div className="text-center mb-6">
+          <h1 className="text-4xl font-playfair text-pink-800 mb-2">
+            Love Store 💕
+          </h1>
+          <p className="text-pink-700 font-caveat text-xl">
+            Spend your coins on meaningful rewards, sweetheart
+          </p>
         </div>
         
         {/* Search and Filters */}

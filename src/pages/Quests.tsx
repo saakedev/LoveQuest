@@ -60,22 +60,27 @@ const Quests = () => {
 
   return (
     <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100">
-      {/* Beautiful Header */}
+      
+      {/* CURRENCY DISPLAY - TOP RIGHT */}
+      <div className="absolute top-6 right-6 z-10">
+        <div className="bg-white/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border border-pink-200/50">
+          <div className="flex items-center gap-2">
+            <div className="text-lg">💕</div>
+            <div>
+              <div className="text-lg font-semibold text-pink-800">{balance}</div>
+              <div className="text-xs text-pink-600">Coins</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ELEGANT HEADER */}
       <div className="text-center mb-8">
-        <h1 className="font-playfair text-4xl md:text-5xl bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mb-4">
+        <h1 className="font-playfair text-4xl md:text-5xl text-pink-800 mb-4">
           Love Quests
         </h1>
         
-        {/* Beautiful Coin Balance */}
-        <div className="inline-flex items-center gap-3 bg-gradient-to-r from-pink-400 to-rose-400 text-white px-6 py-3 rounded-2xl shadow-lg mb-4">
-          <div className="text-2xl">💕</div>
-          <div>
-            <div className="text-xl font-semibold">{balance} Coins</div>
-            <div className="text-xs opacity-90">Love Currency</div>
-          </div>
-        </div>
-        
-        <p className="text-pink-700/70 text-lg max-w-md mx-auto">
+        <p className="text-pink-700 text-lg max-w-md mx-auto">
           Complete quests to earn rewards and create beautiful memories together ✨
         </p>
       </div>

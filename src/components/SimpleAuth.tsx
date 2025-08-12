@@ -154,11 +154,11 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
             <span>Intimate Mode:</span>
-            <span style={{ fontFamily: 'monospace' }}>1016</span>
+            <span style={{ fontFamily: 'monospace' }}>1208</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span>Family Mode:</span>
-            <span style={{ fontFamily: 'monospace' }}>0812</span>
+            <span style={{ fontFamily: 'monospace' }}>1610</span>
           </div>
         </div>
       </div>

@@ -41,173 +41,149 @@ const Home = () => {
   return (
     <div className="min-h-screen p-6 relative overflow-hidden bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100">
       
-      {/* FIXED: Single Elegant Beating Heart */}
+      {/* SINGLE ELEGANT BEATING HEART - CENTERED */}
       <motion.div
-        className="absolute inset-0 flex items-center justify-center"
+        className="absolute inset-0 flex items-center justify-center pointer-events-none"
         animate={{
-          scale: [1, 1.1, 1],
-          opacity: [0.9, 1, 0.9]
+          scale: [1, 1.08, 1],
+          opacity: [0.8, 1, 0.8]
         }}
         transition={{
-          duration: 2,
+          duration: 3,
           repeat: Infinity,
           ease: "easeInOut"
         }}
       >
         <div 
-          className="text-8xl"
+          className="text-7xl"
           style={{ 
-            filter: 'drop-shadow(0 0 30px rgba(236, 72, 153, 0.4))'
+            filter: 'drop-shadow(0 0 25px rgba(236, 72, 153, 0.3))'
           }}
         >
           💕
         </div>
       </motion.div>
       
-      {/* FIXED: Subtle Romantic Atmosphere */}
+      {/* SUBTLE ROMANTIC ATMOSPHERE */}
       <motion.div
-        className="absolute inset-0 opacity-30"
+        className="absolute inset-0 opacity-20"
         animate={{
-          opacity: [0.2, 0.4, 0.2]
+          opacity: [0.15, 0.25, 0.15]
         }}
         transition={{
-          duration: 6,
+          duration: 8,
           repeat: Infinity,
           ease: "easeInOut"
         }}
         style={{
-          background: `radial-gradient(ellipse 800px 600px at 50% 50%, 
-            rgba(244, 114, 182, 0.1) 0%, 
-            transparent 60%
+          background: `radial-gradient(ellipse 600px 400px at 50% 50%, 
+            rgba(244, 114, 182, 0.08) 0%, 
+            transparent 70%
           )`
         }}
       />
       
-      {/* Magical Sparkle Smoke */}
-      <motion.div
-        className="absolute inset-0"
-        animate={{
-          opacity: [0.3, 0.6, 0.3],
-          scale: [0.98, 1.02, 0.98]
-        }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 0.5
-        }}
-        style={{
-          background: `
-            radial-gradient(ellipse 900px 300px at 50% 80%, 
-              rgba(251, 207, 232, 0.25) 0%, 
-              rgba(244, 114, 182, 0.15) 30%, 
-              rgba(236, 72, 153, 0.08) 60%, 
-              transparent 85%
-            )
-          `
-        }}
-      />
-      
       <div className="relative z-10">
-      <motion.div
-        className="max-w-4xl mx-auto"
-        variants={standardAnimations.staggerContainer}
-        initial="initial"
-        animate="animate"
-      >
-        {/* Main Header */}
         <motion.div
-          className="text-center mb-8"
-          variants={standardAnimations.staggerChild}
+          className="max-w-4xl mx-auto"
+          variants={standardAnimations.staggerContainer}
+          initial="initial"
+          animate="animate"
         >
-          <motion.h1 
-            className="font-playfair text-3xl md:text-4xl text-black mb-3 font-medium"
-            animate={{
-              scale: [1, 1.02, 1]
-            }}
-            transition={{
-              duration: 4,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          >
-            Your Birthday Adventure Awaits! 🍰
-          </motion.h1>
-          
-          <p className="font-caveat text-lg text-black/60 max-w-xl mx-auto">
-            Ready to explore your personalized world of quests and surprises?
-          </p>
-        </motion.div>
-
-        {/* Stats Overview - Hidden until first quest completion */}
-        {completedQuests.length > 0 && (
+          {/* ELEGANT MAIN HEADER */}
           <motion.div
-            className="grid grid-cols-2 md:grid-cols-3 gap-6 mb-12"
+            className="text-center mb-12"
             variants={standardAnimations.staggerChild}
           >
-            <div className="bg-white/60 backdrop-blur-sm rounded-3xl p-6 text-center border border-pink-200/30 shadow-lg">
-              <div className="text-3xl font-bold text-pink-600 mb-2">{stats.quests}</div>
-              <div className="text-sm font-caveat text-black/60">Adventures Complete</div>
-            </div>
+            <motion.h1 
+              className="font-playfair text-4xl md:text-5xl text-pink-800 mb-4 font-medium"
+              animate={{
+                scale: [1, 1.01, 1]
+              }}
+              transition={{
+                duration: 5,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            >
+              Happy Birthday, Princess! 🎂
+            </motion.h1>
             
-            <div className="bg-white/60 backdrop-blur-sm rounded-3xl p-6 text-center border border-pink-200/30 shadow-lg">
-              <div className="text-3xl font-bold text-pink-600 mb-2">{stats.memories}</div>
-              <div className="text-sm font-caveat text-black/60">Precious Memories</div>
-            </div>
-            
-            <div className="bg-white/60 backdrop-blur-sm rounded-3xl p-6 text-center border border-pink-200/30 shadow-lg">
-              <div className="text-3xl font-bold text-pink-600 mb-2">{stats.keepsakes}</div>
-              <div className="text-sm font-caveat text-black/60">Treasures Found</div>
+            <p className="font-caveat text-xl text-pink-700/80 max-w-2xl mx-auto leading-relaxed">
+              Your magical digital sanctuary awaits, filled with love and surprises crafted just for you
+            </p>
+          </motion.div>
+
+          {/* DIGITAL SANCTUARY SECTION */}
+          <motion.div
+            className="mb-12"
+            variants={standardAnimations.staggerChild}
+          >
+            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 border border-pink-200/50 shadow-lg">
+              <div className="text-center">
+                <div className="text-3xl mb-4">🌸</div>
+                <h2 className="font-playfair text-2xl text-pink-800 mb-4">
+                  Welcome to Your Digital Sanctuary
+                </h2>
+                <p className="font-caveat text-lg text-pink-700 leading-relaxed max-w-2xl mx-auto">
+                  Every quest, every memory, every corner of this space was designed with you in mind. 
+                  This is your personal world of love and adventure.
+                </p>
+              </div>
             </div>
           </motion.div>
-        )}
 
-        {/* Cozy Welcome Card */}
-        <motion.div
-          className="text-center mb-12"
-          variants={standardAnimations.staggerChild}
-        >
-          <div className="bg-white/15 backdrop-blur-sm rounded-3xl p-10 border border-white/20 shadow-lg max-w-4xl mx-auto">
-            <div className="text-4xl mb-6">🌸</div>
-            
-            <h3 className="font-playfair text-2xl mb-6 text-black">
-              Welcome to Your Digital Sanctuary
-            </h3>
-            
-            <p className="font-caveat text-lg text-black/70 leading-relaxed">
-              Every corner of this space was crafted with love, just for you.
-            </p>
-          </div>
+          {/* TWO YEAR ANNIVERSARY SECTION */}
+          <motion.div
+            className="mb-12"
+            variants={standardAnimations.staggerChild}
+          >
+            <AnniversaryCountdown />
+          </motion.div>
+
+          {/* TODAY'S LOVE NOTE */}
+          <motion.div
+            className="mb-12"
+            variants={standardAnimations.staggerChild}
+          >
+            <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-8 border border-pink-200/50 shadow-lg">
+              <div className="text-center">
+                <div className="text-3xl mb-4">💕</div>
+                <h2 className="font-playfair text-2xl text-pink-800 mb-4">
+                  Today's Love Note
+                </h2>
+                <p className="font-caveat text-lg text-pink-700 leading-relaxed max-w-2xl mx-auto">
+                  Happy Birthday, my beautiful princess! This entire digital world was created just for you, 
+                  filled with adventures, surprises, and all my love. You deserve everything magical! 🎉
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* STATS OVERVIEW - Only show after first quest */}
+          {completedQuests.length > 0 && (
+            <motion.div
+              className="grid grid-cols-2 md:grid-cols-3 gap-4"
+              variants={standardAnimations.staggerChild}
+            >
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center border border-pink-200/30 shadow-sm">
+                <div className="text-2xl font-bold text-pink-600 mb-1">{stats.quests}</div>
+                <div className="text-sm font-caveat text-pink-700">Quests Complete</div>
+              </div>
+              
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center border border-pink-200/30 shadow-sm">
+                <div className="text-2xl font-bold text-pink-600 mb-1">{stats.memories}</div>
+                <div className="text-sm font-caveat text-pink-700">Memories</div>
+              </div>
+              
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center border border-pink-200/30 shadow-sm">
+                <div className="text-2xl font-bold text-pink-600 mb-1">{balance}</div>
+                <div className="text-sm font-caveat text-pink-700">Love Coins</div>
+              </div>
+            </motion.div>
+          )}
+
         </motion.div>
-
-        {/* Anniversary Countdown */}
-        <motion.div
-          className="mb-20 max-w-2xl mx-auto"
-          variants={standardAnimations.staggerChild}
-        >
-          <AnniversaryCountdown />
-        </motion.div>
-
-        {/* Birthday Love Note */}
-        <motion.div
-          className="mt-20 text-center"
-          variants={standardAnimations.staggerChild}
-        >
-          <div className="bg-white/15 backdrop-blur-sm rounded-3xl p-10 border border-white/20 shadow-lg max-w-4xl mx-auto">
-            <div className="text-4xl mb-6">🌸</div>
-            
-            <h3 className="font-playfair text-2xl mb-6 text-black">
-              Today's Love Note
-            </h3>
-            
-            <p className="font-caveat text-lg text-black/80 leading-relaxed">
-              Happy Birthday, my beautiful princess! This entire digital world was created just for you, filled with adventures, surprises, and all my love. You deserve everything magical! 🎉💕
-            </p>
-          </div>
-        </motion.div>
-
-
-      </motion.div>
       </div>
     </div>
   );

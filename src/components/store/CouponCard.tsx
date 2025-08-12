@@ -89,19 +89,12 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase }) =>
         {coupon.description}
       </p>
       
-      {/* Stats */}
+      {/* Stats - REMOVED MATCH % */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1">
-            <Star size={16} className="text-purple-500" />
-            <span className="text-sm text-muted-foreground">
-              {coupon.personalityMatch}% match
-            </span>
-          </div>
-          
-          <div className="flex items-center gap-1">
-            <Clock size={16} className="text-blue-500" />
-            <span className="text-sm text-muted-foreground">
+            <Clock size={16} className="text-pink-500" />
+            <span className="text-sm text-pink-600">
               {coupon.estimatedFulfillmentTime}
             </span>
           </div>
