@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
 import { getPersonalizedGreeting, getTimeBasedNickname } from '../../data/personalizedContent';
+import { getContentFilter } from '../../utils/contentFilter';
 
 interface PersonalizedGreetingProps {
   context?: 'morning' | 'afternoon' | 'evening' | 'night' | 'auto';
@@ -20,8 +21,15 @@ export const PersonalizedGreeting: React.FC<PersonalizedGreetingProps> = ({
   const [nickname, setNickname] = useState('');
 
   useEffect(() => {
+    const contentFilter = getContentFilter();
+    
     if (context === 'auto') {
-      setGreeting(getPersonalizedGreeting());
+      // Use content filter for appropriate greeting
+      if (contentFilter) {
+        setGreeting(contentFilter.getGreeting());
+      } else {
+        setGreeting(getPersonalizedGreeting());
+      }
     } else {
       // Generate context-specific greeting
       const contextNickname = getTimeBasedNickname();

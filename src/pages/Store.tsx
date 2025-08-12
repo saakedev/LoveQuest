@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Filter, Heart, Clock, Gift, Coffee, Sparkles, ShoppingBag, Star } from 'lucide-react';
 import { useCurrencyStore } from '../store/currencyStore';
 import { PERSONALITY_MATCHED_COUPONS, PersonalityCoupon, purchaseCoupon } from '../data/personalityMatchedCoupons';
 import { CouponCard, PurchasedCouponCard } from '../components/store/CouponCard';
+import { getContentFilter } from '../utils/contentFilter';
 
 const CATEGORY_ICONS = {
   reassurance: Heart,
@@ -43,8 +44,24 @@ const Store: React.FC = () => {
   const [purchasedCoupons, setPurchasedCoupons] = useState<PersonalityCoupon[]>([]);
   const [activeTab, setActiveTab] = useState<'available' | 'purchased'>('available');
   
+  // Apply content filtering based on user profile
+  const contentFilteredCoupons = useMemo(() => {
+    const contentFilter = getContentFilter();
+    if (!contentFilter) return PERSONALITY_MATCHED_COUPONS;
+    
+    return PERSONALITY_MATCHED_COUPONS.map(coupon => {
+      const filtered = contentFilter.filterCoupon(coupon);
+      return {
+        ...coupon,
+        title: filtered.title,
+        description: filtered.description,
+        isVisible: filtered.isVisible
+      };
+    }).filter(coupon => coupon.isVisible);
+  }, []);
+
   // Get available coupons (filter out purchased ones for available tab)
-  const availableCoupons = PERSONALITY_MATCHED_COUPONS.filter(coupon => !coupon.isPurchased);
+  const availableCoupons = contentFilteredCoupons.filter(coupon => !coupon.isPurchased);
   
   const filteredCoupons = selectedCategory 
     ? availableCoupons.filter(coupon => coupon.category === selectedCategory)

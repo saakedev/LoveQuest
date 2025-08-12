@@ -6,6 +6,7 @@ import TimedQuestTab from '@/components/TimedQuestTab';
 import { useCurrencyStore } from '@/store/currencyStore';
 import { katEngine } from '@/services/katEngine';
 import { logger } from '@/utils/logger';
+import { getContentFilter } from '@/utils/contentFilter';
 
 const Quests = () => {
   const navigate = useNavigate();
@@ -43,7 +44,27 @@ const Quests = () => {
       
       if (quest) {
         logger.questGenerated(quest);
-        setGeneratedQuest(quest);
+        
+        // Apply content filtering based on user profile
+        const contentFilter = getContentFilter();
+        if (contentFilter) {
+          const filteredQuest = contentFilter.filterQuest(quest);
+          if (filteredQuest.isVisible) {
+            setGeneratedQuest({
+              ...quest,
+              title: filteredQuest.title,
+              description: filteredQuest.description,
+              question: filteredQuest.question,
+              hints: filteredQuest.hints
+            });
+          } else {
+            // Quest filtered out for family mode
+            logger.info('CONTENT_FILTER', 'Quest filtered out for family mode', { questId: quest.id });
+            setGeneratedQuest(null);
+          }
+        } else {
+          setGeneratedQuest(quest);
+        }
       }
     } catch (error) {
       logger.error('QUEST_GENERATION', `Failed to generate ${type} quest`, error as Error);
