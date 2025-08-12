@@ -146,28 +146,100 @@ export const useCurrencyStore = create<CurrencyState>()(
         });
       },
 
-      // Special function for Kat's fresh start
-      initializeKatBalance: () => {
-        logger.info('CURRENCY_SYSTEM', '💕 Initializing fresh balance for Kat', {
-          newBalance: 100,
-          reason: 'birthday_gift'
-        });
+      // Profile-based currency initialization
+      initializeForProfile: (profileCode: string) => {
+        const currentState = get();
+        
+        if (profileCode === '1208') {
+          // Kat gets fresh start with small welcome gift
+          logger.info('CURRENCY_SYSTEM', '💕 Initializing fresh balance for Kat', {
+            newBalance: 20,
+            reason: 'birthday_gift'
+          });
 
-        const welcomeTransaction: Transaction = {
-          id: `welcome_kat_${Date.now()}`,
-          type: 'earn',
-          amount: 100,
-          source: 'Birthday Welcome Gift',
-          timestamp: Date.now(),
-          description: 'Happy Birthday, Princess! Here\'s 100 Love Coins to start your adventure 🎂💕'
+          const welcomeTransaction: Transaction = {
+            id: `welcome_kat_${Date.now()}`,
+            type: 'earn',
+            amount: 20,
+            source: 'Birthday Welcome Gift',
+            timestamp: Date.now(),
+            description: 'Happy Birthday, Princess! Here\'s 20 Love Coins to start your adventure 🎂💕'
+          };
+
+          set({
+            balance: 20,
+            transactions: [welcomeTransaction],
+            totalEarned: 20,
+            totalSpent: 0
+          });
+        } else if (profileCode === '1610') {
+          // Family mode - persistent coins, starts at 0
+          if (currentState.balance === 0 && currentState.transactions.length === 0) {
+            logger.info('CURRENCY_SYSTEM', '👨‍👩‍👧‍👦 Initializing family mode currency', {
+              newBalance: 0,
+              reason: 'family_mode_start'
+            });
+            
+            set({
+              balance: 0,
+              transactions: [],
+              totalEarned: 0,
+              totalSpent: 0
+            });
+          }
+          // Otherwise keep existing balance for family mode
+        } else {
+          // Demo mode - reset every time
+          logger.info('CURRENCY_SYSTEM', '🔄 Demo mode - resetting currency', {
+            previousBalance: currentState.balance,
+            reason: 'demo_mode'
+          });
+          
+          set({
+            balance: 0,
+            transactions: [],
+            totalEarned: 0,
+            totalSpent: 0
+          });
+        }
+      },
+
+      // Enhanced earn coins with daily limits
+      earnCoinsWithLimits: (amount: number, source: string, description?: string) => {
+        const today = new Date().toDateString();
+        const dailyKey = `daily_coins_${today}`;
+        const dailyEarned = parseInt(localStorage.getItem(dailyKey) || '0');
+        
+        // Daily limits based on source
+        const dailyLimits = {
+          'Daily Quest': 10,
+          'Weekly Quest': 20,
+          'Pet Interaction': 5,
+          'Bed Rest': 3,
+          'Level Up': 50
         };
-
-        set({
-          balance: 100,
-          transactions: [welcomeTransaction],
-          totalEarned: 100,
-          totalSpent: 0
-        });
+        
+        const limit = dailyLimits[source as keyof typeof dailyLimits] || 10;
+        
+        if (dailyEarned >= limit) {
+          logger.warn('CURRENCY_SYSTEM', `Daily limit reached for ${source}`, {
+            dailyEarned,
+            limit,
+            source
+          });
+          return false;
+        }
+        
+        // Cap the amount to not exceed daily limit
+        const cappedAmount = Math.min(amount, limit - dailyEarned);
+        
+        if (cappedAmount > 0) {
+          get().earnCoins(cappedAmount, source, description);
+          localStorage.setItem(dailyKey, (dailyEarned + cappedAmount).toString());
+          return true;
+        }
+        
+        return false;
       }
     }),
     {

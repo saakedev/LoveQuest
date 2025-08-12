@@ -315,7 +315,7 @@ export const PERSONALITY_DRIVEN_QUEST_TEMPLATES: PersonalityQuest[] = [
     description: 'Tell me what you think of your birthday surprise! How does it feel to have your own personalized love quest?',
     type: 'birthday',
     difficulty: 'easy',
-    coinReward: 300, // Extra special birthday reward
+    coinReward: 50, // Special birthday reward (capped)
     personalityMatch: 100,
     loveLanguageAlignment: {
       qualityTime: 90,

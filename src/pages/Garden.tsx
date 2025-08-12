@@ -3,6 +3,7 @@ import { Heart, Sparkles, Star, Gift } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { katSession, KatSessionData } from '../utils/katSession';
 import { useCurrencyStore } from '../store/currencyStore';
+import { SophisticatedCat, SophisticatedDog, SophisticatedBed } from '../components/garden/PetComponents';
 
 const Garden = () => {
   // Game State
@@ -18,10 +19,14 @@ const Garden = () => {
 
   // Interactive Elements
   const [pets, setPets] = useState([
-    { id: 'cat1', emoji: '🐱', x: 25, y: 45, happiness: 50, energy: 80, mood: 'sleepy', lastFed: 0 },
-    { id: 'cat2', emoji: '😺', x: 70, y: 35, happiness: 60, energy: 70, mood: 'playful', lastFed: 0 },
-    { id: 'dog1', emoji: '🐕', x: 50, y: 70, happiness: 70, energy: 90, mood: 'excited', lastFed: 0 }
+    { id: 'cat1', type: 'cat', x: 25, y: 45, happiness: 50, energy: 80, mood: 'sleepy', lastFed: 0 },
+    { id: 'cat2', type: 'cat', x: 70, y: 35, happiness: 60, energy: 70, mood: 'playful', lastFed: 0 },
+    { id: 'dog1', type: 'dog', x: 50, y: 70, happiness: 70, energy: 90, mood: 'excited', lastFed: 0 }
   ]);
+
+  // Hover states for smooth interactions
+  const [hoveredPet, setHoveredPet] = useState<string | null>(null);
+  const [hoveredBed, setHoveredBed] = useState(false);
 
   // Visual Effects
   const [effects, setEffects] = useState<Array<{
@@ -69,14 +74,36 @@ const Garden = () => {
     const pet = pets.find(p => p.id === petId);
     if (!pet) return;
 
-    // Increase happiness and give rewards
+    // Prevent rapid clicking spam
+    const now = Date.now();
+    if (pet.lastFed && now - pet.lastFed < 500) return;
+
+    // Check daily coin limit (5 coins max per day from garden)
+    const today = new Date().toDateString();
+    const dailyKey = `garden_coins_${today}`;
+    const dailyCoins = parseInt(localStorage.getItem(dailyKey) || '0');
+    
+    if (dailyCoins >= 5) {
+      // Show limit reached effect
+      addEffect('sparkle', pet.x, pet.y);
+      return;
+    }
+
+    // Increase happiness but SEVERELY LIMIT COINS
     const happinessGain = Math.floor(Math.random() * 10) + 5;
-    const coinReward = Math.floor(Math.random() * 3) + 1;
     const expGain = Math.floor(Math.random() * 5) + 2;
+    
+    // Only 1 coin maximum, and only if under daily limit
+    const coinReward = Math.random() > 0.7 ? 1 : 0; // 30% chance of 1 coin
 
     setPets(prev => prev.map(p => 
       p.id === petId 
-        ? { ...p, happiness: Math.min(100, p.happiness + happinessGain), mood: 'happy' }
+        ? { 
+            ...p, 
+            happiness: Math.min(100, p.happiness + happinessGain), 
+            mood: 'happy',
+            lastFed: now
+          }
         : p
     ));
 
@@ -87,16 +114,21 @@ const Garden = () => {
       streak: prev.streak + 1
     }));
 
-    // Visual effects
-    addEffect('heart', pet.x, pet.y);
-    addEffect('coin', pet.x + 10, pet.y - 10, coinReward);
-    
-    // Earn actual coins
-    earnCoins(coinReward, 'Pet Interaction', `Played with cute pet and earned ${coinReward} Love Coins! 💕`);
+    // Visual effects with performance optimization
+    requestAnimationFrame(() => {
+      addEffect('heart', pet.x, pet.y);
+      if (coinReward > 0) {
+        addEffect('coin', pet.x + 10, pet.y - 10, coinReward);
+        // Track daily coins
+        localStorage.setItem(dailyKey, (dailyCoins + coinReward).toString());
+        // Earn actual coins only if rewarded
+        earnCoins(coinReward, 'Pet Interaction', `Played with cute pet and earned ${coinReward} Love Coin! 💕`);
+      }
+    });
 
-    // Check for achievements
-    checkAchievements();
-  }, [pets, addEffect, earnCoins]);
+    // Check for achievements (debounced)
+    setTimeout(() => checkAchievements(), 100);
+  }, [pets, addEffect, earnCoins, checkAchievements]);
 
   const feedPet = useCallback((petId: string, foodType: 'treat' | 'meal' | 'special') => {
     const costs = { treat: 2, meal: 5, special: 10 };
@@ -211,7 +243,7 @@ const Garden = () => {
   }, [gameState.experience, gameState.level, addEffect, earnCoins]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 pb-24 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 pb-24 relative overflow-hidden select-none">
       {/* ELEGANT ROMANTIC BACKGROUND - MATCHES SITE PALETTE */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-br from-pink-100/20 via-rose-100/15 to-pink-100/20" />
@@ -304,102 +336,62 @@ const Garden = () => {
       <div className="relative z-10 max-w-4xl mx-auto">
         <div className="relative bg-gradient-to-br from-pink-200/30 to-rose-200/30 rounded-3xl p-6 min-h-[400px] border border-pink-200/50 backdrop-blur-sm">
           
-          {/* Cozy Pink Bed - Small and Cute */}
-          <motion.div
-            className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 cursor-pointer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleBedClick}
+          {/* Sophisticated Cozy Bed */}
+          <div 
+            className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2"
+            onMouseEnter={() => setHoveredBed(true)}
+            onMouseLeave={() => setHoveredBed(false)}
           >
-            <div className="relative">
-              {/* Bed base */}
-              <div className="w-24 h-16 bg-gradient-to-br from-pink-200 to-pink-300 rounded-2xl border-2 border-pink-300/50 shadow-lg"></div>
-              {/* Pillows */}
-              <div className="absolute -top-2 left-2 w-6 h-4 bg-pink-100 rounded-full border border-pink-200"></div>
-              <div className="absolute -top-2 right-2 w-6 h-4 bg-pink-100 rounded-full border border-pink-200"></div>
-              {/* Blanket */}
-              <div className="absolute top-2 left-1 right-1 bottom-1 bg-gradient-to-br from-pink-100 to-rose-100 rounded-xl opacity-80"></div>
-              
-              {/* Bed occupants */}
-              {bedState.occupants.length > 0 && (
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 text-xs">
-                  {bedState.occupants.map(occupant => (
-                    <span key={occupant} className="text-lg">😴</span>
-                  ))}
-                </div>
-              )}
-            </div>
-            
-            <div className="text-center mt-2">
-              <div className="bg-white/80 backdrop-blur-sm rounded-lg px-2 py-1 text-xs font-medium text-pink-700 shadow-sm">
-                Cozy Bed {gameState.energy < 100 ? '(Click to rest!)' : ''}
-              </div>
-            </div>
-          </motion.div>
+            <SophisticatedBed
+              energy={gameState.energy}
+              onClick={handleBedClick}
+              isHovered={hoveredBed}
+            />
+          </div>
 
-          {/* Interactive Pets */}
+          {/* Sophisticated Interactive Pets */}
           {pets.map((pet, index) => (
-            <motion.div
+            <div
               key={pet.id}
-              className="absolute cursor-pointer group"
+              className="absolute"
               style={{ left: `${pet.x}%`, top: `${pet.y}%` }}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: index * 0.2, type: "spring", stiffness: 200 }}
-              whileHover={{ scale: 1.3, y: -5 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => handlePetClick(pet.id)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                setSelectedPet(pet.id);
-                setShowFeedMenu(true);
-              }}
+              onMouseEnter={() => setHoveredPet(pet.id)}
+              onMouseLeave={() => setHoveredPet(null)}
             >
-              <div className="text-center relative">
-                {/* Pet with mood-based animation */}
-                <motion.div 
-                  className="text-4xl mb-2 relative"
-                  animate={{
-                    y: pet.mood === 'excited' ? [-2, 2, -2] : pet.mood === 'playful' ? [-1, 1, -1] : [0],
-                    rotate: pet.mood === 'playful' ? [-5, 5, -5] : [0]
-                  }}
-                  transition={{
-                    duration: pet.mood === 'excited' ? 1 : pet.mood === 'playful' ? 2 : 4,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                >
-                  {pet.emoji}
-                  
-                  {/* Mood indicator */}
-                  <div className="absolute -top-2 -right-2 text-xs">
-                    {pet.mood === 'happy' && '😊'}
-                    {pet.mood === 'excited' && '🤩'}
-                    {pet.mood === 'sleepy' && '😴'}
-                    {pet.mood === 'playful' && '😸'}
-                    {pet.mood === 'content' && '😌'}
-                  </div>
-                </motion.div>
-
-                {/* Pet stats */}
-                <div className="bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 text-xs font-medium text-pink-700 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                  <div className="flex gap-2 text-xs">
-                    <span>💖 {pet.happiness}%</span>
-                    <span>⚡ {pet.energy}%</span>
-                  </div>
-                </div>
-
-                {/* Happiness indicator */}
-                <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2">
-                  <div className="w-8 h-1 bg-gray-200 rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-gradient-to-r from-pink-400 to-rose-400 transition-all duration-500"
-                      style={{ width: `${pet.happiness}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+              <motion.div
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: index * 0.2, type: "spring", stiffness: 200 }}
+              >
+                {pet.type === 'cat' ? (
+                  <SophisticatedCat
+                    happiness={pet.happiness}
+                    energy={pet.energy}
+                    mood={pet.mood}
+                    isHovered={hoveredPet === pet.id}
+                    onClick={() => handlePetClick(pet.id)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      setSelectedPet(pet.id);
+                      setShowFeedMenu(true);
+                    }}
+                  />
+                ) : (
+                  <SophisticatedDog
+                    happiness={pet.happiness}
+                    energy={pet.energy}
+                    mood={pet.mood}
+                    isHovered={hoveredPet === pet.id}
+                    onClick={() => handlePetClick(pet.id)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      setSelectedPet(pet.id);
+                      setShowFeedMenu(true);
+                    }}
+                  />
+                )}
+              </motion.div>
+            </div>
           ))}
 
           {/* Garden Decorations */}
