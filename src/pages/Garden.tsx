@@ -3,7 +3,6 @@ import { Heart, Sparkles, Star, Gift } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { katSession, KatSessionData } from '../utils/katSession';
 import { useCurrencyStore } from '../store/currencyStore';
-import { SophisticatedCat, SophisticatedDog, SophisticatedBed } from '../components/garden/PetComponents';
 
 const Garden = () => {
   // Game State
@@ -70,6 +69,28 @@ const Garden = () => {
     }, 2000);
   }, []);
 
+  const checkAchievements = useCallback(() => {
+    const newAchievements = [];
+    
+    if (gameState.streak >= 10 && !achievements.includes('pet_lover')) {
+      newAchievements.push('pet_lover');
+    }
+    
+    if (pets.every(p => p.happiness > 80) && !achievements.includes('happiness_master')) {
+      newAchievements.push('happiness_master');
+    }
+    
+    if (gameState.experience >= 100 && !achievements.includes('experienced_caretaker')) {
+      newAchievements.push('experienced_caretaker');
+    }
+
+    newAchievements.forEach(achievement => {
+      setAchievements(prev => [...prev, achievement]);
+      setShowAchievement(achievement);
+      setTimeout(() => setShowAchievement(null), 3000);
+    });
+  }, [gameState, pets, achievements]);
+
   const handlePetClick = useCallback((petId: string) => {
     const pet = pets.find(p => p.id === petId);
     if (!pet) return;
@@ -128,7 +149,7 @@ const Garden = () => {
 
     // Check for achievements (debounced)
     setTimeout(() => checkAchievements(), 100);
-  }, [pets, addEffect, earnCoins, checkAchievements]);
+  }, [pets, addEffect, checkAchievements]);
 
   const feedPet = useCallback((petId: string, foodType: 'treat' | 'meal' | 'special') => {
     const costs = { treat: 2, meal: 5, special: 10 };
@@ -170,28 +191,6 @@ const Garden = () => {
     setSelectedPet(null);
   }, [gameState.coins, pets, addEffect]);
 
-  const checkAchievements = useCallback(() => {
-    const newAchievements = [];
-    
-    if (gameState.streak >= 10 && !achievements.includes('pet_lover')) {
-      newAchievements.push('pet_lover');
-    }
-    
-    if (pets.every(p => p.happiness > 80) && !achievements.includes('happiness_master')) {
-      newAchievements.push('happiness_master');
-    }
-    
-    if (gameState.experience >= 100 && !achievements.includes('experienced_caretaker')) {
-      newAchievements.push('experienced_caretaker');
-    }
-
-    newAchievements.forEach(achievement => {
-      setAchievements(prev => [...prev, achievement]);
-      setShowAchievement(achievement);
-      setTimeout(() => setShowAchievement(null), 3000);
-    });
-  }, [gameState, pets, achievements]);
-
   const handleBedClick = useCallback(() => {
     // Bed interaction - rest and restore energy
     if (gameState.energy < 100) {
@@ -211,7 +210,7 @@ const Garden = () => {
         addEffect('coin', 55, 55, bonus);
       }
     }
-  }, [gameState.energy, addEffect, earnCoins]);
+  }, [gameState.energy, addEffect]);
 
   // Auto-save progress
   useEffect(() => {
@@ -240,7 +239,7 @@ const Garden = () => {
       addEffect('level_up', 50, 20);
       earnCoins(gameState.level * 10, 'Level Up!', `Reached level ${gameState.level + 1}! Bonus coins! 🎉`);
     }
-  }, [gameState.experience, gameState.level, addEffect, earnCoins]);
+  }, [gameState.experience, gameState.level, addEffect]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 pb-24 relative overflow-hidden select-none">
