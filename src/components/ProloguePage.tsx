@@ -32,21 +32,32 @@ const AuthenticNicknameTypewriter = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const currentMessage = messages[currentIndex];
     
+    // If paused, wait before starting to delete
+    if (isPaused) {
+      const pauseTimeout = setTimeout(() => {
+        setIsPaused(false);
+        setIsDeleting(true);
+      }, 2000);
+      return () => clearTimeout(pauseTimeout);
+    }
+    
     const timeout = setTimeout(() => {
       if (!isDeleting) {
         if (displayText.length < currentMessage.length) {
+          // Still typing
           setDisplayText(currentMessage.slice(0, displayText.length + 1));
         } else {
-          // Finished typing, pause longer for reading
-          setTimeout(() => setIsDeleting(true), 2500);
-          return;
+          // Finished typing, pause before deleting
+          setIsPaused(true);
         }
       } else {
         if (displayText.length > 0) {
+          // Still deleting
           setDisplayText(displayText.slice(0, -1));
         } else {
           // Finished deleting, move to next message
@@ -54,10 +65,10 @@ const AuthenticNicknameTypewriter = () => {
           setCurrentIndex((prev) => (prev + 1) % messages.length);
         }
       }
-    }, isDeleting ? 75 : 120); // Adjusted timing for better readability
+    }, isDeleting ? 50 : 100);
 
     return () => clearTimeout(timeout);
-  }, [displayText, isDeleting, currentIndex, messages]);
+  }, [displayText, isDeleting, isPaused, currentIndex, messages]);
 
   return (
     <span className="text-black font-semibold">
