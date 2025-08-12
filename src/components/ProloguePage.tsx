@@ -15,21 +15,18 @@ interface ProloguePageProps {
 
 // Authentic typewriter using owner's voice and tone - Kat's favorites
 const AuthenticNicknameTypewriter = () => {
-  // Using owner's authentic way of addressing Kat - mix of formal and casual (her favorites)
+  // Using YOUR actual voice and HER actual favorite nicknames from the personality analysis
   const messages = [
-    'My Beautiful Princess',
-    'My Gorgeous Sweetheart', 
-    'My Amazing Beauty',
-    'My Silly Bunny',
-    'My Precious Angel',
-    'My Sunshine',
-    'My Adorable Kitten',
     'baby',
-    'love',
-    'babe',
-    'darling',
-    'honey',
-    'pretty baby'
+    'princess', 
+    'beauty',
+    'bunny',
+    'pretty baby',
+    'my girl',
+    'angel',
+    'sunshine',
+    'kitten',
+    'sweetheart'
   ];
   
   const [currentIndex, setCurrentIndex] = useState(0);
