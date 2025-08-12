@@ -17,16 +17,16 @@ interface ProloguePageProps {
 const AuthenticNicknameTypewriter = () => {
   // Using YOUR actual voice and HER actual favorite nicknames from the personality analysis
   const messages = [
-    'baby',
-    'princess', 
-    'beauty',
-    'bunny',
-    'pretty baby',
-    'my girl',
-    'angel',
-    'sunshine',
-    'kitten',
-    'sweetheart'
+    'My baby',
+    'My princess', 
+    'My beauty',
+    'My bunny',
+    'My pretty baby',
+    'My girl',
+    'My angel',
+    'My sunshine',
+    'My kitten',
+    'My sweetheart'
   ];
   
   const [messageIndex, setMessageIndex] = useState(0);
@@ -43,7 +43,7 @@ const AuthenticNicknameTypewriter = () => {
           setDisplayText(currentMessage.substring(0, displayText.length + 1));
         } else {
           // Finished typing, wait then start deleting
-          setTimeout(() => setIsDeleting(true), 2000);
+          setTimeout(() => setIsDeleting(true), 3000);
           return;
         }
       } else {
@@ -59,7 +59,7 @@ const AuthenticNicknameTypewriter = () => {
       }
     };
 
-    const timer = setTimeout(handleType, isDeleting ? 50 : 100);
+    const timer = setTimeout(handleType, isDeleting ? 75 : 150);
     return () => clearTimeout(timer);
   }, [displayText, isDeleting, messageIndex, messages]);
 
