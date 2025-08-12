@@ -8,53 +8,56 @@
 
 @layer base {
   :root {
-    /* LoveQuest Color Palette - Warm, Personal, Intimate */
-    --background: 45 35% 96%;
-    /* Ivory Paper */
-    --foreground: 25 20% 25%;
-    /* Warm Dark Text */
+    /* LoveQuest Color Palette - Harmonious Romantic Theory */
+    --background: 350 45% 98%;
+    /* Soft Blush White - warmer base */
+    --foreground: 340 25% 20%;
+    /* Deep Rose Brown - better contrast */
 
-    --card: 45 35% 96%;
-    /* Ivory Paper */
-    --card-foreground: 25 20% 25%;
+    --card: 350 45% 98%;
+    /* Soft Blush White */
+    --card-foreground: 340 25% 20%;
 
-    --popover: 45 35% 96%;
-    --popover-foreground: 25 20% 25%;
+    --popover: 350 45% 98%;
+    --popover-foreground: 340 25% 20%;
 
-    --primary: 345 65% 86%;
-    /* Blush Pink */
-    --primary-foreground: 25 20% 25%;
+    --primary: 340 75% 75%;
+    /* True Rose Pink - more saturated */
+    --primary-foreground: 350 45% 98%;
 
-    --secondary: 25 85% 88%;
-    /* Peach Puff */
-    --secondary-foreground: 25 20% 25%;
+    --secondary: 20 70% 85%;
+    /* Warm Peach - complementary harmony */
+    --secondary-foreground: 340 25% 20%;
 
-    --muted: 155 35% 85%;
-    /* Mint Mist */
-    --muted-foreground: 25 15% 45%;
+    --muted: 160 25% 88%;
+    /* Sage Mint - triadic harmony */
+    --muted-foreground: 340 15% 45%;
 
-    --accent: 285 45% 87%;
-    /* Lavender Haze */
-    --accent-foreground: 25 20% 25%;
+    --accent: 280 55% 82%;
+    /* Soft Lavender - analogous harmony */
+    --accent-foreground: 340 25% 20%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 45 35% 96%;
+    --destructive-foreground: 350 45% 98%;
 
-    --border: 45 25% 90%;
-    --input: 45 25% 90%;
-    --ring: 345 65% 86%;
+    --border: 345 30% 92%;
+    --input: 345 30% 92%;
+    --ring: 340 75% 75%;
 
-    /* LoveQuest Extended Palette */
-    --rose-gold: 15 50% 82%;
-    --honey-amber: 40 60% 88%;
-    --sage-green: 155 25% 75%;
-    --dusty-lavender: 285 30% 80%;
+    /* LoveQuest Extended Palette - Color Theory Optimized */
+    --rose-gold: 15 65% 78%;        /* Warm metallic accent */
+    --honey-amber: 35 75% 82%;      /* Golden warmth */
+    --sage-green: 160 30% 78%;      /* Calming natural */
+    --dusty-lavender: 280 45% 85%;  /* Dreamy purple */
+    --blush-coral: 10 80% 80%;      /* Vibrant coral */
+    --cream-ivory: 45 50% 95%;      /* Soft neutral */
 
-    /* Gradients */
-    --gradient-romance: linear-gradient(135deg, hsl(345, 65%, 86%), hsl(15, 50%, 82%));
-    --gradient-garden: linear-gradient(135deg, hsl(155, 25%, 75%), hsl(285, 30%, 80%));
-    --gradient-sunset: linear-gradient(135deg, hsl(40, 60%, 88%), hsl(25, 85%, 88%));
-    --gradient-enchanted: radial-gradient(circle, hsl(155, 35%, 85%), hsl(45, 35%, 96%));
+    /* Enhanced Gradients - Better Color Harmony */
+    --gradient-romance: linear-gradient(135deg, hsl(340, 75%, 75%) 0%, hsl(15, 65%, 78%) 50%, hsl(35, 75%, 82%) 100%);
+    --gradient-garden: linear-gradient(135deg, hsl(160, 30%, 78%) 0%, hsl(280, 45%, 85%) 50%, hsl(350, 45%, 98%) 100%);
+    --gradient-sunset: linear-gradient(135deg, hsl(35, 75%, 82%) 0%, hsl(20, 70%, 85%) 50%, hsl(340, 75%, 75%) 100%);
+    --gradient-enchanted: radial-gradient(ellipse at center, hsl(280, 45%, 85%) 0%, hsl(350, 45%, 98%) 70%);
+    --gradient-princess: linear-gradient(135deg, hsl(340, 75%, 75%) 0%, hsl(280, 55%, 82%) 50%, hsl(15, 65%, 78%) 100%);
 
     /* Shadows */
     --shadow-heart-glow: 0 0 24px hsl(345, 65%, 86%, 0.4);
@@ -438,13 +441,21 @@
     animation: sparkle-trail 3s ease-in-out infinite;
   }
 
-  /* Princess gradient backgrounds */
+  /* Enhanced Princess gradient backgrounds - Color Theory Applied */
   .bg-gradient-princess {
-    background: linear-gradient(135deg, #ec4899 0%, #f472b6 50%, #f97316 100%);
+    background: var(--gradient-princess);
   }
 
   .bg-gradient-bunny {
-    background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 25%, #fbcfe8 50%, #f9a8d4 100%);
+    background: linear-gradient(135deg, hsl(350, 45%, 98%) 0%, hsl(345, 60%, 95%) 25%, hsl(340, 70%, 90%) 50%, hsl(340, 75%, 85%) 100%);
+  }
+
+  .bg-gradient-romantic-harmony {
+    background: linear-gradient(135deg, hsl(340, 75%, 75%) 0%, hsl(280, 55%, 82%) 25%, hsl(160, 30%, 78%) 50%, hsl(35, 75%, 82%) 100%);
+  }
+
+  .bg-gradient-warm-blush {
+    background: linear-gradient(135deg, hsl(350, 45%, 98%) 0%, hsl(340, 60%, 92%) 50%, hsl(15, 65%, 88%) 100%);
   }
 
   /* Cozy button hover effects */
@@ -470,26 +481,68 @@
 /* Personality-driven design elements */
 @layer utilities {
 
-  /* Kat's favorite colors and styles */
+  /* Enhanced Color Theory - Harmonious Romantic Palette */
   .personality-pink {
-    color: #ec4899;
+    color: hsl(340, 75%, 75%);
   }
 
   .personality-bg-pink {
-    background-color: #fdf2f8;
+    background-color: hsl(350, 45%, 98%);
   }
 
   .personality-text-primary {
-    color: #be185d;
+    color: hsl(340, 80%, 60%);
   }
 
   .personality-text-accent {
-    color: #f97316;
+    color: hsl(15, 65%, 78%);
   }
 
   .personality-nickname {
-    color: #ec4899;
+    color: hsl(340, 75%, 75%);
     font-weight: 600;
+  }
+
+  /* Color Theory Harmony Classes */
+  .color-rose-primary {
+    color: hsl(340, 75%, 75%);
+  }
+
+  .color-peach-secondary {
+    color: hsl(20, 70%, 85%);
+  }
+
+  .color-lavender-accent {
+    color: hsl(280, 55%, 82%);
+  }
+
+  .color-sage-muted {
+    color: hsl(160, 30%, 78%);
+  }
+
+  .color-gold-warm {
+    color: hsl(35, 75%, 82%);
+  }
+
+  /* Background harmony classes */
+  .bg-rose-primary {
+    background-color: hsl(340, 75%, 75%);
+  }
+
+  .bg-peach-secondary {
+    background-color: hsl(20, 70%, 85%);
+  }
+
+  .bg-lavender-accent {
+    background-color: hsl(280, 55%, 82%);
+  }
+
+  .bg-sage-muted {
+    background-color: hsl(160, 30%, 78%);
+  }
+
+  .bg-gold-warm {
+    background-color: hsl(35, 75%, 82%);
   }
 
   .personality-card {

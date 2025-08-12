@@ -39,7 +39,7 @@ const Home = () => {
   }, []);
 
   return (
-    <div className="min-h-screen p-6 relative overflow-hidden bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100">
+    <div className="min-h-screen p-6 relative overflow-hidden bg-gradient-warm-blush">
       
       {/* SINGLE ELEGANT BEATING HEART - CENTERED */}
       <motion.div
@@ -96,7 +96,7 @@ const Home = () => {
             variants={standardAnimations.staggerChild}
           >
             <motion.h1 
-              className="font-playfair text-4xl md:text-5xl text-pink-800 mb-4 font-medium"
+              className="font-playfair text-3xl md:text-4xl lg:text-5xl text-pink-800 mb-4 font-medium whitespace-nowrap"
               animate={{
                 scale: [1, 1.01, 1]
               }}
@@ -106,11 +106,11 @@ const Home = () => {
                 ease: "easeInOut"
               }}
             >
-              Happy Birthday, Princess! 🎂
+              Happy Birthday Princess! 🎂
             </motion.h1>
             
-            <p className="font-caveat text-xl text-pink-700/80 max-w-2xl mx-auto leading-relaxed">
-              Your magical digital sanctuary awaits, filled with love and surprises crafted just for you
+            <p className="font-caveat text-lg md:text-xl color-rose-primary/80 max-w-2xl mx-auto leading-relaxed">
+              Your magical sanctuary awaits, filled with love crafted just for you ✨
             </p>
           </motion.div>
 
