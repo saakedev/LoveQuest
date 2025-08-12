@@ -457,9 +457,9 @@ const getCompletionType = (category: keyof typeof QUEST_TEMPLATES): Quest['compl
 
 const calculateCoinReward = (difficulty: string, personalityMatchScore: number): number => {
   const baseRewards = {
-    easy: 15,
-    medium: 25,
-    hard: 40
+    easy: 50,
+    medium: 150,
+    hard: 300
   };
   
   const baseReward = baseRewards[difficulty as keyof typeof baseRewards] || 15;

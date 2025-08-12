@@ -1,189 +1,230 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Filter, Heart, Clock, Gift, Coffee, Sparkles, ShoppingBag } from 'lucide-react';
-import { CouponCard } from '../components/store/CouponCard';
-import { CoinBalance, CoinEarned } from '../components/currency';
-import { useCouponStore } from '../store/couponStore';
+import { Search, Filter, Heart, Clock, Gift, Coffee, Sparkles, ShoppingBag, Star } from 'lucide-react';
 import { useCurrencyStore } from '../store/currencyStore';
-import { useCouponPurchase } from '../hooks/useCouponPurchase';
-import { getNickname } from '../data/personalizedContent';
-import { Coupon } from '../store/couponStore';
+import { PERSONALITY_MATCHED_COUPONS, PersonalityCoupon, purchaseCoupon } from '../data/personalityMatchedCoupons';
+import { CouponCard, PurchasedCouponCard } from '../components/store/CouponCard';
 
 const CATEGORY_ICONS = {
-  romantic: Heart,
+  reassurance: Heart,
   'quality-time': Clock,
-  'acts-of-service': Gift,
+  'acts-service': Gift,
   intimate: Sparkles,
-  surprise: Coffee
+  surprise: Coffee,
+  'words-affirmation': Star,
+  'physical-touch': Heart,
+  'sensory-aesthetic': Sparkles,
+  'creative-fun': Star,
+  'ldr-specific': Heart,
+  comfort: Heart,
+  celebration: Gift
 };
 
 const CATEGORY_COLORS = {
-  romantic: 'bg-pink-100 text-pink-700 border-pink-200',
-  'quality-time': 'bg-blue-100 text-blue-700 border-blue-200',
-  'acts-of-service': 'bg-green-100 text-green-700 border-green-200',
+  reassurance: 'bg-pink-100 text-pink-700 border-pink-200',
+  'quality-time': 'bg-rose-100 text-rose-700 border-rose-200',
+  'acts-service': 'bg-pink-100 text-pink-700 border-pink-200',
   intimate: 'bg-purple-100 text-purple-700 border-purple-200',
-  surprise: 'bg-yellow-100 text-yellow-700 border-yellow-200'
+  surprise: 'bg-pink-100 text-pink-700 border-pink-200',
+  'words-affirmation': 'bg-rose-100 text-rose-700 border-rose-200',
+  'physical-touch': 'bg-pink-100 text-pink-700 border-pink-200',
+  'sensory-aesthetic': 'bg-rose-100 text-rose-700 border-rose-200',
+  'creative-fun': 'bg-pink-100 text-pink-700 border-pink-200',
+  'ldr-specific': 'bg-rose-100 text-rose-700 border-rose-200',
+  comfort: 'bg-pink-100 text-pink-700 border-pink-200',
+  celebration: 'bg-rose-100 text-rose-700 border-rose-200'
 };
 
 const Store: React.FC = () => {
-  const {
-    availableCoupons,
-    selectedCategory,
-    searchQuery,
-    setSelectedCategory,
-    setSearchQuery,
-    getCouponsByCategory
-  } = useCouponStore();
-  
-  const { balance } = useCurrencyStore();
-  const { redeemedCoupons } = useCouponPurchase();
+  const { balance, spendCoins } = useCurrencyStore();
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
-  const [purchasedCoupon, setPurchasedCoupon] = useState<Coupon | null>(null);
+  const [purchasedCoupons, setPurchasedCoupons] = useState<PersonalityCoupon[]>([]);
+  const [activeTab, setActiveTab] = useState<'available' | 'purchased'>('available');
+  
+  // Get available coupons (filter out purchased ones for available tab)
+  const availableCoupons = PERSONALITY_MATCHED_COUPONS.filter(coupon => !coupon.isPurchased);
   
   const filteredCoupons = selectedCategory 
-    ? getCouponsByCategory(selectedCategory)
+    ? availableCoupons.filter(coupon => coupon.category === selectedCategory)
     : availableCoupons.filter(coupon => 
         coupon.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         coupon.description.toLowerCase().includes(searchQuery.toLowerCase())
       );
   
   const categories = [
-    { id: 'romantic', name: 'Romantic', count: getCouponsByCategory('romantic').length },
-    { id: 'quality-time', name: 'Quality Time', count: getCouponsByCategory('quality-time').length },
-    { id: 'acts-of-service', name: 'Acts of Service', count: getCouponsByCategory('acts-of-service').length },
-    { id: 'intimate', name: 'Intimate', count: getCouponsByCategory('intimate').length },
-    { id: 'surprise', name: 'Surprises', count: getCouponsByCategory('surprise').length }
+    { id: 'reassurance', name: 'Comfort', count: availableCoupons.filter(c => c.category === 'reassurance').length },
+    { id: 'quality-time', name: 'Quality Time', count: availableCoupons.filter(c => c.category === 'quality-time').length },
+    { id: 'words-affirmation', name: 'Sweet Words', count: availableCoupons.filter(c => c.category === 'words-affirmation').length },
+    { id: 'acts-service', name: 'Services', count: availableCoupons.filter(c => c.category === 'acts-service').length },
+    { id: 'intimate', name: 'Intimate', count: availableCoupons.filter(c => c.category === 'intimate').length },
+    { id: 'surprise', name: 'Surprises', count: availableCoupons.filter(c => c.category === 'surprise').length }
   ];
   
-  const handleCouponPurchase = (coupon: Coupon) => {
-    setPurchasedCoupon(coupon);
-    // Clear celebration after animation
-    setTimeout(() => setPurchasedCoupon(null), 3000);
+  const handleCouponPurchase = (coupon: PersonalityCoupon) => {
+    const result = purchaseCoupon(coupon.id, balance);
+    if (result.success) {
+      spendCoins(coupon.cost, `Purchased: ${coupon.title}`);
+      setPurchasedCoupons(prev => [...prev, coupon]);
+      // Show success message
+      alert(`Successfully purchased "${coupon.title}"! 💕`);
+    } else {
+      alert(result.message);
+    }
   };
   
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 pb-24">
       
-      {/* CURRENCY DISPLAY - TOP RIGHT */}
+      {/* LOVE CURRENCY DISPLAY - TOP RIGHT */}
       <div className="absolute top-6 right-6 z-10">
         <div className="bg-white/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border border-pink-200/50">
           <div className="flex items-center gap-2">
             <div className="text-lg">💕</div>
             <div>
               <div className="text-lg font-semibold text-pink-800">{balance}</div>
-              <div className="text-xs text-pink-600">Coins</div>
+              <div className="text-xs text-pink-600">Love Coins</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* ELEGANT HEADER */}
-      <div className="max-w-4xl mx-auto mb-8">
+      <div className="max-w-6xl mx-auto mb-8">
         <div className="text-center mb-6">
           <h1 className="text-4xl font-playfair text-pink-800 mb-2">
             Love Store 💕
           </h1>
           <p className="text-pink-700 font-caveat text-xl">
-            Spend your coins on meaningful rewards, sweetheart
+            Spend your Love Coins on meaningful rewards, sweetheart
           </p>
         </div>
-        
-        {/* Search and Filters */}
-        <div className="flex gap-4 mb-6">
-          <div className="flex-1 relative">
-            <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search for the perfect reward..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 rounded-2xl border border-border bg-white/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className="px-4 py-3 rounded-2xl bg-white/80 backdrop-blur-sm border border-border hover:bg-white/90 transition-colors"
-          >
-            <Filter size={20} />
-          </button>
-        </div>
-        
-        {/* Category Filters */}
-        {showFilters && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="mb-6"
-          >
-            <div className="flex flex-wrap gap-3">
+
+        {/* TABS - Available vs Purchased */}
+        <div className="flex justify-center mb-6">
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-2 shadow-lg border border-pink-200/50">
+            <div className="flex gap-2">
               <button
-                onClick={() => setSelectedCategory(null)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors border ${
-                  selectedCategory === null 
-                    ? 'bg-primary text-white border-primary' 
-                    : 'bg-white/80 text-muted-foreground hover:bg-white/90 border-border'
+                onClick={() => setActiveTab('available')}
+                className={`px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
+                  activeTab === 'available'
+                    ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-lg'
+                    : 'text-pink-700 hover:bg-pink-50'
                 }`}
               >
-                All ({availableCoupons.length})
+                Available ({availableCoupons.length})
               </button>
-              {categories.map(category => {
-                const Icon = CATEGORY_ICONS[category.id as keyof typeof CATEGORY_ICONS];
-                return (
+              <button
+                onClick={() => setActiveTab('purchased')}
+                className={`px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
+                  activeTab === 'purchased'
+                    ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-lg'
+                    : 'text-pink-700 hover:bg-pink-50'
+                }`}
+              >
+                Purchased ({purchasedCoupons.length})
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        {/* Search and Filters - Only for Available tab */}
+        {activeTab === 'available' && (
+          <>
+            <div className="flex gap-4 mb-6">
+              <div className="flex-1 relative">
+                <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-pink-400" />
+                <input
+                  type="text"
+                  placeholder="Search for the perfect reward..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border border-pink-200 bg-white/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-pink-400"
+                />
+              </div>
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="px-4 py-3 rounded-2xl bg-white/80 backdrop-blur-sm border border-pink-200 hover:bg-white/90 transition-colors"
+              >
+                <Filter size={20} className="text-pink-600" />
+              </button>
+            </div>
+            
+            {/* Category Filters */}
+            {showFilters && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="mb-6"
+              >
+                <div className="flex flex-wrap gap-3">
                   <button
-                    key={category.id}
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors border ${
-                      selectedCategory === category.id
-                        ? CATEGORY_COLORS[category.id as keyof typeof CATEGORY_COLORS]
-                        : 'bg-white/80 text-muted-foreground hover:bg-white/90 border-border'
+                    onClick={() => setSelectedCategory(null)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors border ${
+                      selectedCategory === null 
+                        ? 'bg-pink-500 text-white border-pink-500' 
+                        : 'bg-white/80 text-pink-700 hover:bg-white/90 border-pink-200'
                     }`}
                   >
-                    <Icon size={16} />
-                    {category.name} ({category.count})
+                    All ({availableCoupons.length})
                   </button>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-        
-        {/* Redeemed Coupons Summary */}
-        {redeemedCoupons.length > 0 && (
-          <div className="mb-6 bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-border">
-            <div className="flex items-center gap-2 mb-2">
-              <ShoppingBag size={20} className="text-primary" />
-              <h3 className="font-medium text-foreground">Your Purchased Coupons</h3>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              You have {redeemedCoupons.length} coupon{redeemedCoupons.length !== 1 ? 's' : ''} ready to redeem! 
-              Check your collection to see redemption instructions.
-            </p>
-          </div>
+                  {categories.map(category => {
+                    const Icon = CATEGORY_ICONS[category.id as keyof typeof CATEGORY_ICONS];
+                    return (
+                      <button
+                        key={category.id}
+                        onClick={() => setSelectedCategory(category.id)}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors border ${
+                          selectedCategory === category.id
+                            ? CATEGORY_COLORS[category.id as keyof typeof CATEGORY_COLORS]
+                            : 'bg-white/80 text-pink-700 hover:bg-white/90 border-pink-200'
+                        }`}
+                      >
+                        <Icon size={16} />
+                        {category.name} ({category.count})
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </>
         )}
       </div>
       
-      {/* Coupon Grid */}
-      <div className="max-w-4xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCoupons.map((coupon, index) => (
-            <motion.div
-              key={coupon.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-            >
+      {/* COUPON GRID */}
+      <div className="max-w-6xl mx-auto">
+        {activeTab === 'available' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredCoupons.map((coupon, index) => (
               <CouponCard 
+                key={coupon.id}
                 coupon={coupon} 
                 onPurchase={handleCouponPurchase}
+                index={index}
+                balance={balance}
               />
-            </motion.div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {purchasedCoupons.map((coupon, index) => (
+              <PurchasedCouponCard 
+                key={coupon.id}
+                coupon={coupon} 
+                index={index}
+              />
+            ))}
+          </div>
+        )}
         
-        {filteredCoupons.length === 0 && (
+        {/* Empty States */}
+        {activeTab === 'available' && filteredCoupons.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-muted-foreground text-lg mb-4">
+            <div className="text-6xl mb-4">💕</div>
+            <p className="text-pink-700 text-lg mb-4">
               No coupons found matching your search.
             </p>
             <button
@@ -191,22 +232,28 @@ const Store: React.FC = () => {
                 setSearchQuery('');
                 setSelectedCategory(null);
               }}
-              className="text-primary hover:underline"
+              className="text-pink-600 hover:underline font-medium"
             >
               Clear filters and show all coupons
             </button>
           </div>
         )}
+        
+        {activeTab === 'purchased' && purchasedCoupons.length === 0 && (
+          <div className="text-center py-12">
+            <div className="text-6xl mb-4">🛍️</div>
+            <p className="text-pink-700 text-lg mb-4">
+              No purchased coupons yet, sweetheart!
+            </p>
+            <button
+              onClick={() => setActiveTab('available')}
+              className="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-6 py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all"
+            >
+              Browse Available Coupons
+            </button>
+          </div>
+        )}
       </div>
-      
-      {/* Purchase Celebration */}
-      {purchasedCoupon && (
-        <CoinEarned
-          amount={-purchasedCoupon.cost} // Negative to show spending
-          message={`You purchased "${purchasedCoupon.title}"! Check your collection to redeem it 💕`}
-          onComplete={() => setPurchasedCoupon(null)}
-        />
-      )}
     </div>
   );
 };
