@@ -45,7 +45,7 @@ const AuthenticNicknameTypewriter = () => {
           setDisplayText(currentMessage.slice(0, displayText.length + 1));
         } else {
           // Finished typing, pause longer for reading
-          setTimeout(() => setIsDeleting(true), 3000);
+          setTimeout(() => setIsDeleting(true), 2500);
           return;
         }
       } else {
@@ -57,10 +57,10 @@ const AuthenticNicknameTypewriter = () => {
           setCurrentIndex((prev) => (prev + 1) % messages.length);
         }
       }
-    }, isDeleting ? 50 : 150); // Slower, more natural typing
+    }, isDeleting ? 75 : 120); // Adjusted timing for better readability
 
     return () => clearTimeout(timeout);
-  }, [displayText, isDeleting, currentIndex]);
+  }, [displayText, isDeleting, currentIndex, messages]);
 
   return (
     <span className="text-black font-semibold">
