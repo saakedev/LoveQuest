@@ -32,45 +32,40 @@ const AuthenticNicknameTypewriter = () => {
   const [messageIndex, setMessageIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isPausing, setIsPausing] = useState(false);
 
   useEffect(() => {
     const currentMessage = messages[messageIndex];
-    
-    if (isPausing) {
-      // In pause state, wait then start deleting
-      const pauseTimer = setTimeout(() => {
-        setIsPausing(false);
-        setIsDeleting(true);
-      }, 3000);
-      return () => clearTimeout(pauseTimer);
-    }
+    let timer: NodeJS.Timeout;
     
     if (!isDeleting) {
-      // Typing phase
+      // TYPING PHASE
       if (displayText.length < currentMessage.length) {
-        const typeTimer = setTimeout(() => {
+        // Continue typing
+        timer = setTimeout(() => {
           setDisplayText(currentMessage.substring(0, displayText.length + 1));
         }, 150);
-        return () => clearTimeout(typeTimer);
       } else {
-        // Finished typing, enter pause state
-        setIsPausing(true);
+        // Finished typing, pause then start deleting
+        timer = setTimeout(() => {
+          setIsDeleting(true);
+        }, 3000);
       }
     } else {
-      // Deleting phase
+      // DELETING PHASE
       if (displayText.length > 0) {
-        const deleteTimer = setTimeout(() => {
+        // Continue deleting
+        timer = setTimeout(() => {
           setDisplayText(displayText.substring(0, displayText.length - 1));
         }, 75);
-        return () => clearTimeout(deleteTimer);
       } else {
         // Finished deleting, move to next message
         setIsDeleting(false);
         setMessageIndex((prev) => (prev + 1) % messages.length);
       }
     }
-  }, [displayText, isDeleting, isPausing, messageIndex, messages]);
+
+    return () => clearTimeout(timer);
+  }, [displayText, isDeleting, messageIndex, messages]);
 
   return (
     <span className="text-black font-semibold">
