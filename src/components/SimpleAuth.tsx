@@ -39,7 +39,7 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
       localStorage.setItem('lovequest_profile', JSON.stringify(profile));
       onAuthenticated(profile);
     } else {
-      setError('Invalid code. Try 1208 or 1610');
+      setError('Invalid access code.');
     }
   };
 
