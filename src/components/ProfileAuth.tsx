@@ -81,7 +81,7 @@ const ProfileAuth = ({ onAuthenticated }: ProfileAuthProps) => {
       
       onAuthenticated(profile);
     } else {
-      setError('Invalid access code. Please try again.');
+      setError('Invalid access code.');
     }
     
     setIsLoading(false);
@@ -208,31 +208,20 @@ const ProfileAuth = ({ onAuthenticated }: ProfileAuthProps) => {
           </motion.button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-gray-200">
-          <div className="text-xs text-gray-500 space-y-2">
-            <div className="flex items-center justify-between">
-              <span>Intimate Mode:</span>
-              <span className="font-mono">1016</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>Family Mode:</span>
-              <span className="font-mono">0812</span>
-            </div>
-          </div>
-          
-          {/* Debug: Clear localStorage button (only in development) */}
-          {process.env.NODE_ENV === 'development' && (
+        {/* Debug: Clear localStorage button (only in development) */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="mt-8 pt-6 border-t border-gray-200">
             <button
               onClick={() => {
                 localStorage.removeItem('lovequest_profile');
                 window.location.reload();
               }}
-              className="mt-4 w-full text-xs text-gray-400 hover:text-gray-600 underline"
+              className="w-full text-xs text-gray-400 hover:text-gray-600 underline"
             >
               Clear saved profile (dev only)
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </motion.div>
     </div>
   );

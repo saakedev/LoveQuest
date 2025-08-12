@@ -1089,6 +1089,24 @@ exports.submitQuestResponse = onCall(async (request) => {
       userProfile: userProfile?.name || 'unknown'
     });
 
+    // CRITICAL: Validate timing and regeneration limits on server
+    const timingValidation = await exports.validateQuestTiming.run({
+      data: { questType, userName: userProfile?.name || 'Kat' }
+    });
+
+    if (!timingValidation.canGenerate) {
+      logger.warn("Quest submission rejected - timing validation failed", {
+        submissionId,
+        questType,
+        userName: userProfile?.name,
+        errorMessage: timingValidation.errorMessage,
+        regenerationsUsed: timingValidation.regenerationsUsed,
+        maxRegenerations: timingValidation.maxRegenerations
+      });
+
+      throw new Error(timingValidation.errorMessage || 'Quest submission not allowed at this time');
+    }
+
     // Get Indonesia time
     const now = new Date();
     const indonesiaTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
@@ -1111,7 +1129,9 @@ exports.submitQuestResponse = onCall(async (request) => {
       },
       status: 'submitted',
       analysis: null,
-      processingTime: Date.now() - startTime
+      processingTime: Date.now() - startTime,
+      serverValidated: true,
+      regenerationNumber: timingValidation.regenerationsUsed + 1
     };
 
     // Store in Firestore
@@ -1120,6 +1140,7 @@ exports.submitQuestResponse = onCall(async (request) => {
     logger.info("Quest submission stored successfully", { 
       submissionId, 
       questId,
+      regenerationNumber: submission.regenerationNumber,
       processingTime: Date.now() - startTime 
     });
 
@@ -1131,7 +1152,9 @@ exports.submitQuestResponse = onCall(async (request) => {
       submissionId,
       message: "Quest submission stored successfully",
       indonesiaTime: indonesiaTime.toISOString(),
-      processingTime: Date.now() - startTime
+      processingTime: Date.now() - startTime,
+      regenerationNumber: submission.regenerationNumber,
+      regenerationsRemaining: timingValidation.regenerationsRemaining - 1
     };
 
   } catch (error) {
@@ -1290,7 +1313,7 @@ exports.validateQuestTiming = onCall(async (request) => {
     
     logger.info("Validating quest timing", { questType, userName });
 
-    // Get Indonesia time
+    // Get Indonesia time (UTC+7)
     const now = new Date();
     const indonesiaTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
     
@@ -1298,13 +1321,14 @@ exports.validateQuestTiming = onCall(async (request) => {
     let nextUnlock = null;
     let regenerationsUsed = 0;
     const maxRegenerations = 3;
+    let errorMessage = '';
 
     if (questType === 'daily') {
-      // Daily quests: 6 AM - 10 PM Indonesia time, once per day
+      // Daily quests: 6 AM - 10 PM Indonesia time
       const hour = indonesiaTime.getHours();
       const isInActiveHours = hour >= 6 && hour < 22;
       
-      // Check if already generated today
+      // Check submissions from today
       const todayStart = new Date(indonesiaTime);
       todayStart.setHours(0, 0, 0, 0);
       const todayEnd = new Date(indonesiaTime);
@@ -1318,24 +1342,38 @@ exports.validateQuestTiming = onCall(async (request) => {
         .get();
       
       regenerationsUsed = todaySubmissions.size;
-      canGenerate = isInActiveHours && regenerationsUsed < maxRegenerations;
       
-      // Next unlock is tomorrow 6 AM if past active hours or max regenerations
+      // Determine if can generate
+      if (!isInActiveHours) {
+        canGenerate = false;
+        errorMessage = hour < 6 
+          ? 'Daily quests unlock at 6 AM Indonesia time'
+          : 'Daily quests are only available until 10 PM Indonesia time';
+      } else if (regenerationsUsed >= maxRegenerations) {
+        canGenerate = false;
+        errorMessage = `You've used all ${maxRegenerations} daily quest regenerations. Try again tomorrow!`;
+      } else {
+        canGenerate = true;
+      }
+      
+      // Calculate next unlock
       if (!canGenerate) {
         nextUnlock = new Date(indonesiaTime);
         if (hour >= 22 || regenerationsUsed >= maxRegenerations) {
           nextUnlock.setDate(nextUnlock.getDate() + 1);
+          nextUnlock.setHours(6, 0, 0, 0);
+        } else {
+          nextUnlock.setHours(6, 0, 0, 0);
         }
-        nextUnlock.setHours(6, 0, 0, 0);
       }
       
     } else if (questType === 'weekly') {
-      // Weekly quests: Monday 6 AM onwards, once per week
+      // Weekly quests: Monday 6 AM onwards Indonesia time
       const isMonday = indonesiaTime.getDay() === 1;
       const hour = indonesiaTime.getHours();
       const isInActiveTime = isMonday && hour >= 6;
       
-      // Check if already generated this week
+      // Check submissions from this week
       const weekStart = new Date(indonesiaTime);
       weekStart.setDate(indonesiaTime.getDate() - indonesiaTime.getDay() + 1);
       weekStart.setHours(0, 0, 0, 0);
@@ -1351,12 +1389,26 @@ exports.validateQuestTiming = onCall(async (request) => {
         .get();
       
       regenerationsUsed = weekSubmissions.size;
-      canGenerate = isInActiveTime && regenerationsUsed < maxRegenerations;
       
-      // Next unlock is next Monday 6 AM
+      // Determine if can generate
+      if (!isInActiveTime) {
+        canGenerate = false;
+        if (!isMonday) {
+          errorMessage = 'Weekly quests are only available on Mondays';
+        } else {
+          errorMessage = 'Weekly quests unlock at 6 AM Indonesia time on Mondays';
+        }
+      } else if (regenerationsUsed >= maxRegenerations) {
+        canGenerate = false;
+        errorMessage = `You've used all ${maxRegenerations} weekly quest regenerations. Try again next Monday!`;
+      } else {
+        canGenerate = true;
+      }
+      
+      // Calculate next unlock (next Monday 6 AM)
       if (!canGenerate) {
         nextUnlock = new Date(indonesiaTime);
-        const daysUntilMonday = (8 - indonesiaTime.getDay()) % 7;
+        const daysUntilMonday = indonesiaTime.getDay() === 0 ? 1 : (8 - indonesiaTime.getDay()) % 7;
         nextUnlock.setDate(nextUnlock.getDate() + daysUntilMonday);
         nextUnlock.setHours(6, 0, 0, 0);
       }
@@ -1371,7 +1423,8 @@ exports.validateQuestTiming = onCall(async (request) => {
       regenerationsRemaining: maxRegenerations - regenerationsUsed,
       nextUnlock: nextUnlock?.toISOString() || null,
       indonesiaTime: indonesiaTime.toISOString(),
-      currentHour: indonesiaTime.getHours()
+      currentHour: indonesiaTime.getHours(),
+      errorMessage: errorMessage || null
     };
 
     logger.info("Quest timing validation completed", result);

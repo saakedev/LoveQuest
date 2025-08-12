@@ -4,18 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { Star, Gift } from 'lucide-react';
 import { katEngine } from '@/services/katEngine';
 import { logger } from '@/utils/logger';
+import { EventProgressionManager, type MegaEvent } from '@/utils/eventProgressionManager';
 
-interface MegaEvent {
-  id: string;
-  name: string;
-  description: string;
-  date: Date;
-  isActive: boolean;
-  questTitle: string;
-  questDescription: string;
-  coinReward: number;
-  icon: string;
-}
+// MegaEvent interface now imported from EventProgressionManager
 
 const MegaEventQuest = () => {
   const navigate = useNavigate();
@@ -70,29 +61,21 @@ const MegaEventQuest = () => {
   };
 
   useEffect(() => {
-    // Initialize birthday event - only run once
-    const birthday: MegaEvent = {
-      id: 'birthday-2025',
-      name: "Kat's Birthday Celebration",
-      description: "The most special day of the year - celebrating the amazing princess!",
-      date: new Date('2025-08-12T00:00:00+07:00'), // Indonesia time
-      isActive: true, // FORCE ACTIVE FOR BIRTHDAY
-      questTitle: "🎂 Birthday Princess Mega Quest",
-      questDescription: "A special birthday quest designed just for you, with double coin rewards and exclusive content!",
-      coinReward: 500,
-      icon: '🎂'
-    };
+    // Get current event from progression manager
+    const event = EventProgressionManager.getCurrentEvent();
+    setCurrentEvent(event);
     
-    setCurrentEvent(birthday);
-    
-    logger.info('BIRTHDAY_EVENT', '🎂 Birthday Event Activated for Kat\'s Special Day!', {
-      eventId: birthday.id,
-      eventName: birthday.name,
-      isActive: birthday.isActive,
-      coinReward: birthday.coinReward,
-      forcedActive: true,
-      reason: 'Birthday launch day - August 12, 2025'
-    });
+    if (event) {
+      logger.info('MEGA_EVENT', 'Current event loaded', {
+        eventId: event.id,
+        eventName: event.name,
+        isActive: event.isActive,
+        isCompleted: event.isCompleted,
+        coinReward: event.coinReward
+      });
+    } else {
+      logger.info('MEGA_EVENT', 'No current events available - all completed');
+    }
   }, []); // Empty dependency array - only run once
 
   useEffect(() => {

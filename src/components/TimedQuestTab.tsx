@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Clock, Calendar, Zap, Lock, Star, Heart, Sparkles, Sun, Moon } from 'lucide-react';
 import { QuestTimingManager } from '@/utils/questTimingManager';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import app from '@/lib/firebase';
 
 interface TimedQuestTabProps {
   type: 'daily' | 'weekly';
@@ -26,23 +28,61 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
   const [errorMessage, setErrorMessage] = useState<string>('');
 
   useEffect(() => {
-    const updateTimer = () => {
-      const timingResult = QuestTimingManager.canGenerateQuest(type);
-      
-      setCanGenerate(timingResult.canGenerate);
-      setTimeLeft(timingResult.timeUntilNext);
-      setErrorMessage(timingResult.errorMessage || '');
-      
-      // Update quest data for display
-      setQuestData({
-        lastGenerated: '', // Not needed for display
-        regenerationCount: timingResult.regenerationsUsed,
-        maxRegenerations: timingResult.maxRegenerations
-      });
+    const updateTimer = async () => {
+      try {
+        // Use server-side validation for accurate timing
+        const functions = getFunctions(app);
+        const validateTiming = httpsCallable(functions, 'validateQuestTiming');
+        
+        const result = await validateTiming({ questType: type, userName: 'Kat' });
+        const data = result.data as any;
+        
+        if (data.success) {
+          setCanGenerate(data.canGenerate);
+          setErrorMessage(data.errorMessage || '');
+          
+          // Calculate time until next unlock
+          if (data.nextUnlock) {
+            const nextUnlock = new Date(data.nextUnlock);
+            const now = new Date();
+            const timeDiff = nextUnlock.getTime() - now.getTime();
+            
+            if (timeDiff > 0) {
+              setTimeLeft({
+                days: Math.floor(timeDiff / (1000 * 60 * 60 * 24)),
+                hours: Math.floor((timeDiff / (1000 * 60 * 60)) % 24),
+                minutes: Math.floor((timeDiff / 1000 / 60) % 60),
+                seconds: Math.floor((timeDiff / 1000) % 60)
+              });
+            }
+          }
+          
+          // Update quest data for display
+          setQuestData({
+            lastGenerated: '',
+            regenerationCount: data.regenerationsUsed,
+            maxRegenerations: data.maxRegenerations
+          });
+        }
+      } catch (error) {
+        console.warn('Server validation failed, falling back to client-side:', error);
+        
+        // Fallback to client-side validation
+        const timingResult = QuestTimingManager.canGenerateQuest(type);
+        setCanGenerate(timingResult.canGenerate);
+        setTimeLeft(timingResult.timeUntilNext);
+        setErrorMessage(timingResult.errorMessage || '');
+        
+        setQuestData({
+          lastGenerated: '',
+          regenerationCount: timingResult.regenerationsUsed,
+          maxRegenerations: timingResult.maxRegenerations
+        });
+      }
     };
 
     updateTimer();
-    const timer = setInterval(updateTimer, 1000);
+    const timer = setInterval(updateTimer, 5000); // Check every 5 seconds for server validation
     return () => clearInterval(timer);
   }, [type]);
 

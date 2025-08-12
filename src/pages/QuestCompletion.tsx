@@ -7,6 +7,7 @@ import { katEngine } from '@/services/katEngine';
 import { getStorageService } from '@/services/firebaseStorage';
 import { MakeWebhook } from '@/services/makeWebhook';
 import { questSubmissionService } from '@/services/questSubmissionService';
+import { EventProgressionManager } from '@/utils/eventProgressionManager';
 
 interface Quest {
   id: string;
@@ -145,6 +146,26 @@ const QuestCompletion = () => {
       
       console.log('💰 Awarding coins:', { amount: coinAmount, source: questTitle });
       earnCoins(coinAmount, questTitle, 'Quest completed successfully!');
+      
+      // Check if this is an event quest and advance progression
+      if (quest?.id && quest.id.includes('birthday-2025')) {
+        console.log('🎂 Birthday event quest completed - advancing to next event');
+        const nextEvent = EventProgressionManager.completeEvent('birthday-2025');
+        if (nextEvent) {
+          console.log('🎯 Advanced to next event:', nextEvent.name);
+        } else {
+          console.log('🏁 All events completed!');
+        }
+      } else if (quest?.id && quest.id.includes('two-year-anniversary')) {
+        console.log('💕 Anniversary event quest completed - advancing to next event');
+        EventProgressionManager.completeEvent('two-year-anniversary-2025');
+      } else if (quest?.id && quest.id.includes('christmas')) {
+        console.log('🎄 Christmas event quest completed - advancing to next event');
+        EventProgressionManager.completeEvent('christmas-2025');
+      } else if (quest?.id && quest.id.includes('new-year')) {
+        console.log('✨ New Year event quest completed - advancing to next event');
+        EventProgressionManager.completeEvent('new-year-2026');
+      }
       
       console.log('✅ Quest submission successful!');
       
