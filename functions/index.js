@@ -5,6 +5,7 @@
 
 const {setGlobalOptions} = require("firebase-functions");
 const {onRequest, onCall} = require("firebase-functions/v2/https");
+const {defineSecret} = require("firebase-functions/params");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
 
@@ -14,10 +15,18 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 // Initialize Firebase Admin
 admin.initializeApp();
 
-// Initialize AI with WORKING API key from local .env
-const GEMINI_API_KEY = "REMOVED_GEMINI_API_KEY";
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+// GEMINI_API_KEY is stored in Cloud Secret Manager, not in source.
+// Set it with: firebase functions:secrets:set GEMINI_API_KEY
+const geminiApiKey = defineSecret("GEMINI_API_KEY");
+let genAI;
+let model;
+function getModel() {
+  if (!model) {
+    genAI = new GoogleGenerativeAI(geminiApiKey.value());
+    model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+  }
+  return model;
+}
 
 // Set global options for cost control
 setGlobalOptions({ maxInstances: 10 });
@@ -262,12 +271,12 @@ async function generateAIQuest(category, difficulty, requestId) {
     model: "gemini-1.5-flash"
   });
   
-  const result = await model.generateContent(prompt);
+  const result = await getModel().generateContent(prompt);
   const response = await result.response;
   const text = response.text();
-  
-  logger.info("🤖 RECEIVED AI RESPONSE", { 
-    requestId, 
+
+  logger.info("🤖 RECEIVED AI RESPONSE", {
+    requestId,
     responseLength: text.length,
     tokensUsed: "estimated"
   });
@@ -536,7 +545,7 @@ exports.uploadQuestResponse = onCall(async (request) => {
 });
 
 // REAL AI QUEST GENERATION - Using sophisticated KAT_ENGINE logic
-exports.generateQuest = onCall(async (request) => {
+exports.generateQuest = onCall({ secrets: [geminiApiKey] }, async (request) => {
   const startTime = Date.now();
   const requestId = `quest_gen_${startTime}_${Math.random().toString(36).substring(2, 8)}`;
   
@@ -1183,7 +1192,7 @@ exports.submitQuestResponse = onCall(async (request) => {
 });
 
 // QUEST SUBMISSION ANALYSIS - AI-powered response analysis
-exports.analyzeQuestSubmission = onCall(async (request) => {
+exports.analyzeQuestSubmission = onCall({ secrets: [geminiApiKey] }, async (request) => {
   try {
     const { submissionId, questId, questTitle, userAnswer, submissionType } = request.data;
     const startTime = Date.now();
@@ -1233,7 +1242,7 @@ exports.analyzeQuestSubmission = onCall(async (request) => {
     }
     `;
 
-    const result = await model.generateContent(analysisPrompt);
+    const result = await getModel().generateContent(analysisPrompt);
     const response = await result.response;
     const analysisText = response.text();
     
