@@ -1,7 +1,16 @@
 /**
- * 🎯 NEMESIS SCORING SYSTEM
- * Self-evaluation and nemesis review system for code quality
+ * Caller-supplied observation for one criterion. The reference identifies the
+ * supporting test, artifact, or inspection. Each resolved criterion is worth
+ * one point, regardless of how many observations it has.
  */
+export interface ReviewEvidence {
+  readonly category: string;
+  readonly criterion: string;
+  readonly outcome: 'pass' | 'fail';
+  readonly reference: string;
+  readonly finding: string;
+  readonly critical?: boolean;
+}
 
 interface ScoreCard {
   category: string;
@@ -12,206 +21,150 @@ interface ScoreCard {
 }
 
 interface NemesisReview {
-  coderScore: number;
-  nemesisScore: number;
+  coderScore: number | null;
+  nemesisScore: number | null;
   categories: ScoreCard[];
   finalVerdict: string;
   criticalIssues: string[];
   timestamp: string;
 }
 
-class NemesisScoringSystem {
-  private reviews: NemesisReview[] = [];
+function nonblank(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
 
-  // CODER SELF-EVALUATION
-  selfEvaluate(workDescription: string, categories: string[]): number {
-    console.log(`🎯 CODER SELF-EVALUATION: ${workDescription}`);
-    
-    const scoreCards: ScoreCard[] = categories.map(category => {
-      switch (category) {
-        case 'BIRTHDAY_EVENT':
-          return {
-            category: 'Birthday Event Restoration',
-            maxPoints: 25,
-            earnedPoints: 0, // I broke this
-            issues: ['Birthday event not displaying correctly', 'Missing active state logic'],
-            strengths: []
-          };
-        
-        case 'LOGGING_SYSTEM':
-          return {
-            category: 'Comprehensive Logging',
-            maxPoints: 25,
-            earnedPoints: 15, // Partial implementation
-            issues: ['Console output not matching spec', 'Missing structured timestamps'],
-            strengths: ['Basic logging infrastructure added', 'Persistent storage working']
-          };
-        
-        case 'QUEST_SYSTEM':
-          return {
-            category: 'Quest Generation',
-            maxPoints: 25,
-            earnedPoints: 5, // Mostly broken
-            issues: ['Hardcoded quests still present', 'AI generation not integrated', 'No personality matching'],
-            strengths: ['Basic quest structure exists']
-          };
-        
-        case 'NAVIGATION_FIX':
-          return {
-            category: 'Navigation Lock-up Fix',
-            maxPoints: 25,
-            earnedPoints: 20, // This actually works
-            issues: ['Need regression testing'],
-            strengths: ['Navigation working', 'Proper event handling', 'Accessibility added']
-          };
-        
-        default:
-          return {
-            category,
-            maxPoints: 10,
-            earnedPoints: 5,
-            issues: ['Unknown category'],
-            strengths: []
-          };
-      }
-    });
+function summarize(evidence: readonly ReviewEvidence[], requested?: ReadonlySet<string>) {
+  const groups = new Map<string, Map<string, ReviewEvidence[]>>();
+  for (const entry of evidence) {
+    if (!entry || !nonblank(entry.category) || !nonblank(entry.criterion) ||
+        !nonblank(entry.reference) || !nonblank(entry.finding) ||
+        (entry.outcome !== 'pass' && entry.outcome !== 'fail')) continue;
 
-    const totalEarned = scoreCards.reduce((sum, card) => sum + card.earnedPoints, 0);
-    const totalMax = scoreCards.reduce((sum, card) => sum + card.maxPoints, 0);
-    const coderScore = Math.round((totalEarned / totalMax) * 100);
-
-    console.log(`📊 CODER SELF-SCORE: ${coderScore}/100`);
-    scoreCards.forEach(card => {
-      console.log(`  ${card.category}: ${card.earnedPoints}/${card.maxPoints}`);
-      card.issues.forEach(issue => console.log(`    ❌ ${issue}`));
-      card.strengths.forEach(strength => console.log(`    ✅ ${strength}`));
-    });
-
-    return coderScore;
+    const category = entry.category.trim();
+    if (requested && !requested.has(category)) continue;
+    const criterion = entry.criterion.trim();
+    let criteria = groups.get(category);
+    if (!criteria) {
+      criteria = new Map();
+      groups.set(category, criteria);
+    }
+    const observations = criteria.get(criterion);
+    if (observations) observations.push(entry);
+    else criteria.set(criterion, [entry]);
   }
 
-  // NEMESIS REVIEW (Harsh but fair)
-  nemesisReview(workDescription: string, coderScore: number): NemesisReview {
-    console.log(`👹 NEMESIS REVIEW: Analyzing "${workDescription}"`);
-    console.log(`👹 Coder claimed ${coderScore}/100. Let me verify...`);
+  const categories: ScoreCard[] = [];
+  const criticalIssues = new Set<string>();
+  let passed = 0;
+  let failed = 0;
+  let unresolved = 0;
 
-    const criticalIssues = [
-      'BIRTHDAY EVENT STILL BROKEN - This is Kat\'s birthday and the main event is not working',
-      'QUEST SYSTEM INCOMPLETE - Still showing placeholder content instead of AI generation',
-      'LOGGING SPEC NOT FOLLOWED - Console output doesn\'t match the comprehensive spec',
-      'MISSING REGRESSION TESTS - No proof that navigation fix actually works',
-      'NO AUTO-AUDIT SYSTEM - Required auto-problem detection not implemented'
-    ];
-
-    const categories: ScoreCard[] = [
-      {
-        category: 'Birthday Event (CRITICAL)',
-        maxPoints: 30,
-        earnedPoints: 0,
-        issues: ['Event not active on birthday', 'Logic broken', 'No testing'],
-        strengths: []
-      },
-      {
-        category: 'Quest System',
-        maxPoints: 25,
-        earnedPoints: 3,
-        issues: ['Hardcoded content', 'No AI integration', 'No personality matching'],
-        strengths: ['Basic structure exists']
-      },
-      {
-        category: 'Logging System',
-        maxPoints: 20,
-        earnedPoints: 8,
-        issues: ['Console format wrong', 'Missing categories', 'No structured output'],
-        strengths: ['Persistent storage', 'Basic infrastructure']
-      },
-      {
-        category: 'Navigation Fix',
-        maxPoints: 15,
-        earnedPoints: 12,
-        issues: ['No regression test proof'],
-        strengths: ['Actually works', 'Good accessibility']
-      },
-      {
-        category: 'Auto-Audit System',
-        maxPoints: 10,
-        earnedPoints: 0,
-        issues: ['Not implemented at all'],
-        strengths: []
+  for (const [category, criteria] of groups) {
+    const card: ScoreCard = { category, maxPoints: 0, earnedPoints: 0, issues: [], strengths: [] };
+    for (const [criterion, observations] of criteria) {
+      const passes = new Set<string>();
+      const failures = new Set<string>();
+      const criticalFailures = new Set<string>();
+      for (const entry of observations) {
+        const finding = `${criterion}: ${entry.finding.trim()} [${entry.reference.trim()}]`;
+        if (entry.outcome === 'pass') {
+          passes.add(finding);
+        } else {
+          failures.add(finding);
+          if (entry.critical === true) criticalFailures.add(finding);
+        }
       }
-    ];
+      if (passes.size && failures.size) {
+        unresolved++;
+        card.issues.push(`Conflicting evidence — ${[...failures, ...passes].join(' · ')}`);
+        continue;
+      }
 
-    const nemesisTotalEarned = categories.reduce((sum, card) => sum + card.earnedPoints, 0);
-    const nemesisTotalMax = categories.reduce((sum, card) => sum + card.maxPoints, 0);
-    const nemesisScore = Math.round((nemesisTotalEarned / nemesisTotalMax) * 100);
+      card.maxPoints++;
+      if (passes.size) {
+        passed++;
+        card.earnedPoints++;
+        card.strengths.push(...passes);
+      } else {
+        failed++;
+        card.issues.push(...failures);
+        for (const finding of criticalFailures) criticalIssues.add(`${category} — ${finding}`);
+      }
+    }
+    categories.push(card);
+  }
 
-    const finalVerdict = nemesisScore < 30 
-      ? "FAILURE - Critical systems broken on birthday launch day"
-      : nemesisScore < 60
-      ? "POOR - Major issues need immediate fixing"
-      : nemesisScore < 80
-      ? "ACCEPTABLE - Some issues but functional"
-      : "GOOD - Minor issues only";
+  const resolved = passed + failed;
+  const score = resolved ? Math.round(100 * passed / resolved) : null;
+  return { score, passed, failed, unresolved, categories, criticalIssues: [...criticalIssues] };
+}
+
+function displayScore(score: number | null): string {
+  return score === null ? 'Unscored' : `${score}/100`;
+}
+
+class NemesisScoringSystem {
+  private latestReview: NemesisReview | undefined;
+
+  // The description and requested categories supply context; only evidence earns points.
+  selfEvaluate(_workDescription: string, categories: readonly string[], evidence: readonly ReviewEvidence[] = []): number | null {
+    return summarize(evidence, new Set(categories.map(category => category.trim()))).score;
+  }
+
+  nemesisReview(_workDescription: string, coderScore: number | null, evidence: readonly ReviewEvidence[] = []): NemesisReview {
+    const { score, passed, failed, unresolved, categories, criticalIssues } = summarize(evidence);
+    const finalVerdict = score === null
+      ? unresolved
+        ? `Unscored — ${unresolved} unresolved criteria with conflicting evidence.`
+        : 'Unscored — no usable evidence supplied.'
+      : `Supplied evidence: ${passed} passed, ${failed} failed, ${unresolved} unresolved.`;
 
     const review: NemesisReview = {
-      coderScore,
-      nemesisScore,
+      coderScore: coderScore !== null && Number.isFinite(coderScore) && coderScore >= 0 && coderScore <= 100
+        ? coderScore : null,
+      nemesisScore: score,
       categories,
       finalVerdict,
       criticalIssues,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
-
-    console.log(`👹 NEMESIS SCORE: ${nemesisScore}/100`);
-    console.log(`👹 VERDICT: ${finalVerdict}`);
-    console.log(`👹 CRITICAL ISSUES:`);
-    criticalIssues.forEach(issue => console.log(`  🚨 ${issue}`));
-
-    this.reviews.push(review);
+    this.latestReview = review;
     return review;
   }
 
-  // Generate final report
   generateReport(): void {
-    const latestReview = this.reviews[this.reviews.length - 1];
-    if (!latestReview) {
+    const review = this.latestReview;
+    if (!review) {
       console.log('No reviews available');
       return;
     }
 
-    console.log(`
-🎯 ═══════════════════════════════════════════════════════════════
-   FINAL NEMESIS SCORING REPORT
-   Timestamp: ${latestReview.timestamp}
-═══════════════════════════════════════════════════════════════ 🎯
+    const difference = review.coderScore === null || review.nemesisScore === null
+      ? 'Unscored' : review.coderScore - review.nemesisScore;
+    const breakdown = review.categories.flatMap(card => [
+      `   ${card.category}: ${card.maxPoints ? `${card.earnedPoints}/${card.maxPoints}` : 'Unscored'}`,
+      ...card.issues.map(issue => `      Issue: ${issue}`),
+      ...card.strengths.map(strength => `      Strength: ${strength}`),
+    ]);
+    console.log([
+      'FINAL NEMESIS SCORING REPORT',
+      `Timestamp: ${review.timestamp}`,
+      'SCORES:',
+      `   Coder Self-Score: ${displayScore(review.coderScore)} (reported)`,
+      `   Nemesis Score: ${displayScore(review.nemesisScore)}`,
+      `   Score Difference: ${difference}`,
+      `FINAL VERDICT: ${review.finalVerdict}`,
+      'CRITICAL ISSUES:',
+      ...review.criticalIssues.map(issue => `   • ${issue}`),
+      'CATEGORY BREAKDOWN:',
+      ...breakdown,
+    ].join('\n'));
 
-📊 SCORES:
-   Coder Self-Score: ${latestReview.coderScore}/100
-   Nemesis Score: ${latestReview.nemesisScore}/100
-   Score Difference: ${latestReview.coderScore - latestReview.nemesisScore}
-
-🏆 FINAL VERDICT: ${latestReview.finalVerdict}
-
-🚨 CRITICAL ISSUES:
-${latestReview.criticalIssues.map(issue => `   • ${issue}`).join('\n')}
-
-📋 CATEGORY BREAKDOWN:
-${latestReview.categories.map(cat => 
-  `   ${cat.category}: ${cat.earnedPoints}/${cat.maxPoints} (${Math.round(cat.earnedPoints/cat.maxPoints*100)}%)`
-).join('\n')}
-
-🎯 NEXT ACTIONS REQUIRED:
-   1. Fix birthday event IMMEDIATELY
-   2. Implement proper quest generation
-   3. Complete logging system to spec
-   4. Add auto-audit system
-   5. Create regression tests
-
-═══════════════════════════════════════════════════════════════
-    `);
-
-    // Save to localStorage for persistence
-    localStorage.setItem('nemesis-review', JSON.stringify(latestReview));
+    try {
+      globalThis.localStorage?.setItem('nemesis-review', JSON.stringify(review));
+    } catch {
+      // The console report remains available when storage is blocked or full.
+    }
   }
 }
 
