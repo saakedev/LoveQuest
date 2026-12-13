@@ -28,3 +28,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Local caches -- never commit
+.firebase/
+__pycache__/
+*.pyc

@@ -98,7 +98,7 @@ const Home = () => {
             variants={standardAnimations.staggerChild}
           >
             <motion.h1 
-              className="font-playfair text-3xl md:text-4xl lg:text-5xl text-foreground mb-4 font-medium"
+              className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground mb-4 font-medium"
               animate={{
                 scale: [1, 1.01, 1]
               }}
@@ -114,7 +114,7 @@ const Home = () => {
               }
             </motion.h1>
             
-            <p className="font-caveat text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               Your magical sanctuary awaits, filled with love crafted just for you ✨
             </p>
           </motion.div>
@@ -127,10 +127,10 @@ const Home = () => {
             <div className="bg-card/80 backdrop-blur-sm rounded-2xl p-8 border border-border shadow-lg">
               <div className="text-center">
                 <div className="text-3xl mb-4">🌸</div>
-                <h2 className="font-playfair text-2xl text-foreground mb-4">
+                <h2 className="font-display text-2xl text-foreground mb-4">
                   Welcome to Your Digital Sanctuary
                 </h2>
-                <p className="font-caveat text-lg text-primary leading-relaxed max-w-2xl mx-auto">
+                <p className="text-lg text-primary leading-relaxed max-w-2xl mx-auto">
                   Every quest, every memory, every corner of this space was designed with you in mind. 
                   This is your personal world of love and adventure.
                 </p>
@@ -154,10 +154,10 @@ const Home = () => {
             <div className="bg-accent rounded-2xl p-8 border border-border shadow-lg">
               <div className="text-center">
                 <div className="text-3xl mb-4">💕</div>
-                <h2 className="font-playfair text-2xl text-foreground mb-4">
+                <h2 className="font-display text-2xl text-foreground mb-4">
                   Today's Love Note
                 </h2>
-                <p className="font-caveat text-lg text-primary leading-relaxed max-w-2xl mx-auto">
+                <p className="font-display italic text-lg text-primary leading-relaxed max-w-2xl mx-auto">
                   {isBirthdayToday() 
                     ? `Happy Birthday, my beautiful ${getTimeBasedNickname()}! This entire digital world was created just for you, filled with adventures, surprises, and all my love. You deserve everything magical! 🎉`
                     : `Hello my sweet ${getTimeBasedNickname()}! This magical space is yours to explore, filled with love, quests, and surprises crafted just for you. Every moment here is a celebration of us! 💕`
@@ -175,17 +175,17 @@ const Home = () => {
             >
               <div className="bg-card/70 backdrop-blur-sm rounded-xl p-4 text-center border border-border shadow-sm">
                 <div className="text-2xl font-bold text-primary mb-1">{stats.quests}</div>
-                <div className="text-sm font-caveat text-primary">Quests Complete</div>
+                <div className="text-sm text-primary">Quests Complete</div>
               </div>
               
               <div className="bg-card/70 backdrop-blur-sm rounded-xl p-4 text-center border border-border shadow-sm">
                 <div className="text-2xl font-bold text-primary mb-1">{stats.memories}</div>
-                <div className="text-sm font-caveat text-primary">Memories</div>
+                <div className="text-sm text-primary">Memories</div>
               </div>
               
               <div className="bg-card/70 backdrop-blur-sm rounded-xl p-4 text-center border border-border shadow-sm">
                 <div className="text-2xl font-bold text-primary mb-1">{balance}</div>
-                <div className="text-sm font-caveat text-primary">Love Coins</div>
+                <div className="text-sm text-primary">Love Coins</div>
               </div>
             </motion.div>
           )}

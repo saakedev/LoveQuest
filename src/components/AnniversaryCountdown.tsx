@@ -45,10 +45,10 @@ const AnniversaryCountdown = () => {
       <div className="text-center mb-4">
         <div className="flex items-center justify-center gap-2 mb-2">
           <Heart className="text-primary" size={24} />
-          <h3 className="font-playfair text-2xl text-primary">Our 2-Year Anniversary</h3>
+          <h3 className="font-display text-2xl text-primary">Our 2-Year Anniversary</h3>
           <Heart className="text-primary" size={24} />
         </div>
-        <p className="font-caveat text-lg text-primary">October 16, 2025</p>
+        <p className="font-hand text-lg text-primary">October 16, 2025</p>
       </div>
       
       <div className="grid grid-cols-4 gap-4">
@@ -77,7 +77,7 @@ const AnniversaryCountdown = () => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
       >
-        <p className="font-caveat text-lg text-primary">
+        <p className="font-display italic text-lg text-primary">
           Can't wait to celebrate two amazing years with you, princess! 💕
         </p>
       </motion.div>

@@ -145,10 +145,10 @@ const ProfileAuth = ({ onAuthenticated }: ProfileAuthProps) => {
             <Heart className="text-white" size={28} />
           </motion.div>
           
-          <h1 className="font-playfair text-3xl text-gray-800 mb-2">
+          <h1 className="font-display text-3xl text-gray-800 mb-2">
             Welcome to LoveQuest
           </h1>
-          <p className="font-caveat text-lg text-gray-600">
+          <p className="text-lg text-gray-600">
             Enter your access code to continue
           </p>
         </div>
