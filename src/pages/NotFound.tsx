@@ -12,12 +12,16 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted">
+    <div className="min-h-screen flex items-center justify-center bg-background px-6">
       <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-muted-foreground mb-4">Oops! Page not found</p>
-        <a href="/" className="text-primary hover:text-primary underline">
-          Return to Home
+        <p className="text-eyebrow uppercase font-semibold text-primary mb-3">404</p>
+        <h1 className="text-title mb-3">This page isn't in the book</h1>
+        <p className="text-muted-foreground mb-6">The link may be old or mistyped.</p>
+        <a
+          href="/home"
+          className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          Back to Home
         </a>
       </div>
     </div>

@@ -7,6 +7,8 @@ import { useCurrencyStore } from '@/store/currencyStore';
 import { katEngine } from '@/services/katEngine';
 import { logger } from '@/utils/logger';
 import { getContentFilter } from '@/utils/contentFilter';
+import { toast } from 'sonner';
+import { useQuestJournal, openList, questKind } from '@/store/questJournal';
 import { CoinBalance } from '@/components/ui/coin-balance';
 import { CalendarDays, Coins, Star, Sun } from 'lucide-react';
 
@@ -16,6 +18,15 @@ const Quests = () => {
   const [generatedQuest, setGeneratedQuest] = useState<any>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const { balance } = useCurrencyStore();
+  const startedQuests = useQuestJournal(state => state.started);
+  const startQuest = useQuestJournal(state => state.startQuest);
+  const unfinished = openList(startedQuests).filter(q => localStorage.getItem(`quest_${q.questId}`));
+
+  // Keep a generated quest even if the preview is closed, so it can be picked up later.
+  const keepQuest = (quest: { id: string; title: string; type?: string }, type: 'daily' | 'weekly') => {
+    localStorage.setItem(`quest_${quest.id}`, JSON.stringify({ ...quest, questType: type }));
+    startQuest({ id: quest.id, title: quest.title, kind: questKind({ ...quest, questType: type }) });
+  };
 
   // Log page load
   useEffect(() => {
@@ -25,8 +36,8 @@ const Quests = () => {
     });
   }, [activeTab, balance]);
 
-  const handleGenerateQuest = async (type: 'daily' | 'weekly') => {
-    if (isGenerating) return;
+  const handleGenerateQuest = async (type: 'daily' | 'weekly'): Promise<boolean> => {
+    if (isGenerating) return false;
     
     setIsGenerating(true);
     logger.userAction(`Generate ${type} Quest`, 'Quests', { questType: type });
@@ -52,24 +63,36 @@ const Quests = () => {
         if (contentFilter) {
           const filteredQuest = contentFilter.filterQuest(quest);
           if (filteredQuest.isVisible) {
-            setGeneratedQuest({
+            const visibleQuest = {
               ...quest,
               title: filteredQuest.title,
               description: filteredQuest.description,
               question: filteredQuest.question,
               hints: filteredQuest.hints
-            });
-          } else {
-            // Quest filtered out for family mode
-            logger.info('CONTENT_FILTER', 'Quest filtered out for family mode', { questId: quest.id });
-            setGeneratedQuest(null);
+            };
+            keepQuest(visibleQuest, type);
+            setGeneratedQuest(visibleQuest);
+            return true;
           }
-        } else {
-          setGeneratedQuest(quest);
+          // Quest filtered out for family mode
+          logger.info('CONTENT_FILTER', 'Quest filtered out for family mode', { questId: quest.id });
+          setGeneratedQuest(null);
+          toast.info("That quest wasn't a fit, so it wasn't counted", {
+            description: 'Try again for a different one.'
+          });
+          return false;
         }
+        keepQuest(quest, type);
+        setGeneratedQuest(quest);
+        return true;
       }
+      throw new Error('No quest came back');
     } catch (error) {
       logger.error('QUEST_GENERATION', `Failed to generate ${type} quest`, error as Error);
+      toast.error("Couldn't create a quest right now", {
+        description: "It wasn't counted against your quests. Try again in a minute."
+      });
+      return false;
     } finally {
       setIsGenerating(false);
     }
@@ -99,6 +122,34 @@ const Quests = () => {
           Finish a quest to earn Love Coins for the store.
         </p>
       </div>
+
+      {unfinished.length > 0 && (
+        <section className="max-w-4xl mx-auto mb-6" aria-labelledby="unfinished-heading">
+          <div className="bg-card/90 rounded-2xl p-4 shadow-lg border border-border">
+            <h2 id="unfinished-heading" className="font-semibold text-foreground mb-3">
+              Pick up where you left off
+            </h2>
+            <ul className="space-y-2">
+              {unfinished.map(q => (
+                <li key={q.questId}>
+                  <button
+                    onClick={() => navigate(`/quest/${q.questId}`)}
+                    className="w-full flex items-center justify-between gap-3 rounded-xl bg-accent hover:bg-muted border border-border px-4 py-3 text-left transition-colors"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-medium text-foreground truncate">{q.title}</span>
+                      <span className="block text-xs text-muted-foreground capitalize">
+                        {q.kind} quest · started {new Date(q.startedAt).toLocaleDateString()}
+                      </span>
+                    </span>
+                    <span className="text-sm font-medium text-primary flex-shrink-0">Continue</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Beautiful Tab Navigation */}
       <div className="max-w-4xl mx-auto mb-8">
@@ -203,13 +254,10 @@ const Quests = () => {
             
             <div className="flex gap-3 mt-6">
               <button
-                onClick={() => {
-                  console.log('🚪 Closing quest modal');
-                  setGeneratedQuest(null);
-                }}
+                onClick={() => setGeneratedQuest(null)}
                 className="flex-1 bg-muted text-muted-foreground py-3 rounded-xl font-medium hover:bg-muted transition-colors"
               >
-                Close
+                Start later
               </button>
               <button
                 onClick={async (e) => {
@@ -217,17 +265,7 @@ const Quests = () => {
                   e.preventDefault();
                   e.stopPropagation();
                   
-                  console.log('🎯 DAILY/WEEKLY QUEST START BUTTON CLICKED!');
-                  console.log('📋 Quest ID:', generatedQuest.id);
-                  
                   const questId = generatedQuest.id;
-                  
-                  // Store the quest in localStorage so QuestCompletion can find it
-                  localStorage.setItem(`quest_${questId}`, JSON.stringify(generatedQuest));
-                  console.log('💾 Stored quest in localStorage for:', questId);
-                  
-                  // FIXED: Close modal first, then navigate
-                  console.log('🚪 Closing modal and navigating...');
                   setGeneratedQuest(null);
                   
                   // Navigate after modal closes
