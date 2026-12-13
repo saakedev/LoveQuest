@@ -130,7 +130,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
                   <motion.span
                     initial={{ opacity: 0, scale: 0.8, y: 5 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    className="text-xs font-caveat mt-1 text-primary"
+                    className="text-xs mt-1 text-primary"
                   >
                     {item.label}
                   </motion.span>
