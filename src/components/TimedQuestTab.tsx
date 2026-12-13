@@ -1,90 +1,30 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'motion/react';
-import { Clock, Calendar, Zap, Lock, Star, Heart, Sparkles, Sun, Moon } from 'lucide-react';
+import { Lock, Heart, Sparkles } from 'lucide-react';
 import { QuestTimingManager } from '@/utils/questTimingManager';
-import { getFunctions, httpsCallable } from 'firebase/functions';
-import app from '@/lib/firebase';
 
 interface TimedQuestTabProps {
   type: 'daily' | 'weekly';
   onGenerateQuest: (type: 'daily' | 'weekly') => Promise<boolean>;
 }
 
-interface QuestTimingData {
-  lastGenerated: string;
-  regenerationCount: number;
-  maxRegenerations: number;
-}
-
 const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [canGenerate, setCanGenerate] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [questData, setQuestData] = useState<QuestTimingData>({ 
-    lastGenerated: '', 
-    regenerationCount: 0, 
-    maxRegenerations: 3 
-  });
-  const [errorMessage, setErrorMessage] = useState<string>('');
+  // The device clock, read in Jakarta time, is the only source of truth for the
+  // quest window, the countdown and draws left (the same clock as the Home page).
+  const [status, setStatus] = useState(() => QuestTimingManager.canGenerateQuest(type));
+  const refresh = useCallback(() => setStatus(QuestTimingManager.canGenerateQuest(type)), [type]);
 
   useEffect(() => {
-    const updateTimer = async () => {
-      try {
-        // Use server-side validation for accurate timing
-        const functions = getFunctions(app);
-        const validateTiming = httpsCallable(functions, 'validateQuestTiming');
-        
-        const result = await validateTiming({ questType: type, userName: 'Kat' });
-        const data = result.data as any;
-        
-        if (data.success) {
-          setCanGenerate(data.canGenerate);
-          setErrorMessage(data.errorMessage || '');
-          
-          // Calculate time until next unlock
-          if (data.nextUnlock) {
-            const nextUnlock = new Date(data.nextUnlock);
-            const now = new Date();
-            const timeDiff = nextUnlock.getTime() - now.getTime();
-            
-            if (timeDiff > 0) {
-              setTimeLeft({
-                days: Math.floor(timeDiff / (1000 * 60 * 60 * 24)),
-                hours: Math.floor((timeDiff / (1000 * 60 * 60)) % 24),
-                minutes: Math.floor((timeDiff / 1000 / 60) % 60),
-                seconds: Math.floor((timeDiff / 1000) % 60)
-              });
-            }
-          }
-          
-          // Update quest data for display
-          setQuestData({
-            lastGenerated: '',
-            regenerationCount: data.regenerationsUsed,
-            maxRegenerations: data.maxRegenerations
-          });
-        }
-      } catch (error) {
-        console.warn('Server validation failed, falling back to client-side:', error);
-        
-        // Fallback to client-side validation
-        const timingResult = QuestTimingManager.canGenerateQuest(type);
-        setCanGenerate(timingResult.canGenerate);
-        setTimeLeft(timingResult.timeUntilNext);
-        setErrorMessage(timingResult.errorMessage || '');
-        
-        setQuestData({
-          lastGenerated: '',
-          regenerationCount: timingResult.regenerationsUsed,
-          maxRegenerations: timingResult.maxRegenerations
-        });
-      }
-    };
+    refresh();
+    const timer = window.setInterval(refresh, 1000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
 
-    updateTimer();
-    const timer = setInterval(updateTimer, 5000); // Check every 5 seconds for server validation
-    return () => clearInterval(timer);
-  }, [type]);
+  const canGenerate = status.canGenerate;
+  const timeLeft = status.timeUntilNext;
+  const errorMessage = status.errorMessage ?? '';
+  const questData = { regenerationCount: status.regenerationsUsed, maxRegenerations: status.maxRegenerations };
 
   const handleGenerate = async () => {
     if (!canGenerate || isGenerating) return;
@@ -95,6 +35,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
       if (await onGenerateQuest(type)) {
         QuestTimingManager.recordQuestGeneration(type);
       }
+      refresh();
 
     } finally {
       setIsGenerating(false);
@@ -122,8 +63,8 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
         subtitle: 'Epic Love Journey',
         description: canGenerate
           ? "Ready for a bigger adventure? Create your weekly quest for deeper connection, beautiful!"
-          : "Weekly quests unlock every Monday at 6 AM - time for our weekly love adventure!",
-        availableTime: 'Every Monday at 6 AM',
+          : "Weekly quests open every Monday at 6 AM Indonesia time and stay open all week - time for our weekly love adventure!",
+        availableTime: 'Opens Monday 6 AM, stays open all week',
         coinReward: '20',
         bgGradient: 'bg-accent',
         cardGradient: 'bg-primary',
@@ -221,7 +162,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
                 <div className="mt-4 bg-destructive/10 border border-destructive/50 rounded-xl p-4">
                   <p className="text-destructive text-sm font-medium">{errorMessage}</p>
                   <p className="text-destructive text-xs mt-2">
-                    Regenerations used: {questData.regenerationCount}/{questData.maxRegenerations}
+                    Draws used: {questData.regenerationCount}/{questData.maxRegenerations}
                   </p>
                 </div>
               )}
@@ -236,7 +177,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
               <p className="text-primary text-sm">
                 {type === 'daily' 
                   ? "Daily princess quests are only available during your active hours (6 AM - 10 PM Indonesia time) to match your natural rhythm and ensure you're at your best, beautiful!"
-                  : "Weekly princess adventures unlock every Monday morning to give you fresh romantic quests for the week ahead. This creates anticipation and makes each quest feel extra special for you!"
+                  : "Weekly princess adventures open every Monday at 6 AM Indonesia time and stay open all week, with 3 draws to find the one you love. When they're used up, a fresh adventure arrives next Monday morning, so each one feels extra special for you!"
                 }
               </p>
             </div>
@@ -291,7 +232,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
               
               {/* Regeneration counter */}
               <div className="mt-3 pt-3 border-t border-border">
-                <div className="text-xs text-primary mb-1">Quest regenerations available:</div>
+                <div className="text-xs text-primary mb-1">Quest draws left {type === 'daily' ? 'today' : 'this week'}:</div>
                 <div className="text-sm font-medium text-primary">
                   {questData.maxRegenerations - questData.regenerationCount} of {questData.maxRegenerations} remaining
                 </div>
