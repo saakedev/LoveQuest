@@ -41,7 +41,7 @@ const Home = () => {
   }, []);
 
   return (
-    <div className="min-h-screen p-6 relative overflow-hidden bg-gradient-warm-blush">
+    <div className="min-h-screen p-6 relative overflow-hidden bg-background">
       
       {/* SINGLE ELEGANT BEATING HEART - CENTERED */}
       <motion.div
@@ -59,7 +59,7 @@ const Home = () => {
         <div 
           className="text-7xl"
           style={{ 
-            filter: 'drop-shadow(0 0 25px rgba(236, 72, 153, 0.3))'
+            filter: 'drop-shadow(0 0 25px hsl(var(--oxblood) / 0.2))'
           }}
         >
           💕
@@ -79,7 +79,7 @@ const Home = () => {
         }}
         style={{
           background: `radial-gradient(ellipse 600px 400px at 50% 50%, 
-            rgba(244, 114, 182, 0.08) 0%, 
+            hsl(var(--oxblood) / 0.06) 0%, 
             transparent 70%
           )`
         }}
@@ -98,7 +98,7 @@ const Home = () => {
             variants={standardAnimations.staggerChild}
           >
             <motion.h1 
-              className="font-playfair text-3xl md:text-4xl lg:text-5xl text-pink-800 mb-4 font-medium"
+              className="font-playfair text-3xl md:text-4xl lg:text-5xl text-foreground mb-4 font-medium"
               animate={{
                 scale: [1, 1.01, 1]
               }}
@@ -114,7 +114,7 @@ const Home = () => {
               }
             </motion.h1>
             
-            <p className="font-caveat text-lg md:text-xl color-rose-primary/80 max-w-2xl mx-auto leading-relaxed">
+            <p className="font-caveat text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               Your magical sanctuary awaits, filled with love crafted just for you ✨
             </p>
           </motion.div>
@@ -124,13 +124,13 @@ const Home = () => {
             className="mb-12"
             variants={standardAnimations.staggerChild}
           >
-            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 border border-pink-200/50 shadow-lg">
+            <div className="bg-card/80 backdrop-blur-sm rounded-2xl p-8 border border-border shadow-lg">
               <div className="text-center">
                 <div className="text-3xl mb-4">🌸</div>
-                <h2 className="font-playfair text-2xl text-pink-800 mb-4">
+                <h2 className="font-playfair text-2xl text-foreground mb-4">
                   Welcome to Your Digital Sanctuary
                 </h2>
-                <p className="font-caveat text-lg text-pink-700 leading-relaxed max-w-2xl mx-auto">
+                <p className="font-caveat text-lg text-primary leading-relaxed max-w-2xl mx-auto">
                   Every quest, every memory, every corner of this space was designed with you in mind. 
                   This is your personal world of love and adventure.
                 </p>
@@ -151,13 +151,13 @@ const Home = () => {
             className="mb-12"
             variants={standardAnimations.staggerChild}
           >
-            <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-8 border border-pink-200/50 shadow-lg">
+            <div className="bg-accent rounded-2xl p-8 border border-border shadow-lg">
               <div className="text-center">
                 <div className="text-3xl mb-4">💕</div>
-                <h2 className="font-playfair text-2xl text-pink-800 mb-4">
+                <h2 className="font-playfair text-2xl text-foreground mb-4">
                   Today's Love Note
                 </h2>
-                <p className="font-caveat text-lg text-pink-700 leading-relaxed max-w-2xl mx-auto">
+                <p className="font-caveat text-lg text-primary leading-relaxed max-w-2xl mx-auto">
                   {isBirthdayToday() 
                     ? `Happy Birthday, my beautiful ${getTimeBasedNickname()}! This entire digital world was created just for you, filled with adventures, surprises, and all my love. You deserve everything magical! 🎉`
                     : `Hello my sweet ${getTimeBasedNickname()}! This magical space is yours to explore, filled with love, quests, and surprises crafted just for you. Every moment here is a celebration of us! 💕`
@@ -173,19 +173,19 @@ const Home = () => {
               className="grid grid-cols-2 md:grid-cols-3 gap-4"
               variants={standardAnimations.staggerChild}
             >
-              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center border border-pink-200/30 shadow-sm">
-                <div className="text-2xl font-bold text-pink-600 mb-1">{stats.quests}</div>
-                <div className="text-sm font-caveat text-pink-700">Quests Complete</div>
+              <div className="bg-card/70 backdrop-blur-sm rounded-xl p-4 text-center border border-border shadow-sm">
+                <div className="text-2xl font-bold text-primary mb-1">{stats.quests}</div>
+                <div className="text-sm font-caveat text-primary">Quests Complete</div>
               </div>
               
-              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center border border-pink-200/30 shadow-sm">
-                <div className="text-2xl font-bold text-pink-600 mb-1">{stats.memories}</div>
-                <div className="text-sm font-caveat text-pink-700">Memories</div>
+              <div className="bg-card/70 backdrop-blur-sm rounded-xl p-4 text-center border border-border shadow-sm">
+                <div className="text-2xl font-bold text-primary mb-1">{stats.memories}</div>
+                <div className="text-sm font-caveat text-primary">Memories</div>
               </div>
               
-              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center border border-pink-200/30 shadow-sm">
-                <div className="text-2xl font-bold text-pink-600 mb-1">{balance}</div>
-                <div className="text-sm font-caveat text-pink-700">Love Coins</div>
+              <div className="bg-card/70 backdrop-blur-sm rounded-xl p-4 text-center border border-border shadow-sm">
+                <div className="text-2xl font-bold text-primary mb-1">{balance}</div>
+                <div className="text-sm font-caveat text-primary">Love Coins</div>
               </div>
             </motion.div>
           )}

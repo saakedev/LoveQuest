@@ -111,8 +111,8 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
           : "Daily quests unlock at 6 AM Indonesia time - perfect for our morning connection ritual!",
         availableTime: '6 AM - 10 PM daily',
         coinReward: '10',
-        bgGradient: 'from-pink-100 via-rose-100 to-pink-200',
-        cardGradient: 'from-pink-400 to-rose-500',
+        bgGradient: 'bg-accent',
+        cardGradient: 'bg-primary',
         icon: '💕',
         particles: ['💕', '🌸', '💖']
       };
@@ -125,8 +125,8 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
           : "Weekly quests unlock every Monday at 6 AM - time for our weekly love adventure!",
         availableTime: 'Every Monday at 6 AM',
         coinReward: '20',
-        bgGradient: 'from-pink-100 via-rose-100 to-fuchsia-100',
-        cardGradient: 'from-pink-500 to-fuchsia-600',
+        bgGradient: 'bg-accent',
+        cardGradient: 'bg-primary',
         icon: '🌸',
         particles: ['🌸', '💕', '💖']
       };
@@ -138,7 +138,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
   return (
     <div className="relative overflow-hidden">
       {/* Beautiful Background with Gradient */}
-      <div className={`absolute inset-0 bg-gradient-to-br ${questInfo.bgGradient} rounded-3xl`} />
+      <div className={`absolute inset-0 ${questInfo.bgGradient} rounded-3xl`} />
       
       {/* Floating particles - Only 3 particles for performance */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl">
@@ -179,13 +179,13 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
             {questInfo.icon}
           </motion.div>
           
-          <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-2">
+          <h2 className="font-playfair text-3xl font-bold text-foreground mb-2">
             {questInfo.title}
           </h2>
-          <p className="text-lg text-gray-600 font-medium mb-2">
+          <p className="text-lg text-muted-foreground font-medium mb-2">
             {questInfo.subtitle}
           </p>
-          <p className="text-gray-600 max-w-md mx-auto">
+          <p className="text-muted-foreground max-w-md mx-auto">
             {questInfo.description}
           </p>
         </div>
@@ -193,14 +193,14 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
         {canGenerate ? (
           /* AVAILABLE STATE - Vibrant and exciting */
           <motion.div
-            className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-xl border-2 border-pink-300"
+            className="bg-card/90 backdrop-blur-sm rounded-2xl p-8 shadow-xl border-2 border-border"
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 200 }}
           >
             <div className="text-center mb-6">
               <motion.div 
-                className="inline-flex items-center gap-2 bg-pink-100 text-pink-800 px-4 py-2 rounded-full font-semibold"
+                className="inline-flex items-center gap-2 bg-accent text-foreground px-4 py-2 rounded-full font-semibold"
                 animate={{ scale: [1, 1.05, 1] }}
                 transition={{ duration: 2, repeat: Infinity }}
               >
@@ -210,7 +210,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
               </motion.div>
             </div>
             
-            <div className={`bg-gradient-to-r ${questInfo.cardGradient} rounded-2xl p-6 text-white text-center`}>
+            <div className={`${questInfo.cardGradient} rounded-2xl p-6 text-white text-center`}>
               <h3 className="font-playfair text-2xl font-bold mb-2">
                 Create Your {type === 'daily' ? 'Daily' : 'Weekly'} Quest
               </h3>
@@ -225,13 +225,13 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
               <motion.button
                 onClick={handleGenerate}
                 disabled={isGenerating}
-                className="bg-white/90 text-gray-800 px-8 py-3 rounded-xl font-bold text-lg hover:bg-white transition-colors disabled:opacity-50 shadow-lg"
+                className="bg-card/90 text-foreground px-8 py-3 rounded-xl font-bold text-lg hover:bg-card transition-colors disabled:opacity-50 shadow-lg"
                 whileHover={!isGenerating ? { scale: 1.05 } : {}}
                 whileTap={!isGenerating ? { scale: 0.95 } : {}}
               >
                 {isGenerating ? (
                   <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 border-2 border-gray-800/30 border-t-gray-800 rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-border border-t-border rounded-full animate-spin" />
                     Creating Magic...
                   </div>
                 ) : (
@@ -246,17 +246,17 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
           </motion.div>
         ) : (
           /* LOCKED STATE - Beautiful but informative */
-          <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-xl border-2 border-gray-300">
+          <div className="bg-card/90 backdrop-blur-sm rounded-2xl p-8 shadow-xl border-2 border-border">
             <div className="text-center mb-6">
-              <div className="inline-flex items-center gap-2 bg-pink-100 text-pink-600 px-4 py-2 rounded-full font-semibold">
+              <div className="inline-flex items-center gap-2 bg-accent text-primary px-4 py-2 rounded-full font-semibold">
                 <Lock size={18} />
                 Princess Quest Locked
                 <Lock size={18} />
               </div>
               {errorMessage && (
-                <div className="mt-4 bg-red-50 border border-red-200 rounded-xl p-4">
-                  <p className="text-red-700 text-sm font-medium">{errorMessage}</p>
-                  <p className="text-red-600 text-xs mt-2">
+                <div className="mt-4 bg-destructive/10 border border-destructive/50 rounded-xl p-4">
+                  <p className="text-destructive text-sm font-medium">{errorMessage}</p>
+                  <p className="text-destructive text-xs mt-2">
                     Regenerations used: {questData.regenerationCount}/{questData.maxRegenerations}
                   </p>
                 </div>
@@ -264,12 +264,12 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
             </div>
 
             {/* Why is it locked? */}
-            <div className="bg-pink-50 rounded-xl p-4 mb-6 border border-pink-200/50">
+            <div className="bg-accent rounded-xl p-4 mb-6 border border-border">
               <div className="flex items-center gap-2 mb-2">
-                <Heart size={16} className="text-pink-600" />
-                <h4 className="font-semibold text-pink-800">Why is this locked, princess?</h4>
+                <Heart size={16} className="text-primary" />
+                <h4 className="font-semibold text-foreground">Why is this locked, princess?</h4>
               </div>
-              <p className="text-pink-700 text-sm">
+              <p className="text-primary text-sm">
                 {type === 'daily' 
                   ? "Daily princess quests are only available during your active hours (6 AM - 10 PM Indonesia time) to match your natural rhythm and ensure you're at your best, beautiful!"
                   : "Weekly princess adventures unlock every Monday morning to give you fresh romantic quests for the week ahead. This creates anticipation and makes each quest feel extra special for you!"
@@ -279,64 +279,64 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
 
             {/* Countdown Timer - Super Pink! */}
             <div className="mb-6">
-              <h4 className="text-center font-semibold text-pink-700 mb-4">
+              <h4 className="text-center font-semibold text-primary mb-4">
                 {type === 'daily' ? '💕 Princess quest unlocks in:' : '🌸 Next adventure in:'}
               </h4>
               <div className="grid grid-cols-4 gap-3">
                 {[
-                  { label: 'Days', value: timeLeft.days, color: 'from-pink-100 to-rose-100 border-pink-300' },
-                  { label: 'Hours', value: timeLeft.hours, color: 'from-rose-100 to-pink-200 border-rose-300' },
-                  { label: 'Minutes', value: timeLeft.minutes, color: 'from-pink-200 to-fuchsia-100 border-pink-300' },
-                  { label: 'Seconds', value: timeLeft.seconds, color: 'from-fuchsia-100 to-pink-100 border-fuchsia-300' }
+                  { label: 'Days', value: timeLeft.days, color: 'bg-accent border-border' },
+                  { label: 'Hours', value: timeLeft.hours, color: 'bg-accent border-border' },
+                  { label: 'Minutes', value: timeLeft.minutes, color: 'bg-primary/15 border-border' },
+                  { label: 'Seconds', value: timeLeft.seconds, color: 'bg-accent border-border' }
                 ].map((item, index) => (
                   <motion.div
                     key={item.label}
-                    className={`bg-gradient-to-br ${item.color} rounded-xl p-4 text-center border`}
+                    className={`${item.color} rounded-xl p-4 text-center border`}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
                   >
-                    <div className="text-2xl font-bold text-pink-800">{item.value}</div>
-                    <div className="text-xs text-pink-600 font-medium">{item.label}</div>
+                    <div className="text-2xl font-bold text-foreground">{item.value}</div>
+                    <div className="text-xs text-primary font-medium">{item.label}</div>
                   </motion.div>
                 ))}
               </div>
             </div>
             
             {/* Preview of what's coming */}
-            <div className={`bg-gradient-to-r ${questInfo.bgGradient} rounded-xl p-6 text-center border border-pink-300/50`}>
+            <div className={`${questInfo.bgGradient} rounded-xl p-6 text-center border border-border`}>
               <div className="flex items-center justify-center gap-2 mb-3">
-                <Heart size={20} className="text-pink-600" />
-                <h4 className="font-semibold text-pink-700">Coming Soon for Princess:</h4>
-                <Heart size={20} className="text-pink-600" />
+                <Heart size={20} className="text-primary" />
+                <h4 className="font-semibold text-primary">Coming Soon for Princess:</h4>
+                <Heart size={20} className="text-primary" />
               </div>
-              <p className="font-playfair text-lg text-pink-800 mb-2">
+              <p className="font-playfair text-lg text-foreground mb-2">
                 Your personalized {type} princess quest awaits!
               </p>
-              <p className="text-pink-600 text-sm mb-3">
+              <p className="text-primary text-sm mb-3">
                 {type === 'daily' 
                   ? "A sweet morning ritual to start our day with love and connection, beautiful 💕"
                   : "An exciting weekly adventure to deepen our bond and create magical memories ✨"
                 }
               </p>
-              <div className="inline-flex items-center gap-2 text-pink-700 font-semibold">
+              <div className="inline-flex items-center gap-2 text-primary font-semibold">
                 <Heart size={16} />
                 <span>{questInfo.coinReward} love coins reward</span>
                 <Heart size={16} />
               </div>
               
               {/* Regeneration counter */}
-              <div className="mt-3 pt-3 border-t border-pink-200">
-                <div className="text-xs text-pink-500 mb-1">Quest regenerations available:</div>
-                <div className="text-sm font-medium text-pink-700">
+              <div className="mt-3 pt-3 border-t border-border">
+                <div className="text-xs text-primary mb-1">Quest regenerations available:</div>
+                <div className="text-sm font-medium text-primary">
                   {questData.maxRegenerations - questData.regenerationCount} of {questData.maxRegenerations} remaining
                 </div>
               </div>
               
               {/* Schedule info */}
-              <div className="mt-4 pt-4 border-t border-pink-200">
-                <div className="text-xs text-pink-500 mb-1">Available for princess:</div>
-                <div className="text-sm font-medium text-pink-700">
+              <div className="mt-4 pt-4 border-t border-border">
+                <div className="text-xs text-primary mb-1">Available for princess:</div>
+                <div className="text-sm font-medium text-primary">
                   {questInfo.availableTime}
                 </div>
               </div>

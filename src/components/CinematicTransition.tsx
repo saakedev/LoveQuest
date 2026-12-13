@@ -85,7 +85,7 @@ export const CinematicTransition: React.FC<CinematicTransitionProps> = ({
       {/* Warm white overlay */}
       <div 
         className="absolute inset-0"
-        style={{ backgroundColor: 'hsl(45, 35%, 96%)' }}
+        style={{ backgroundColor: 'hsl(var(--paper))' }}
       />
 
       {/* Magical Memory Motes Acceleration */}
@@ -97,8 +97,8 @@ export const CinematicTransition: React.FC<CinematicTransitionProps> = ({
             style={{
               left: `${15 + (i * 15)}%`,
               top: `${25 + (i * 8)}%`,
-              background: `hsl(${345 + i * 30}, 65%, 86%)`,
-              boxShadow: `0 0 8px hsl(${345 + i * 30}, 65%, 86%)`,
+              background: `hsl(var(--oxblood) / 0.55)`,
+              boxShadow: `0 0 8px hsl(var(--oxblood) / 0.55)`,
             }}
             animate={{
               scale: [0, 1.5, 0.5, 0],
@@ -132,7 +132,7 @@ export const CinematicTransition: React.FC<CinematicTransitionProps> = ({
         <div 
           className="w-24 h-24 rounded-full"
           style={{
-            background: 'radial-gradient(circle, hsl(345, 65%, 86%) 0%, hsl(285, 45%, 87%) 50%, transparent 100%)',
+            background: 'hsl(var(--oxblood) / 0.12)',
             filter: settings.enableBlur ? 'blur(2px)' : 'blur(1px)'
           }}
         />
@@ -146,7 +146,7 @@ export const CinematicTransition: React.FC<CinematicTransitionProps> = ({
           style={{
             width: '2px',
             height: '100px',
-            background: `linear-gradient(to top, hsl(${345 + i * 20}, 65%, 86%), transparent)`,
+            background: 'hsl(var(--oxblood) / 0.12)',
             transform: `rotate(${i * 60}deg) translateX(-1px)`
           }}
           animate={{
@@ -165,7 +165,7 @@ export const CinematicTransition: React.FC<CinematicTransitionProps> = ({
       {/* Final Warm White Fade */}
       <motion.div
         className="absolute inset-0"
-        style={{ backgroundColor: 'hsl(45, 35%, 96%)' }}
+        style={{ backgroundColor: 'hsl(var(--paper))' }}
         animate={{
           opacity: [0, 0, 0.3, 0.8, 1, 0]
         }}

@@ -22,18 +22,18 @@ const CATEGORY_ICONS = {
 };
 
 const CATEGORY_COLORS = {
-  reassurance: 'bg-pink-100 text-pink-700 border-pink-200',
-  'quality-time': 'bg-rose-100 text-rose-700 border-rose-200',
-  'acts-service': 'bg-pink-100 text-pink-700 border-pink-200',
-  intimate: 'bg-purple-100 text-purple-700 border-purple-200',
-  surprise: 'bg-pink-100 text-pink-700 border-pink-200',
-  'words-affirmation': 'bg-rose-100 text-rose-700 border-rose-200',
-  'physical-touch': 'bg-pink-100 text-pink-700 border-pink-200',
-  'sensory-aesthetic': 'bg-rose-100 text-rose-700 border-rose-200',
-  'creative-fun': 'bg-pink-100 text-pink-700 border-pink-200',
-  'ldr-specific': 'bg-rose-100 text-rose-700 border-rose-200',
-  comfort: 'bg-pink-100 text-pink-700 border-pink-200',
-  celebration: 'bg-rose-100 text-rose-700 border-rose-200'
+  reassurance: 'bg-accent text-primary border-border',
+  'quality-time': 'bg-accent text-primary border-border',
+  'acts-service': 'bg-accent text-primary border-border',
+  intimate: 'bg-accent text-primary border-border',
+  surprise: 'bg-accent text-primary border-border',
+  'words-affirmation': 'bg-accent text-primary border-border',
+  'physical-touch': 'bg-accent text-primary border-border',
+  'sensory-aesthetic': 'bg-accent text-primary border-border',
+  'creative-fun': 'bg-accent text-primary border-border',
+  'ldr-specific': 'bg-accent text-primary border-border',
+  comfort: 'bg-accent text-primary border-border',
+  celebration: 'bg-accent text-primary border-border'
 };
 
 const Store: React.FC = () => {
@@ -92,16 +92,16 @@ const Store: React.FC = () => {
   };
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 pb-24">
+    <div className="min-h-screen bg-accent p-4 pb-24">
       
       {/* LOVE CURRENCY DISPLAY - TOP RIGHT */}
       <div className="absolute top-6 right-6 z-10">
-        <div className="bg-white/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border border-pink-200/50">
+        <div className="bg-card/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border border-border">
           <div className="flex items-center gap-2">
             <div className="text-lg">💕</div>
             <div>
-              <div className="text-lg font-semibold text-pink-800">{balance}</div>
-              <div className="text-xs text-pink-600">Love Coins</div>
+              <div className="text-lg font-semibold text-foreground">{balance}</div>
+              <div className="text-xs text-primary">Love Coins</div>
             </div>
           </div>
         </div>
@@ -110,24 +110,24 @@ const Store: React.FC = () => {
       {/* ELEGANT HEADER */}
       <div className="max-w-6xl mx-auto mb-8">
         <div className="text-center mb-6">
-          <h1 className="text-4xl font-playfair text-pink-800 mb-2">
+          <h1 className="text-4xl font-playfair text-foreground mb-2">
             Love Store 💕
           </h1>
-          <p className="text-pink-700 font-caveat text-xl">
+          <p className="text-primary font-caveat text-xl">
             Spend your Love Coins on meaningful rewards, sweetheart
           </p>
         </div>
 
         {/* TABS - Available vs Purchased */}
         <div className="flex justify-center mb-6">
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-2 shadow-lg border border-pink-200/50">
+          <div className="bg-card/80 backdrop-blur-sm rounded-2xl p-2 shadow-lg border border-border">
             <div className="flex gap-2">
               <button
                 onClick={() => setActiveTab('available')}
                 className={`px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
                   activeTab === 'available'
-                    ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-lg'
-                    : 'text-pink-700 hover:bg-pink-50'
+                    ? 'bg-primary text-white shadow-lg'
+                    : 'text-primary hover:bg-accent'
                 }`}
               >
                 Available ({availableCoupons.length})
@@ -136,8 +136,8 @@ const Store: React.FC = () => {
                 onClick={() => setActiveTab('purchased')}
                 className={`px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
                   activeTab === 'purchased'
-                    ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-lg'
-                    : 'text-pink-700 hover:bg-pink-50'
+                    ? 'bg-primary text-white shadow-lg'
+                    : 'text-primary hover:bg-accent'
                 }`}
               >
                 Purchased ({purchasedCoupons.length})
@@ -151,20 +151,20 @@ const Store: React.FC = () => {
           <>
             <div className="flex gap-4 mb-6">
               <div className="flex-1 relative">
-                <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-pink-400" />
+                <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary" />
                 <input
                   type="text"
                   placeholder="Search for the perfect reward..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 rounded-2xl border border-pink-200 bg-white/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-pink-400"
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border border-border bg-card/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
               <button
                 onClick={() => setShowFilters(!showFilters)}
-                className="px-4 py-3 rounded-2xl bg-white/80 backdrop-blur-sm border border-pink-200 hover:bg-white/90 transition-colors"
+                className="px-4 py-3 rounded-2xl bg-card/80 backdrop-blur-sm border border-border hover:bg-card/90 transition-colors"
               >
-                <Filter size={20} className="text-pink-600" />
+                <Filter size={20} className="text-primary" />
               </button>
             </div>
             
@@ -181,8 +181,8 @@ const Store: React.FC = () => {
                     onClick={() => setSelectedCategory(null)}
                     className={`px-4 py-2 rounded-full text-sm font-medium transition-colors border ${
                       selectedCategory === null 
-                        ? 'bg-pink-500 text-white border-pink-500' 
-                        : 'bg-white/80 text-pink-700 hover:bg-white/90 border-pink-200'
+                        ? 'bg-primary text-white border-primary' 
+                        : 'bg-card/80 text-primary hover:bg-card/90 border-border'
                     }`}
                   >
                     All ({availableCoupons.length})
@@ -196,7 +196,7 @@ const Store: React.FC = () => {
                         className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors border ${
                           selectedCategory === category.id
                             ? CATEGORY_COLORS[category.id as keyof typeof CATEGORY_COLORS]
-                            : 'bg-white/80 text-pink-700 hover:bg-white/90 border-pink-200'
+                            : 'bg-card/80 text-primary hover:bg-card/90 border-border'
                         }`}
                       >
                         <Icon size={16} />
@@ -241,7 +241,7 @@ const Store: React.FC = () => {
         {activeTab === 'available' && filteredCoupons.length === 0 && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">💕</div>
-            <p className="text-pink-700 text-lg mb-4">
+            <p className="text-primary text-lg mb-4">
               No coupons found matching your search.
             </p>
             <button
@@ -249,7 +249,7 @@ const Store: React.FC = () => {
                 setSearchQuery('');
                 setSelectedCategory(null);
               }}
-              className="text-pink-600 hover:underline font-medium"
+              className="text-primary hover:underline font-medium"
             >
               Clear filters and show all coupons
             </button>
@@ -259,12 +259,12 @@ const Store: React.FC = () => {
         {activeTab === 'purchased' && purchasedCoupons.length === 0 && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">🛍️</div>
-            <p className="text-pink-700 text-lg mb-4">
+            <p className="text-primary text-lg mb-4">
               No purchased coupons yet, sweetheart!
             </p>
             <button
               onClick={() => setActiveTab('available')}
-              className="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-6 py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all"
+              className="bg-primary text-white px-6 py-3 rounded-xl font-medium hover:bg-primary/90 transition-all"
             >
               Browse Available Coupons
             </button>

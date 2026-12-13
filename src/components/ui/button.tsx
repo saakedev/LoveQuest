@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
@@ -18,10 +18,12 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        romance: "bg-gradient-romance text-foreground hover:scale-105 dreamy-shadow font-playfair",
-        hero: "bg-gradient-sunset text-foreground hover:scale-110 float-shadow font-dancing text-lg",
-        magical: "bg-gradient-garden text-foreground hover:scale-105 heart-glow animate-breathe",
-        enchanted: "bg-gradient-enchanted text-foreground hover:scale-105 border border-primary/30",
+        // Legacy variant names kept so existing call sites keep compiling;
+        // all of them now render as one of the keepsake-book styles.
+        romance: "bg-primary text-primary-foreground hover:bg-primary/90 page-shadow",
+        hero: "bg-primary text-primary-foreground hover:bg-primary/90 page-shadow text-base",
+        magical: "bg-success text-success-foreground hover:bg-success/90",
+        enchanted: "border border-primary/40 bg-card text-primary hover:bg-accent",
       },
       size: {
         default: "h-10 px-4 py-2",
@@ -60,7 +62,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ripple.style.width = ripple.style.height = size + 'px';
       ripple.style.left = x + 'px';
       ripple.style.top = y + 'px';
-      ripple.classList.add('absolute', 'rounded-full', 'bg-white/30', 'animate-ripple', 'pointer-events-none');
+      ripple.classList.add('absolute', 'rounded-full', 'bg-card/30', 'animate-ripple', 'pointer-events-none');
       
       button.appendChild(ripple);
       

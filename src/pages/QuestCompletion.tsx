@@ -208,11 +208,11 @@ const QuestCompletion = () => {
 
   if (isGenerating) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 flex items-center justify-center">
+      <div className="min-h-screen bg-accent flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-pink-300 border-t-pink-600 rounded-full animate-spin mx-auto mb-4"></div>
-          <h2 className="text-2xl font-semibold text-pink-800 mb-2">Creating Your Birthday Quest</h2>
-          <p className="text-pink-600">Generating a special personalized quest just for you...</p>
+          <div className="w-16 h-16 border-4 border-border border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
+          <h2 className="text-2xl font-semibold text-foreground mb-2">Creating Your Birthday Quest</h2>
+          <p className="text-primary">Generating a special personalized quest just for you...</p>
         </div>
       </div>
     );
@@ -220,12 +220,12 @@ const QuestCompletion = () => {
 
   if (!quest) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 flex items-center justify-center">
+      <div className="min-h-screen bg-accent flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-4">Quest not found</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-4">Quest not found</h2>
           <button
             onClick={() => navigate('/quests')}
-            className="bg-pink-500 text-white px-6 py-3 rounded-lg hover:bg-pink-600 transition-colors"
+            className="bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors"
           >
             Back to Quests
           </button>
@@ -236,20 +236,20 @@ const QuestCompletion = () => {
 
   if (isCompleted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-accent flex items-center justify-center p-4">
         <motion.div
-          className="bg-white rounded-2xl p-8 max-w-2xl w-full text-center shadow-xl"
+          className="bg-card rounded-2xl p-8 max-w-2xl w-full text-center shadow-xl"
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 200 }}
         >
           <div className="text-6xl mb-4">🎉</div>
-          <h2 className="text-3xl font-bold text-pink-800 mb-4">Quest Completed!</h2>
-          <p className="text-pink-700 mb-6">
+          <h2 className="text-3xl font-bold text-foreground mb-4">Quest Completed!</h2>
+          <p className="text-primary mb-6">
             Happy Birthday, princess! Your response has been submitted and you've earned your reward!
           </p>
           
-          <div className="bg-gradient-to-r from-yellow-400 to-orange-400 rounded-xl p-4 mb-6">
+          <div className="bg-brass rounded-xl p-4 mb-6">
             <div className="flex items-center justify-center gap-2 text-white">
               <Gift size={24} />
               <span className="text-2xl font-bold">+{quest.base_coins} COINS</span>
@@ -260,13 +260,13 @@ const QuestCompletion = () => {
           <div className="space-y-3">
             <button
               onClick={() => navigate('/quests')}
-              className="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all"
+              className="w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary/90 transition-all"
             >
               Back to Quests
             </button>
             <button
               onClick={() => navigate('/store')}
-              className="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white py-3 rounded-xl font-medium hover:from-purple-600 hover:to-indigo-600 transition-all"
+              className="w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary/90 transition-all"
             >
               Visit Store
             </button>
@@ -277,27 +277,27 @@ const QuestCompletion = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4">
+    <div className="min-h-screen bg-accent p-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => navigate('/quests')}
-            className="p-2 rounded-lg bg-white/80 hover:bg-white transition-colors"
+            className="p-2 rounded-lg bg-card/80 hover:bg-card transition-colors"
           >
             <ArrowLeft size={20} />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-pink-800">Quest Completion</h1>
-            <p className="text-pink-600 text-sm">Complete your quest to earn coins</p>
+            <h1 className="text-2xl font-bold text-foreground">Quest Completion</h1>
+            <p className="text-primary text-sm">Complete your quest to earn coins</p>
           </div>
         </div>
 
         {/* Quest Details */}
-        <div className="bg-white/90 rounded-2xl p-6 mb-6 shadow-lg">
+        <div className="bg-card/90 rounded-2xl p-6 mb-6 shadow-lg">
           <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-pink-800 mb-2">{quest.title}</h2>
-            <div className="flex items-center justify-center gap-2 text-pink-600 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-2">{quest.title}</h2>
+            <div className="flex items-center justify-center gap-2 text-primary mb-4">
               <Gift size={20} />
               <span className="font-semibold">{quest.base_coins} coins reward</span>
               <Gift size={20} />
@@ -305,22 +305,22 @@ const QuestCompletion = () => {
           </div>
 
           <div className="space-y-4">
-            <div className="bg-pink-50 rounded-xl p-4 border border-pink-200/50">
-              <h3 className="font-semibold text-pink-800 mb-2">Description</h3>
-              <p className="text-pink-700 text-sm">{quest.description}</p>
+            <div className="bg-accent rounded-xl p-4 border border-border">
+              <h3 className="font-semibold text-foreground mb-2">Description</h3>
+              <p className="text-primary text-sm">{quest.description}</p>
             </div>
 
-            <div className="bg-rose-50 rounded-xl p-4 border border-rose-200/50">
-              <h3 className="font-semibold text-rose-800 mb-2">Your Quest</h3>
-              <p className="text-rose-700">{quest.question}</p>
+            <div className="bg-accent rounded-xl p-4 border border-border">
+              <h3 className="font-semibold text-foreground mb-2">Your Quest</h3>
+              <p className="text-primary">{quest.question}</p>
             </div>
 
-            <div className="bg-purple-50 rounded-xl p-4 border border-purple-200/50">
-              <h3 className="font-semibold text-purple-800 mb-2">Hints</h3>
+            <div className="bg-accent rounded-xl p-4 border border-border">
+              <h3 className="font-semibold text-foreground mb-2">Hints</h3>
               <ul className="space-y-1">
                 {quest.hints.map((hint, index) => (
-                  <li key={index} className="text-purple-700 text-sm flex items-start gap-2">
-                    <span className="text-purple-400 mt-1">•</span>
+                  <li key={index} className="text-primary text-sm flex items-start gap-2">
+                    <span className="text-primary mt-1">•</span>
                     {hint}
                   </li>
                 ))}
@@ -330,28 +330,28 @@ const QuestCompletion = () => {
         </div>
 
         {/* Response Form */}
-        <div className="bg-white/90 rounded-2xl p-6 shadow-lg">
-          <h3 className="text-xl font-semibold text-pink-800 mb-4">Your Response</h3>
+        <div className="bg-card/90 rounded-2xl p-6 shadow-lg">
+          <h3 className="text-xl font-semibold text-foreground mb-4">Your Response</h3>
           
           {/* Text Response */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-pink-700 mb-2">
+            <label className="block text-sm font-medium text-primary mb-2">
               Text Response
             </label>
             <textarea
               value={response}
               onChange={(e) => setResponse(e.target.value)}
               placeholder="Share your thoughts, describe your creation, or tell me about your experience..."
-              className="w-full h-32 p-4 border border-pink-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-transparent"
+              className="w-full h-32 p-4 border border-border rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
             />
           </div>
 
           {/* File Upload */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-pink-700 mb-2">
+            <label className="block text-sm font-medium text-primary mb-2">
               Upload Files (Photos, Videos, PDFs, Documents)
             </label>
-            <div className="border-2 border-dashed border-pink-300 rounded-xl p-6 text-center hover:border-pink-400 transition-colors">
+            <div className="border-2 border-dashed border-border rounded-xl p-6 text-center hover:border-primary transition-colors">
               <input
                 type="file"
                 multiple
@@ -361,9 +361,9 @@ const QuestCompletion = () => {
                 id="file-upload"
               />
               <label htmlFor="file-upload" className="cursor-pointer">
-                <Upload size={32} className="mx-auto text-pink-400 mb-2" />
-                <p className="text-pink-600 font-medium">Click to upload files</p>
-                <p className="text-pink-500 text-sm mt-1">
+                <Upload size={32} className="mx-auto text-primary mb-2" />
+                <p className="text-primary font-medium">Click to upload files</p>
+                <p className="text-primary text-sm mt-1">
                   Supports: Images, Videos, PDFs, Documents, Archives
                 </p>
               </label>
@@ -372,25 +372,25 @@ const QuestCompletion = () => {
             {/* Uploaded Files List */}
             {uploadedFiles.length > 0 && (
               <div className="mt-4 space-y-2">
-                <h4 className="text-sm font-medium text-pink-700">Uploaded Files:</h4>
+                <h4 className="text-sm font-medium text-primary">Uploaded Files:</h4>
                 {uploadedFiles.map((file, index) => (
-                  <div key={index} className="flex items-center justify-between bg-pink-50 p-3 rounded-lg border border-pink-200">
+                  <div key={index} className="flex items-center justify-between bg-accent p-3 rounded-lg border border-border">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-pink-200 rounded-lg flex items-center justify-center">
+                      <div className="w-8 h-8 bg-primary/15 rounded-lg flex items-center justify-center">
                         {file.type.startsWith('image/') ? '🖼️' : 
                          file.type.startsWith('video/') ? '🎥' : 
                          file.type.includes('pdf') ? '📄' : '📎'}
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-pink-800">{file.name}</p>
-                        <p className="text-xs text-pink-600">
+                        <p className="text-sm font-medium text-foreground">{file.name}</p>
+                        <p className="text-xs text-primary">
                           {(file.size / 1024 / 1024).toFixed(2)} MB
                         </p>
                       </div>
                     </div>
                     <button
                       onClick={() => removeFile(index)}
-                      className="text-pink-400 hover:text-pink-600 transition-colors"
+                      className="text-primary hover:text-primary transition-colors"
                     >
                       ✕
                     </button>
@@ -403,14 +403,14 @@ const QuestCompletion = () => {
           <div className="flex gap-3">
             <button
               onClick={() => navigate('/quests')}
-              className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+              className="flex-1 bg-muted text-muted-foreground py-3 rounded-xl font-medium hover:bg-muted transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSubmit}
               disabled={(!response.trim() && uploadedFiles.length === 0) || isSubmitting}
-              className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <div className="flex items-center justify-center gap-2">

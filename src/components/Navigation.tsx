@@ -53,16 +53,16 @@ export default function Navigation({ className = "" }: NavigationProps) {
         transition={{ duration: 0.6, delay: 0.5 }}
         className={`fixed bottom-0 left-0 right-0 z-50 px-4 py-2 md:py-3 ${className}`}
         style={{
-          background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(251, 207, 205, 0.3) 100%)',
-          backdropFilter: 'blur(20px)',
-          borderTop: '1px solid hsl(345, 65%, 86%, 0.3)',
+          background: 'hsl(var(--vellum) / 0.96)',
+          backdropFilter: 'blur(12px)',
+          borderTop: '1px solid hsl(var(--rule))',
           pointerEvents: 'auto' // Ensure it's clickable
         }}
       >
       <div className="flex justify-around items-center max-w-md mx-auto relative">
         {/* Active tab background */}
         <motion.div
-          className="absolute bg-gradient-romance rounded-xl opacity-20 h-12 w-12"
+          className="absolute bg-accent rounded-xl h-12 w-12"
           animate={{
             x: navItems.findIndex(item => item.id === currentPage) * (100 / navItems.length) + '%',
           }}
@@ -87,7 +87,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
               className={`relative flex flex-col items-center p-2 rounded-xl transition-all duration-300 ${
                 isActive 
                   ? 'text-primary' 
-                  : 'text-gray-500 hover:text-primary'
+                  : 'text-muted-foreground hover:text-primary'
               }`}
               onHoverStart={() => {
                 setHoveredItem(item.id);
@@ -121,7 +121,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
                 <Icon 
                   size={20} 
                   className={`transition-colors duration-200 ${
-                    isActive ? 'text-primary' : 'text-gray-500'
+                    isActive ? 'text-primary' : 'text-muted-foreground'
                   }`}
                 />
                 
@@ -192,7 +192,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
         </motion.div>
 
         <motion.div
-          className="absolute -top-6 right-1/4 text-secondary text-xs opacity-20"
+          className="absolute -top-6 right-1/4 text-muted-foreground text-xs opacity-20"
           animate={{ 
             y: [5, -5, 5],
             rotate: [0, -10, 10, 0]
@@ -210,10 +210,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
 
       {/* Bottom glow effect */}
       <div 
-        className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-romance opacity-30"
-        style={{
-          background: 'linear-gradient(90deg, transparent 0%, hsl(345, 65%, 86%) 50%, transparent 100%)'
-        }}
+        className="absolute bottom-0 left-0 right-0 h-px bg-border"
       />
     </motion.nav>
     </>
