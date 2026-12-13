@@ -179,7 +179,7 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
         {/* Content */}
         <div>
           <motion.h3
-            className="font-playfair text-lg font-medium text-primary mb-2"
+            className="font-display text-lg font-medium text-primary mb-2"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: index * 0.2 + 0.3 }}
@@ -188,7 +188,7 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
           </motion.h3>
           
           <motion.p
-            className="font-caveat text-xl text-muted-foreground mb-3"
+            className="font-hand text-xl text-muted-foreground mb-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: index * 0.2 + 0.4 }}
@@ -197,7 +197,7 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
           </motion.p>
           
           <motion.p
-            className="font-inter text-sm text-muted-foreground leading-relaxed"
+            className="font-sans text-sm text-muted-foreground leading-relaxed"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: index * 0.2 + 0.5 }}
@@ -254,7 +254,7 @@ const Timeline = () => {
         </div>
         
         <motion.h1 
-          className="font-playfair text-4xl md:text-5xl text-foreground mb-4 relative z-10"
+          className="font-display text-4xl md:text-5xl text-foreground mb-4 relative z-10"
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, duration: 1, type: "spring" }}
@@ -262,7 +262,7 @@ const Timeline = () => {
           Our Love Story
         </motion.h1>
         <motion.p 
-          className="font-caveat text-xl text-primary max-w-md mx-auto relative z-10"
+          className="text-xl text-primary max-w-md mx-auto relative z-10"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.8 }}
@@ -332,11 +332,11 @@ const Timeline = () => {
 
                   {/* Content */}
                   <div>
-                    <h3 className="font-playfair text-lg font-medium text-foreground mb-2">
+                    <h3 className="font-display text-lg font-medium text-foreground mb-2">
                       {memory.title}
                     </h3>
                     
-                    <p className="font-caveat text-lg text-primary mb-3">
+                    <p className="font-hand text-lg text-primary mb-3">
                       {memory.date}
                     </p>
                     
@@ -370,7 +370,7 @@ const Timeline = () => {
           
           <div className="bg-accent rounded-3xl p-8 max-w-md mx-auto shadow-lg border border-border mt-12">
             <motion.div 
-              className="font-caveat text-2xl text-foreground mb-4"
+              className="font-hand text-2xl text-foreground mb-4"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}

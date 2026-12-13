@@ -78,7 +78,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, bala
         <div className="flex items-center gap-3">
           <span className="text-2xl">{getCategoryIcon(coupon.category)}</span>
           <div>
-            <h3 className="font-playfair text-lg font-semibold text-foreground">
+            <h3 className="font-display text-lg font-semibold text-foreground">
               {coupon.title}
             </h3>
             <div className="flex items-center gap-2 mt-1">
@@ -218,7 +218,7 @@ export const PurchasedCouponCard: React.FC<PurchasedCouponCardProps> = ({ coupon
         <div className="flex items-center gap-3">
           <span className="text-2xl">{getCategoryIcon(coupon.category)}</span>
           <div>
-            <h3 className="font-playfair text-lg font-semibold text-foreground">
+            <h3 className="font-display text-lg font-semibold text-foreground">
               {coupon.title}
             </h3>
             <div className="flex items-center gap-2 mt-1">

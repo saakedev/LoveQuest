@@ -110,10 +110,10 @@ const Store: React.FC = () => {
       {/* ELEGANT HEADER */}
       <div className="max-w-6xl mx-auto mb-8">
         <div className="text-center mb-6">
-          <h1 className="text-4xl font-playfair text-foreground mb-2">
+          <h1 className="text-4xl font-display text-foreground mb-2">
             Love Store 💕
           </h1>
-          <p className="text-primary font-caveat text-xl">
+          <p className="text-primary text-xl">
             Spend your Love Coins on meaningful rewards, sweetheart
           </p>
         </div>

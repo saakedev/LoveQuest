@@ -120,7 +120,7 @@ const Quests = () => {
 
       {/* ELEGANT HEADER */}
       <div className="text-center mb-8">
-        <h1 className="font-playfair text-4xl md:text-5xl text-foreground mb-4">
+        <h1 className="font-display text-4xl md:text-5xl text-foreground mb-4">
           Love Quests
         </h1>
         

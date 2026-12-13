@@ -19,10 +19,17 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				'playfair': ['Playfair Display', 'serif'],
-				'caveat': ['Caveat', 'cursive'],
-				'dancing': ['Dancing Script', 'cursive'],
-				'inter': ['Inter', 'sans-serif'],
+				// Three families, loaded once in index.html.
+				display: ['Fraunces', 'Georgia', 'serif'],
+				sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+				hand: ['Caveat', 'cursive'],
+			},
+			fontSize: {
+				// Keepsake type scale (about 1.25 ratio from a 16px body)
+				'display': ['clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem)', { lineHeight: '1.05', letterSpacing: '-0.02em' }],
+				'title': ['clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.01em' }],
+				'heading': ['1.375rem', { lineHeight: '1.25' }],
+				'eyebrow': ['0.75rem', { lineHeight: '1rem', letterSpacing: '0.14em' }],
 			},
 			colors: {
 				// Keepsake-book palette (see src/index.css for values and contrast ratios)

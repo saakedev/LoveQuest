@@ -179,7 +179,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
             {questInfo.icon}
           </motion.div>
           
-          <h2 className="font-playfair text-3xl font-bold text-foreground mb-2">
+          <h2 className="font-display text-3xl font-bold text-foreground mb-2">
             {questInfo.title}
           </h2>
           <p className="text-lg text-muted-foreground font-medium mb-2">
@@ -211,7 +211,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
             </div>
             
             <div className={`${questInfo.cardGradient} rounded-2xl p-6 text-white text-center`}>
-              <h3 className="font-playfair text-2xl font-bold mb-2">
+              <h3 className="font-display text-2xl font-bold mb-2">
                 Create Your {type === 'daily' ? 'Daily' : 'Weekly'} Quest
               </h3>
               <p className="text-lg mb-4 opacity-90">
@@ -310,7 +310,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
                 <h4 className="font-semibold text-primary">Coming Soon for Princess:</h4>
                 <Heart size={20} className="text-primary" />
               </div>
-              <p className="font-playfair text-lg text-foreground mb-2">
+              <p className="font-display text-lg text-foreground mb-2">
                 Your personalized {type} princess quest awaits!
               </p>
               <p className="text-primary text-sm mb-3">

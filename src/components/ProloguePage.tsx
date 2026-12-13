@@ -211,11 +211,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
             className="mb-8"
           >
             <motion.h1 
-              className="text-3xl md:text-4xl lg:text-5xl mb-4 leading-tight font-medium"
-              style={{
-                fontFamily: "'Comfortaa', cursive",
-                color: "hsl(var(--oxblood))"
-              }}
+              className="font-display text-display mb-4 font-medium text-primary"
             >
               Happy Birthday, My <AuthenticNicknameTypewriter />
             </motion.h1>
@@ -229,7 +225,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
             className="mb-12"
           >
             <motion.p 
-              className="text-lg md:text-xl font-caveat text-black max-w-2xl mx-auto leading-relaxed"
+              className="text-lg md:text-xl font-display italic text-black max-w-2xl mx-auto leading-relaxed"
             >
               This entire digital sanctuary was crafted just for you, sweetheart. Every quest, every memory, every corner of this space whispers how much you mean to me.
             </motion.p>
@@ -254,7 +250,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
                   onBeginJourney();
                 }}
                 size="lg"
-                className="font-caveat text-lg px-10 py-4 bg-primary text-white hover:bg-primary/90 hover:scale-105 transition-all duration-300 rounded-full shadow-lg border-0"
+                className="text-lg px-10 py-4 bg-primary text-white hover:bg-primary/90 hover:scale-105 transition-all duration-300 rounded-full shadow-lg border-0"
               >
                 Enter Your Birthday Surprise
               </Button>
@@ -262,7 +258,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
             
             <motion.p 
               variants={standardAnimations.staggerChild}
-              className="font-caveat text-base text-muted-foreground/80 mt-4"
+              className="font-hand text-base text-muted-foreground/80 mt-4"
             >
               Made with all my love, just for you, angel
             </motion.p>
@@ -273,7 +269,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
             variants={standardAnimations.staggerChild}
             className="mt-16"
           >
-            <p className="font-caveat text-xl text-primary/70">
+            <p className="font-hand text-xl text-primary/70">
               Made with love, ink, and a thousand butterflies
             </p>
           </motion.div>
