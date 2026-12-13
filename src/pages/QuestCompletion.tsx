@@ -188,7 +188,7 @@ const QuestCompletion = () => {
 
   if (finished) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4 pb-nav">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <motion.div
           className="bg-card rounded-2xl p-8 max-w-2xl w-full text-center shadow-xl"
           initial={{ scale: 0.95, opacity: 0 }}
@@ -231,7 +231,7 @@ const QuestCompletion = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background p-4 pb-nav">
+    <div className="min-h-screen bg-background p-4">
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-4 mb-6">
           <button
