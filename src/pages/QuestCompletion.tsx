@@ -6,7 +6,7 @@ import { ArrowLeft, Upload, Send, Gift, FileText, Film, Mic, X, RotateCw, AlertC
 import { useCurrencyStore } from '@/store/currencyStore';
 import { useQuestJournal, questKind, COIN_CAP, QuestKind } from '@/store/questJournal';
 import { questSubmissionService } from '@/services/questSubmissionService';
-import { EventProgressionManager } from '@/utils/eventProgressionManager';
+import { EventProgressionManager, type SpecialDayKind } from '@/utils/eventProgressionManager';
 import { checkFiles, formatSize, MAX_FILES, MAX_FILE_MB } from '@/utils/uploadRules';
 import { Seal } from '@/components/ui/seal';
 
@@ -18,16 +18,18 @@ interface Quest {
   hints: string[];
   coins: number;
   kind: QuestKind;
+  /** Mega event occurrence this quest was made for, e.g. 'christmas-2026'. */
+  eventId?: string;
 }
 
 type Phase = 'idle' | 'sending' | 'failed';
 
-// Quest id marker -> event id in EventProgressionManager.
-const EVENT_IDS: [string, string][] = [
-  ['birthday-2025', 'birthday-2025'],
-  ['two-year-anniversary', 'two-year-anniversary-2025'],
-  ['christmas', 'christmas-2025'],
-  ['new-year', 'new-year-2026'],
+// Quest id marker -> special day kind, for quests saved without an eventId.
+const EVENT_KINDS: [string, SpecialDayKind][] = [
+  ['birthday', 'birthday'],
+  ['anniversary', 'anniversary'],
+  ['christmas', 'christmas'],
+  ['new-year', 'new-year'],
 ];
 
 function loadQuest(questId: string): Quest | null {
@@ -43,6 +45,7 @@ function loadQuest(questId: string): Quest | null {
       hints: Array.isArray(saved.hints) ? saved.hints : [],
       coins: Math.min(saved.base_coins || saved.baseCoins || COIN_CAP[kind], COIN_CAP[kind]),
       kind,
+      eventId: typeof saved.eventId === 'string' ? saved.eventId : undefined,
     };
   } catch {
     return null;
@@ -157,8 +160,12 @@ const QuestCompletion = () => {
       fileCount: files.length,
       submissionId: result.submissionId,
     });
-    const event = EVENT_IDS.find(([marker]) => quest.id.includes(marker));
-    if (event) EventProgressionManager.completeEvent(event[1]);
+    if (quest.eventId) {
+      EventProgressionManager.completeEvent(quest.eventId);
+    } else {
+      const event = EVENT_KINDS.find(([marker]) => quest.id.includes(marker));
+      if (event) EventProgressionManager.completeActiveEvent(event[1]);
+    }
 
     setPhase('idle');
     setFiles([]);

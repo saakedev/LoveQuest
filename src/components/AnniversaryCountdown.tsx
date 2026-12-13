@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Heart, Calendar } from 'lucide-react';
+import { upcomingAnniversary, numberWord } from '@/utils/specialDays';
 
 interface TimeLeft {
   days: number;
@@ -11,22 +12,24 @@ interface TimeLeft {
 
 const AnniversaryCountdown = () => {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  // The next October 16 in Jakarta, or today's while it is the day itself.
+  const [anniversary, setAnniversary] = useState(() => upcomingAnniversary(new Date()));
   
   useEffect(() => {
     const calculateTimeLeft = () => {
-      // 2-year anniversary: October 16, 2025
-      const anniversaryDate = new Date('2025-10-16T00:00:00+07:00'); // Indonesia timezone
       const now = new Date();
-      const difference = anniversaryDate.getTime() - now.getTime();
+      const next = upcomingAnniversary(now);
+      setAnniversary(prev =>
+        prev.year === next.year && prev.isToday === next.isToday ? prev : next
+      );
+      const difference = next.isToday ? 0 : next.start.getTime() - now.getTime();
       
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60)
-        });
-      }
+      setTimeLeft({
+        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((difference / 1000 / 60) % 60),
+        seconds: Math.floor((difference / 1000) % 60)
+      });
     };
     
     calculateTimeLeft();
@@ -45,12 +48,21 @@ const AnniversaryCountdown = () => {
       <div className="text-center mb-4">
         <div className="flex items-center justify-center gap-2 mb-2">
           <Heart className="text-primary" size={24} />
-          <h3 className="font-display text-2xl text-primary">Our 2-Year Anniversary</h3>
+          <h3 className="font-display text-2xl text-primary">Our {anniversary.number}-Year Anniversary</h3>
           <Heart className="text-primary" size={24} />
         </div>
-        <p className="font-hand text-lg text-primary">October 16, 2025</p>
+        <p className="font-hand text-lg text-primary">October 16, {anniversary.year}</p>
       </div>
       
+      {anniversary.isToday ? (
+        <motion.p
+          className="text-center font-display text-2xl text-primary py-4"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          🎉 It's today! Happy {numberWord(anniversary.number)}-year anniversary, my love! 🎉
+        </motion.p>
+      ) : (
       <div className="grid grid-cols-4 gap-4">
         {[
           { label: 'Days', value: timeLeft.days },
@@ -70,6 +82,7 @@ const AnniversaryCountdown = () => {
           </motion.div>
         ))}
       </div>
+      )}
       
       <motion.div
         className="text-center mt-4"
@@ -78,7 +91,7 @@ const AnniversaryCountdown = () => {
         transition={{ delay: 0.5 }}
       >
         <p className="font-display italic text-lg text-primary">
-          Can't wait to celebrate two amazing years with you, princess! 💕
+          Can't wait to celebrate {numberWord(anniversary.number)} amazing years with you, princess! 💕
         </p>
       </motion.div>
     </motion.div>

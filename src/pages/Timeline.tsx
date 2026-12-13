@@ -97,7 +97,7 @@ const memories: TimelineMemory[] = [
   },
   {
     id: '10',
-    title: 'Today - Your Birthday',
+    title: 'Your Birthday Surprise',
     date: 'August 12, 2025',
     description: 'The day I get to celebrate the most amazing girl in the world. This whole site is my love letter to you, my princess. Happy Birthday! 🎂',
     image: 'https://images.unsplash.com/photo-1464207687429-7505649dae38?w=400&h=300&fit=crop',

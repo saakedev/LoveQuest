@@ -28,7 +28,7 @@ const MegaEventQuest = () => {
     setIsGenerating(true);
     try {
       logger.info('QUEST_GENERATION', 'Starting birthday mega quest generation', {
-        eventType: currentEvent?.id || 'birthday-2025',
+        eventType: currentEvent?.id || 'special-event',
         personalityProfile: 'ultimate_kat_analysis',
         isSpecialEvent: true
       });
@@ -37,10 +37,10 @@ const MegaEventQuest = () => {
         'intimate',
         'romantic',
         {
-          eventType: currentEvent?.id || 'birthday-2025',
+          eventType: currentEvent?.id || 'special-event',
           eventName: currentEvent?.name || 'Birthday Celebration',
           isSpecialEvent: true,
-          isBirthday: currentEvent?.id === 'birthday-2025',
+          isBirthday: currentEvent?.kind === 'birthday',
           personalityProfile: 'ultimate_kat_analysis',
           useOwnerVoice: true, // Use "How I Talk" micro-prompt
           ownerTone: 'loving, personal, specific, playful when appropriate'
@@ -49,7 +49,9 @@ const MegaEventQuest = () => {
       
       if (quest) {
         logger.questGenerated(quest);
-        setGeneratedQuest(quest);
+        // Remember which occurrence this quest belongs to, so completing it
+        // marks that year's event done.
+        setGeneratedQuest(currentEvent ? { ...quest, eventId: currentEvent.id } : quest);
       }
     } catch (error) {
       logger.error('QUEST_GENERATION', 'Failed to generate mega quest', error as Error, {
@@ -92,16 +94,16 @@ const MegaEventQuest = () => {
           minutes: Math.floor((difference / 1000 / 60) % 60),
           seconds: Math.floor((difference / 1000) % 60)
         });
-      } else if (!currentEvent.isActive) {
-        // Event is now active! Only update if not already active
-        setCurrentEvent(prev => prev ? { ...prev, isActive: true } : null);
+      } else if (!currentEvent.isActive || now.getTime() >= currentEvent.endsAt.getTime()) {
+        // The event just opened, or its week ran out: recompute from the schedule.
+        setCurrentEvent(EventProgressionManager.getCurrentEvent(now));
       }
     };
 
     updateTimer();
     const timer = setInterval(updateTimer, 1000);
     return () => clearInterval(timer);
-  }, [currentEvent?.date, currentEvent?.isActive]); // Fixed dependency array
+  }, [currentEvent]);
 
   if (!currentEvent) {
     return (
@@ -115,9 +117,9 @@ const MegaEventQuest = () => {
     <div className="relative overflow-hidden">
       {/* Beautiful Background */}
       <div className={`absolute inset-0 ${
-        currentEvent.id.includes('birthday') 
+        currentEvent.kind === 'birthday'
           ? 'bg-accent'
-          : currentEvent.id.includes('anniversary')
+          : currentEvent.kind === 'anniversary'
           ? 'bg-accent'
           : 'bg-success/15'
       } rounded-3xl`} />
@@ -153,8 +155,8 @@ const MegaEventQuest = () => {
               </div>
             </div>
             
-            <div className="bg-primary rounded-2xl p-6 text-white text-center">
-              <h3 className="font-display text-2xl font-bold mb-2">
+            <div className="bg-primary rounded-2xl p-6 text-primary-foreground text-center">
+              <h3 className="font-display text-2xl font-bold mb-2 text-primary-foreground">
                 {currentEvent.questTitle}
               </h3>
               <p className="text-lg mb-4 opacity-90">
