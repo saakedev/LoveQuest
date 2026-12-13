@@ -9,9 +9,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "deploy:vercel": "npm run build && vercel --prod",
-    "perf-server": "node performance-server.js",
-    "dev-with-perf": "concurrently \"npm run perf-server\" \"npm run dev\""
+    "deploy:vercel": "npm run build && vercel --prod"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
