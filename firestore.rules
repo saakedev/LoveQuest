@@ -1,18 +1,77 @@
-rules_version='2'
+rules_version = '2';
 
+// Firestore rules for LoveQuest.
+//
+// The web app has no Firebase Auth sign-in, so these rules cannot tell visitors apart.
+// Instead they only allow the exact writes the app makes, with type and size checks,
+// and never let a browser read anything back. Cloud Functions use the Admin SDK and are
+// not affected by these rules.
+//
+// Deploy with: firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isShortString(value, maxLen) {
+      return value is string && value.size() <= maxLen;
+    }
+
+    function isValidFile(f) {
+      return f is map
+        && f.keys().hasOnly(['fileName', 'fileType', 'fileSize', 'downloadUrl', 'storagePath', 'uploadedAt'])
+        && isShortString(f.fileName, 300)
+        && isShortString(f.fileType, 200)
+        && f.fileSize is int && f.fileSize >= 0 && f.fileSize <= 157286400
+        && isShortString(f.downloadUrl, 2000)
+        && isShortString(f.storagePath, 600)
+        && f.storagePath.matches('quest_submissions/.+');
+    }
+
+    function filesAreValid(files) {
+      // Rules have no loops; check up to the 10 files the client may attach.
+      return files is list && files.size() <= 10
+        && (files.size() < 1 || isValidFile(files[0]))
+        && (files.size() < 2 || isValidFile(files[1]))
+        && (files.size() < 3 || isValidFile(files[2]))
+        && (files.size() < 4 || isValidFile(files[3]))
+        && (files.size() < 5 || isValidFile(files[4]))
+        && (files.size() < 6 || isValidFile(files[5]))
+        && (files.size() < 7 || isValidFile(files[6]))
+        && (files.size() < 8 || isValidFile(files[7]))
+        && (files.size() < 9 || isValidFile(files[8]))
+        && (files.size() < 10 || isValidFile(files[9]));
+    }
+
+    function isValidSubmission(d) {
+      return d.keys().hasAll(['questId', 'questTitle', 'questType', 'userAnswer', 'submissionType', 'submittedAt', 'status'])
+        && d.keys().hasOnly(['questId', 'questTitle', 'questType', 'userAnswer', 'submissionType', 'files',
+                             'submittedAt', 'indonesiaTime', 'userProfile', 'status'])
+        && isShortString(d.questId, 200) && d.questId.size() > 0
+        && isShortString(d.questTitle, 300)
+        && d.questType in ['daily', 'weekly', 'special_event']
+        && isShortString(d.userAnswer, 20000)
+        && d.submissionType in ['text', 'photo', 'audio', 'mixed']
+        && (!('files' in d) || filesAreValid(d.files))
+        && d.submittedAt == request.time
+        && (!('indonesiaTime' in d) || isShortString(d.indonesiaTime, 40))
+        && (!('userProfile' in d) || (d.userProfile is map
+             && d.userProfile.keys().hasOnly(['name', 'deviceInfo', 'sessionId'])
+             && isShortString(d.userProfile.name, 100)
+             && (!('sessionId' in d.userProfile) || isShortString(d.userProfile.sessionId, 100))
+             && (!('deviceInfo' in d.userProfile) || (d.userProfile.deviceInfo is map
+                  && d.userProfile.deviceInfo.size() <= 10))))
+        && d.status == 'submitted';
+    }
+
+    // Quest answers written by src/services/questSubmissionService.ts (addDoc).
+    // Create-only: answers can't be read, edited or deleted from a browser.
+    match /quest_submissions/{submissionId} {
+      allow create: if isValidSubmission(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    // Everything else is closed to browsers.
     match /{document=**} {
-      // This rule allows anyone with your database reference to view, edit,
-      // and delete all data in your database. It is useful for getting
-      // started, but it is configured to expire after 30 days because it
-      // leaves your app open to attackers. At that time, all client
-      // requests to your database will be denied.
-      //
-      // Make sure to write security rules for your app before that time, or
-      // else all client requests to your database will be denied until you
-      // update your rules.
-      allow read, write: if request.time < timestamp.date(2025, 9, 10);
+      allow read, write: if false;
     }
   }
 }
