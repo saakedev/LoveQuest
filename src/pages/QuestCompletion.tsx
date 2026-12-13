@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowLeft, Upload, Send, Heart, Gift } from 'lucide-react';
+import { ArrowLeft, Upload, Send, Heart, Gift, Check } from 'lucide-react';
 import { useCurrencyStore } from '@/store/currencyStore';
 import { katEngine } from '@/services/katEngine';
 import { getStorageService } from '@/services/firebaseStorage';
 import { MakeWebhook } from '@/services/makeWebhook';
 import { questSubmissionService } from '@/services/questSubmissionService';
 import { EventProgressionManager } from '@/utils/eventProgressionManager';
+import { Seal } from '@/components/ui/seal';
 
 interface Quest {
   id: string;
@@ -243,8 +244,8 @@ const QuestCompletion = () => {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 200 }}
         >
-          <div className="text-6xl mb-4">🎉</div>
-          <h2 className="text-3xl font-bold text-foreground mb-4">Quest Completed!</h2>
+          <Seal icon={Check} size="lg" tone="success" className="mb-4" />
+          <h2 className="text-3xl font-semibold text-foreground mb-4">Quest completed</h2>
           <p className="text-primary mb-6">
             Happy Birthday, princess! Your response has been submitted and you've earned your reward!
           </p>

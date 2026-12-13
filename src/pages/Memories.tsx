@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
 import { useMemoryAlbum, useStoredPhoto, MemoryCategory } from '@/store/memoryAlbum';
+import { Seal } from '@/components/ui/seal';
 
 interface Memory {
   id: string;
@@ -556,7 +557,8 @@ const Memories = () => {
 
       {shown.length === 0 && (
         <div className="text-center mt-12">
-          <p className="text-2xl text-muted-foreground mb-4">No memories in this category yet...</p>
+          <Seal icon={Camera} size="lg" tone="muted" className="mb-4" />
+          <p className="text-xl text-muted-foreground mb-4">No memories in this category yet.</p>
           <button
             onClick={() => setAdding(true)}
             className="inline-flex items-center gap-2 text-primary font-medium hover:underline"
