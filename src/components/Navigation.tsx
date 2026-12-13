@@ -137,75 +137,10 @@ export default function Navigation({ className = "" }: NavigationProps) {
                 )}
               </motion.div>
               
-              {/* Floating heart on active */}
-              {isActive && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20, scale: 0 }}
-                  animate={{ 
-                    opacity: 1, 
-                    y: 0, 
-                    scale: 1,
-                  }}
-                  exit={{ opacity: 0, y: -20, scale: 0 }}
-                  className="absolute -top-2 -right-1 text-primary text-xs"
-                  style={{
-                    animation: 'heartBeat 1.5s ease-in-out infinite'
-                  }}
-                >
-                  💕
-                </motion.div>
-              )}
-
-              {/* Sparkle effect on hover */}
-              {isHovered && (
-                <motion.div
-                  className="absolute -top-1 -left-1 text-primary text-xs"
-                  initial={{ opacity: 0, scale: 0, rotate: 0 }}
-                  animate={{ 
-                    opacity: [0, 1, 0], 
-                    scale: [0, 1, 0],
-                    rotate: [0, 180, 360]
-                  }}
-                  transition={{ duration: 1, repeat: Infinity }}
-                >
-                  ✨
-                </motion.div>
-              )}
             </motion.button>
           );
         })}
 
-        {/* Floating decorative elements */}
-        <motion.div
-          className="absolute -top-8 left-1/4 text-primary text-xs opacity-30"
-          animate={{ 
-            y: [-5, 5, -5],
-            rotate: [0, 10, -10, 0]
-          }}
-          transition={{ 
-            duration: 4,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        >
-          🌸
-        </motion.div>
-
-        <motion.div
-          className="absolute -top-6 right-1/4 text-muted-foreground text-xs opacity-20"
-          animate={{ 
-            y: [5, -5, 5],
-            rotate: [0, -10, 10, 0]
-          }}
-          transition={{ 
-            duration: 5,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1
-          }}
-        >
-          🦋
-        </motion.div>
       </div>
 
       {/* Bottom glow effect */}

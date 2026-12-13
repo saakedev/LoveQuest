@@ -122,44 +122,12 @@ const MegaEventQuest = () => {
           : 'bg-success/15'
       } rounded-3xl`} />
       
-      {/* Floating particles - FIXED: Only 3 particles */}
-      <div className="absolute inset-0 overflow-hidden rounded-3xl">
-        {[...Array(3)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute text-3xl opacity-15"
-            initial={{ 
-              x: Math.random() * 80 + 10 + '%',
-              y: '100%',
-              rotate: 0
-            }}
-            animate={{
-              y: '-10%',
-              rotate: 180,
-              x: Math.random() * 80 + 10 + '%'
-            }}
-            transition={{
-              duration: 12 + Math.random() * 6,
-              repeat: Infinity,
-              delay: i * 3,
-              ease: "linear"
-            }}
-          >
-            {currentEvent.icon}
-          </motion.div>
-        ))}
-      </div>
-
       <div className="relative z-10 p-8">
         {/* Event Header */}
         <div className="text-center mb-8">
-          <motion.div
-            className="text-6xl mb-4"
-            animate={{ scale: [1, 1.1, 1] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
+          <div className="text-6xl mb-4" aria-hidden="true">
             {currentEvent.icon}
-          </motion.div>
+          </div>
           
           <h2 className="font-display text-4xl font-bold text-foreground mb-2">
             {currentEvent.name}
@@ -179,9 +147,9 @@ const MegaEventQuest = () => {
           >
             <div className="text-center mb-6">
               <div className="inline-flex items-center gap-2 bg-success/15 text-success px-4 py-2 rounded-full font-semibold">
-                <Star className="animate-spin" size={20} />
+                <Star size={20} />
                 EVENT ACTIVE NOW!
-                <Star className="animate-spin" size={20} />
+                <Star size={20} />
               </div>
             </div>
             
