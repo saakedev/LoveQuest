@@ -146,7 +146,7 @@ const Store: React.FC = () => {
   };
   
   return (
-    <div className="min-h-screen bg-accent p-4 pb-24">
+    <div className="min-h-screen bg-background p-4 pb-8">
       
       {/* LOVE CURRENCY DISPLAY - TOP RIGHT */}
       <div className="absolute top-6 right-6 z-10">

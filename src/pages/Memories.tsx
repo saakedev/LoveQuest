@@ -6,6 +6,8 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
 import { Heart, Calendar, Music, Camera, ImageOff } from 'lucide-react';
 import { Seal } from '@/components/ui/seal';
+import { Skeleton } from '@/components/ui/skeleton';
+import { CardGridSkeleton } from '@/components/ui/page-skeleton';
 
 interface Memory {
   id: string;
@@ -312,17 +314,14 @@ const Memories = () => {
   // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-background flex items-center justify-center">
-        <motion.div
-          className="text-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <div className="text-6xl mb-4" aria-hidden="true">
-            💕
+      <div className="min-h-screen pt-8 pb-8 px-4 bg-background">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-10">
+            <Skeleton className="mx-auto h-12 w-64" />
+            <Skeleton className="mx-auto mt-4 h-5 w-72" />
           </div>
-          <p className="text-xl text-primary">Loading our beautiful memories...</p>
-        </motion.div>
+          <CardGridSkeleton label="Loading memories" />
+        </div>
       </div>
     );
   }
@@ -330,7 +329,7 @@ const Memories = () => {
   // Error state
   if (error) {
     return (
-      <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-background flex items-center justify-center">
+      <div className="min-h-screen pt-8 pb-8 px-4 relative overflow-hidden bg-background flex items-center justify-center">
         <motion.div
           className="text-center max-w-md mx-auto"
           initial={{ opacity: 0, scale: 0.8 }}
@@ -353,7 +352,7 @@ const Memories = () => {
   }
 
   return (
-    <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden">
+    <div className="min-h-screen pt-8 pb-8 px-4 relative overflow-hidden">
       {/* Header */}
       <motion.div
         className="text-center mb-8"
