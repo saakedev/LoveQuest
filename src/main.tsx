@@ -26,17 +26,17 @@ async function start() {
 
 function renderStartupError(message: string) {
   root.render(
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', fontFamily: 'system-ui, sans-serif' }}>
-      <div style={{ maxWidth: 420 }}>
-        <h1 style={{ fontSize: 22, marginBottom: 12 }}>LoveQuest couldn't connect</h1>
-        <p style={{ opacity: 0.75, marginBottom: 20 }}>Check your internet connection and try again.</p>
+    <div role="alert" className="min-h-screen flex items-center justify-center bg-background p-6 text-center">
+      <div className="max-w-[420px]">
+        <h1 className="mb-3 text-2xl text-foreground">LoveQuest couldn't connect</h1>
+        <p className="mb-5 text-muted-foreground">Check your internet connection and try again.</p>
         <button
           onClick={() => window.location.reload()}
-          style={{ padding: '10px 20px', borderRadius: 999, border: 'none', background: '#e11d48', color: 'white', fontSize: 16, cursor: 'pointer' }}
+          className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-2.5 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
           Try again
         </button>
-        <p style={{ marginTop: 20, fontSize: 12, opacity: 0.5 }}>{message}</p>
+        <p className="mt-5 text-xs text-muted-foreground">{message}</p>
       </div>
     </div>
   );
