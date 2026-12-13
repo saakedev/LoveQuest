@@ -9,6 +9,7 @@ import { MakeWebhook } from '@/services/makeWebhook';
 import { questSubmissionService } from '@/services/questSubmissionService';
 import { EventProgressionManager } from '@/utils/eventProgressionManager';
 import { Seal } from '@/components/ui/seal';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface Quest {
   id: string;
@@ -209,11 +210,19 @@ const QuestCompletion = () => {
 
   if (isGenerating) {
     return (
-      <div className="min-h-screen bg-accent flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-border border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
-          <h2 className="text-2xl font-semibold text-foreground mb-2">Creating Your Birthday Quest</h2>
-          <p className="text-primary">Generating a special personalized quest just for you...</p>
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div role="status" aria-live="polite" className="w-full max-w-xl">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-semibold text-foreground mb-2">Creating Your Birthday Quest</h2>
+            <p className="text-muted-foreground">Generating a special personalized quest just for you...</p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6 page-shadow">
+            <Skeleton className="h-7 w-2/3" />
+            <Skeleton className="mt-4 h-4 w-full" />
+            <Skeleton className="mt-2 h-4 w-11/12" />
+            <Skeleton className="mt-2 h-4 w-3/5" />
+            <Skeleton className="mt-6 h-11 w-40 rounded-full" />
+          </div>
         </div>
       </div>
     );
@@ -221,7 +230,7 @@ const QuestCompletion = () => {
 
   if (!quest) {
     return (
-      <div className="min-h-screen bg-accent flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-semibold text-foreground mb-4">Quest not found</h2>
           <button
@@ -237,7 +246,7 @@ const QuestCompletion = () => {
 
   if (isCompleted) {
     return (
-      <div className="min-h-screen bg-accent flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <motion.div
           className="bg-card rounded-2xl p-8 max-w-2xl w-full text-center shadow-xl"
           initial={{ scale: 0.9, opacity: 0 }}
@@ -278,7 +287,7 @@ const QuestCompletion = () => {
   }
 
   return (
-    <div className="min-h-screen bg-accent p-4">
+    <div className="min-h-screen bg-background p-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">

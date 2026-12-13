@@ -19,6 +19,7 @@ import { initializeContentFilter } from "./utils/contentFilter";
 import { initializeStorageService } from "./services/firebaseStorage";
 import { initializePreloading } from "./utils/preloadUtils";
 import { logger } from "./utils/logger";
+import { PageSkeleton } from "./components/ui/page-skeleton";
 
 // Initialize preloading early
 initializePreloading();
@@ -35,23 +36,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 
 
 // Loading component for Suspense fallback
-const PageLoader = memo(() => {
-  const { metrics } = usePerformanceMonitor();
-
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center">
-      <div className="text-center space-y-4">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-        <p className="text-muted-foreground">Loading magical experience...</p>
-        {metrics.fps < 30 && (
-          <p className="text-xs text-muted-foreground/60">
-            Optimizing for your device...
-          </p>
-        )}
-      </div>
-    </div>
-  );
-});
+const PageLoader = memo(() => <PageSkeleton label="Loading page" />);
 
 PageLoader.displayName = 'PageLoader';
 
@@ -132,7 +117,7 @@ const AppContent = () => {
 
       {/* Main application routes */}
       {isMain && (
-        <div className="min-h-screen w-full">
+        <main className={`min-h-screen w-full ${showNavigation ? 'pb-nav' : ''}`}>
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
               <Routes>
@@ -148,7 +133,7 @@ const AppContent = () => {
               </Routes>
             </Suspense>
           </ErrorBoundary>
-        </div>
+        </main>
       )}
 
       {/* Cinematic Transition Overlay */}
