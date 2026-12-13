@@ -103,7 +103,7 @@ export const PersonalizedGreeting: React.FC<PersonalizedGreetingProps> = ({
       )}
       
       <motion.span
-        className="font-caveat text-foreground"
+        className="font-display italic text-foreground"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.3, duration: 0.8 }}

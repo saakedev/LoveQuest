@@ -161,7 +161,7 @@ const MegaEventQuest = () => {
             {currentEvent.icon}
           </motion.div>
           
-          <h2 className="font-playfair text-4xl font-bold text-foreground mb-2">
+          <h2 className="font-display text-4xl font-bold text-foreground mb-2">
             {currentEvent.name}
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -186,7 +186,7 @@ const MegaEventQuest = () => {
             </div>
             
             <div className="bg-primary rounded-2xl p-6 text-white text-center">
-              <h3 className="font-playfair text-2xl font-bold mb-2">
+              <h3 className="font-display text-2xl font-bold mb-2">
                 {currentEvent.questTitle}
               </h3>
               <p className="text-lg mb-4 opacity-90">
@@ -218,7 +218,7 @@ const MegaEventQuest = () => {
         ) : (
           <div className="bg-card/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl">
             <div className="text-center mb-6">
-              <h3 className="font-playfair text-2xl font-bold text-muted-foreground mb-2">
+              <h3 className="font-display text-2xl font-bold text-muted-foreground mb-2">
                 Next Mega Event
               </h3>
               <p className="text-muted-foreground">Get ready for something special!</p>
@@ -248,7 +248,7 @@ const MegaEventQuest = () => {
             {/* Preview of upcoming quest */}
             <div className="bg-accent rounded-xl p-6 text-center border border-border">
               <h4 className="font-semibold text-primary mb-2">Coming Soon:</h4>
-              <p className="font-playfair text-xl text-foreground mb-2">
+              <p className="font-display text-xl text-foreground mb-2">
                 {currentEvent.questTitle}
               </p>
               <p className="text-primary text-sm mb-3">
