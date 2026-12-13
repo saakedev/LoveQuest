@@ -7,7 +7,7 @@ import app from '@/lib/firebase';
 
 interface TimedQuestTabProps {
   type: 'daily' | 'weekly';
-  onGenerateQuest: (type: 'daily' | 'weekly') => void;
+  onGenerateQuest: (type: 'daily' | 'weekly') => Promise<boolean>;
 }
 
 interface QuestTimingData {
@@ -91,11 +91,11 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
     
     setIsGenerating(true);
     try {
-      await onGenerateQuest(type);
-      
-      // Record the quest generation
-      QuestTimingManager.recordQuestGeneration(type);
-      
+      // Only count it against the allowance when a quest actually arrived.
+      if (await onGenerateQuest(type)) {
+        QuestTimingManager.recordQuestGeneration(type);
+      }
+
     } finally {
       setIsGenerating(false);
     }

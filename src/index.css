@@ -68,6 +68,9 @@
 
     --radius: 0.75rem;
 
+    /* Height of the fixed bottom navigation (safe-area inset is added on top) */
+    --nav-height: 4rem;
+
     --shadow-page: 0 1px 2px hsl(var(--ink) / 0.06), 0 8px 24px -12px hsl(var(--ink) / 0.18);
   }
 }
@@ -138,6 +141,11 @@
 
   .animate-ripple {
     animation: ripple 0.6s ease-out;
+  }
+
+  /* Space at the bottom of a page so the fixed nav never covers content */
+  .pb-nav {
+    padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 1rem);
   }
 
   /* A raised sheet of paper: the one card surface used across the book */
