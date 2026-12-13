@@ -87,7 +87,7 @@ const memories: Memory[] = [
   },
   {
     id: '6',
-    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&h=350&fit=crop',
+    image: 'https://images.unsplash.com/photo-1627556704290-2b1f5853ff78?w=400&h=350&fit=crop',
     title: 'Your Graduation Day',
     date: 'June 22, 2024',
     note: 'So proud of my smart, beautiful girl, sunshine 🎓',
