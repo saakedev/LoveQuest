@@ -4,13 +4,19 @@
  */
 
 const {setGlobalOptions} = require("firebase-functions");
-const {onRequest, onCall} = require("firebase-functions/v2/https");
+const {onRequest, onCall, HttpsError} = require("firebase-functions/v2/https");
 const {defineSecret} = require("firebase-functions/params");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
 
 // Import AI capabilities
 const { GoogleGenerativeAI } = require("@google/generative-ai");
+const {
+  geminiModelName,
+  parseJsonObject,
+  validateAnalysis,
+  validateQuest,
+} = require("./aiJson");
 
 // Initialize Firebase Admin
 admin.initializeApp();
@@ -18,12 +24,18 @@ admin.initializeApp();
 // GEMINI_API_KEY is stored in Cloud Secret Manager, not in source.
 // Set it with: firebase functions:secrets:set GEMINI_API_KEY
 const geminiApiKey = defineSecret("GEMINI_API_KEY");
+// Model name is configurable: set GEMINI_MODEL in functions/.env to override the
+// default in aiJson.js. Responses are requested as JSON and validated before use.
+const GEMINI_MODEL = geminiModelName(process.env);
 let genAI;
 let model;
 function getModel() {
   if (!model) {
     genAI = new GoogleGenerativeAI(geminiApiKey.value());
-    model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    model = genAI.getGenerativeModel({
+      model: GEMINI_MODEL,
+      generationConfig: { responseMimeType: "application/json" },
+    });
   }
   return model;
 }
@@ -268,7 +280,7 @@ async function generateAIQuest(category, difficulty, requestId) {
   logger.info("📝 SENDING TO GEMINI AI", { 
     requestId, 
     promptLength: prompt.length,
-    model: "gemini-1.5-flash"
+    model: GEMINI_MODEL
   });
   
   const result = await getModel().generateContent(prompt);
@@ -328,13 +340,9 @@ Make it deeply personal and show you understand her personality completely.`;
 }
 
 function parseAIResponse(text, category, difficulty, nickname, requestId) {
-  // Try to extract JSON from AI response
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) {
-    throw new Error("No JSON found in AI response");
-  }
-  
-  const questData = JSON.parse(jsonMatch[0]);
+  // Parse and validate the AI JSON; throws (and the caller falls back to templates)
+  // when a required field is missing or malformed.
+  const questData = validateQuest(parseJsonObject(text));
   
   // Add required fields
   const quest = {
@@ -345,8 +353,8 @@ function parseAIResponse(text, category, difficulty, nickname, requestId) {
     hints: questData.hints || [],
     category: category,
     difficulty: difficulty,
-    base_coins: questData.baseCoins || 40,
-    personality_match_score: questData.personalityMatch || 0.90,
+    base_coins: questData.baseCoins,
+    personality_match_score: questData.personalityMatch ?? 0.90,
     created_at: new Date().toISOString(),
     generation_metadata: {
       request_id: requestId,
@@ -357,7 +365,7 @@ function parseAIResponse(text, category, difficulty, nickname, requestId) {
         attachment_style: KAT_PERSONALITY.attachmentStyle,
         category_alignment: category
       },
-      ai_model: "gemini-1.5-flash",
+      ai_model: GEMINI_MODEL,
       generation_time: new Date().toISOString()
     }
   };
@@ -570,7 +578,7 @@ exports.generateQuest = onCall({ secrets: [geminiApiKey] }, async (request) => {
     });
     
     // Try AI generation first if requested
-    if (useAI && model) {
+    if (useAI) {
       logger.info("🤖 ATTEMPTING REAL AI GENERATION with Gemini");
       try {
         const aiQuest = await generateAIQuest(category, difficulty, requestId);
@@ -1193,24 +1201,35 @@ exports.submitQuestResponse = onCall(async (request) => {
 
 // QUEST SUBMISSION ANALYSIS - AI-powered response analysis
 exports.analyzeQuestSubmission = onCall({ secrets: [geminiApiKey] }, async (request) => {
-  try {
-    const { submissionId, questId, questTitle, userAnswer, submissionType } = request.data;
-    const startTime = Date.now();
-    
-    logger.info("Starting quest submission analysis", { 
-      submissionId, 
-      questId, 
-      answerLength: userAnswer?.length || 0 
-    });
+  const { submissionId } = request.data || {};
+  if (typeof submissionId !== 'string' || !submissionId || submissionId.length > 200) {
+    throw new HttpsError('invalid-argument', 'submissionId is required');
+  }
+  const startTime = Date.now();
+  const submissionRef = db.collection('quest_submissions').doc(submissionId);
 
-    // Get submission from Firestore
-    const submissionDoc = await db.collection('quest_submissions').doc(submissionId).get();
-    if (!submissionDoc.exists) {
-      throw new Error('Submission not found');
-    }
+  // Read the answer from the stored submission rather than from the request,
+  // so callers can't spend AI quota on arbitrary text.
+  const submissionDoc = await submissionRef.get();
+  if (!submissionDoc.exists) {
+    throw new HttpsError('not-found', 'Submission not found');
+  }
+  const stored = submissionDoc.data();
+  if (stored.status === 'analyzed' && stored.analysis) {
+    return { success: true, submissionId, analysis: stored.analysis, cached: true };
+  }
+  const questTitle = String(stored.questTitle || '').slice(0, 300);
+  const userAnswer = String(stored.userAnswer || '').slice(0, 20000);
 
-    // AI Analysis using Gemini
-    const analysisPrompt = `
+  logger.info("Starting quest submission analysis", {
+    submissionId,
+    questId: stored.questId,
+    answerLength: userAnswer.length,
+    model: GEMINI_MODEL
+  });
+
+  // AI Analysis using Gemini
+  const analysisPrompt = `
     You are analyzing a quest response from Kat, a loving girlfriend in a long-distance relationship.
     
     QUEST: "${questTitle}"
@@ -1240,56 +1259,52 @@ exports.analyzeQuestSubmission = onCall({ secrets: [geminiApiKey] }, async (requ
       "is_valid": boolean,
       "encouragement": "string"
     }
-    `;
+  `;
 
-    const result = await getModel().generateContent(analysisPrompt);
-    const response = await result.response;
-    const analysisText = response.text();
-    
-    // Parse AI response
-    let analysis;
+  // Ask the model, validate its JSON, and retry once if it is unusable.
+  // If it still fails, record that and return an honest error instead of made-up scores.
+  let analysis;
+  let lastError;
+  for (let attempt = 1; attempt <= 2 && !analysis; attempt++) {
     try {
-      analysis = JSON.parse(analysisText.replace(/```json\n?|\n?```/g, ''));
-    } catch (parseError) {
-      logger.warn("Failed to parse AI analysis, using fallback", { analysisText });
-      analysis = {
-        correctness_score: 7,
-        emotional_depth: 8,
-        effort_score: 7,
-        overall_score: 7.3,
-        feedback: "Thank you for your heartfelt response, sweetheart! Your words mean so much to me.",
-        coins_awarded: 50,
-        is_valid: true,
-        encouragement: "You always know how to make me smile, princess! 💕"
-      };
+      const result = await getModel().generateContent(analysisPrompt);
+      analysis = validateAnalysis(parseJsonObject(result.response.text()));
+    } catch (error) {
+      lastError = error;
+      logger.warn("AI analysis attempt failed", { submissionId, attempt, error: error.message });
     }
-
-    // Update submission with analysis
-    await db.collection('quest_submissions').doc(submissionId).update({
-      analysis,
-      status: 'analyzed',
-      analyzedAt: admin.firestore.FieldValue.serverTimestamp(),
-      analysisTime: Date.now() - startTime
-    });
-
-    logger.info("Quest submission analysis completed", { 
-      submissionId, 
-      overallScore: analysis.overall_score,
-      coinsAwarded: analysis.coins_awarded,
-      processingTime: Date.now() - startTime 
-    });
-
-    return {
-      success: true,
-      submissionId,
-      analysis,
-      processingTime: Date.now() - startTime
-    };
-
-  } catch (error) {
-    logger.error("Quest submission analysis failed", error);
-    throw new Error(`Analysis failed: ${error.message}`);
   }
+
+  if (!analysis) {
+    await submissionRef.update({
+      status: 'analysis_failed',
+      analysisError: String(lastError && lastError.message || 'unknown error').slice(0, 500),
+      analysisFailedAt: admin.firestore.FieldValue.serverTimestamp()
+    });
+    throw new HttpsError('unavailable', 'Feedback is unavailable right now. Your answer is saved; please try again later.');
+  }
+
+  await submissionRef.update({
+    analysis,
+    status: 'analyzed',
+    analysisModel: GEMINI_MODEL,
+    analyzedAt: admin.firestore.FieldValue.serverTimestamp(),
+    analysisTime: Date.now() - startTime
+  });
+
+  logger.info("Quest submission analysis completed", {
+    submissionId,
+    overallScore: analysis.overall_score,
+    coinsAwarded: analysis.coins_awarded,
+    processingTime: Date.now() - startTime
+  });
+
+  return {
+    success: true,
+    submissionId,
+    analysis,
+    processingTime: Date.now() - startTime
+  };
 });
 
 // GET USER QUEST SUBMISSIONS - Retrieve submission history
