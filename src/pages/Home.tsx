@@ -15,7 +15,17 @@ import { logger } from '@/utils/logger';
 import { getTimeBasedNickname, isBirthdayToday } from '@/data/personalizedContent';
 import { Seal } from '@/components/ui/seal';
 import { Flower2, Heart } from 'lucide-react';
+import { TodaysQuestCard } from '@/components/TodaysQuestCard';
 
+
+/** A journal-style chapter mark: small roman numeral, title, hairline rule. */
+const Chapter = ({ numeral, title }: { numeral: string; title: string }) => (
+  <div className="mb-4 flex items-center gap-3">
+    <span className="font-display text-sm italic text-primary">{numeral}</span>
+    <span className="text-eyebrow uppercase font-semibold text-muted-foreground">{title}</span>
+    <span className="h-px flex-1 bg-border" aria-hidden="true" />
+  </div>
+);
 
 const Home = () => {
   const { 
@@ -43,22 +53,24 @@ const Home = () => {
   }, []);
 
   return (
-    <div className="min-h-screen p-6 relative overflow-hidden bg-background">
-      
-      <div className="relative z-10">
+    <div className="min-h-screen px-5 pt-10 pb-8 sm:px-8 bg-background">
+      <div>
         <motion.div
-          className="max-w-4xl mx-auto"
+          className="max-w-2xl mx-auto"
           variants={standardAnimations.staggerContainer}
           initial="initial"
           animate="animate"
         >
           {/* ELEGANT MAIN HEADER */}
-          <motion.div
-            className="text-center mb-12"
+          <motion.header
+            className="mb-10"
             variants={standardAnimations.staggerChild}
           >
+            <p className="font-hand text-xl text-primary mb-1">
+              {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+            </p>
             <motion.h1 
-              className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground mb-4 font-medium"
+              className="font-display text-display text-foreground mb-3 font-medium"
             >
               {isBirthdayToday() 
                 ? `Happy Birthday, ${getTimeBasedNickname()}`
@@ -66,9 +78,17 @@ const Home = () => {
               }
             </motion.h1>
             
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg text-muted-foreground leading-relaxed">
               Your quests, memories and love notes, kept in one book.
             </p>
+          </motion.header>
+
+          {/* HERO: TODAY'S QUEST */}
+          <motion.div
+            className="mb-12"
+            variants={standardAnimations.staggerChild}
+          >
+            <TodaysQuestCard completedCount={completedQuests.length} />
           </motion.div>
 
           {/* DIGITAL SANCTUARY SECTION */}
@@ -76,7 +96,8 @@ const Home = () => {
             className="mb-12"
             variants={standardAnimations.staggerChild}
           >
-            <div className="bg-card/80 backdrop-blur-sm rounded-2xl p-8 border border-border shadow-lg">
+            <Chapter numeral="i." title="Welcome" />
+            <div className="bg-card rounded-2xl p-8 border border-border page-shadow">
               <div className="text-center">
                 <Seal icon={Flower2} className="mb-4" />
                 <h2 className="font-display text-2xl text-foreground mb-4">
@@ -95,6 +116,7 @@ const Home = () => {
             className="mb-12"
             variants={standardAnimations.staggerChild}
           >
+            <Chapter numeral="ii." title="Our anniversary" />
             <AnniversaryCountdown />
           </motion.div>
 
@@ -103,7 +125,8 @@ const Home = () => {
             className="mb-12"
             variants={standardAnimations.staggerChild}
           >
-            <div className="bg-accent rounded-2xl p-8 border border-border shadow-lg">
+            <Chapter numeral="iii." title="Today's love note" />
+            <div className="bg-accent rounded-2xl p-8 border border-border page-shadow">
               <div className="text-center">
                 <Seal icon={Heart} className="mb-4" />
                 <h2 className="font-display text-2xl text-foreground mb-4">
@@ -122,22 +145,22 @@ const Home = () => {
           {/* STATS OVERVIEW - Only show after first quest */}
           {completedQuests.length > 0 && (
             <motion.div
-              className="grid grid-cols-2 md:grid-cols-3 gap-4"
+              className="grid grid-cols-3 gap-3"
               variants={standardAnimations.staggerChild}
             >
-              <div className="bg-card/70 backdrop-blur-sm rounded-xl p-4 text-center border border-border shadow-sm">
-                <div className="text-2xl font-bold text-primary mb-1">{stats.quests}</div>
-                <div className="text-sm text-primary">Quests Complete</div>
+              <div className="bg-card rounded-xl p-4 text-center border border-border">
+                <div className="font-display text-2xl font-semibold tabular-nums text-foreground mb-1">{stats.quests}</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Quests Complete</div>
               </div>
               
-              <div className="bg-card/70 backdrop-blur-sm rounded-xl p-4 text-center border border-border shadow-sm">
-                <div className="text-2xl font-bold text-primary mb-1">{stats.memories}</div>
-                <div className="text-sm text-primary">Memories</div>
+              <div className="bg-card rounded-xl p-4 text-center border border-border">
+                <div className="font-display text-2xl font-semibold tabular-nums text-foreground mb-1">{stats.memories}</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Memories</div>
               </div>
               
-              <div className="bg-card/70 backdrop-blur-sm rounded-xl p-4 text-center border border-border shadow-sm">
-                <div className="text-2xl font-bold text-primary mb-1">{balance}</div>
-                <div className="text-sm text-primary">Love Coins</div>
+              <div className="bg-card rounded-xl p-4 text-center border border-border">
+                <div className="font-display text-2xl font-semibold tabular-nums text-foreground mb-1">{balance}</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Love Coins</div>
               </div>
             </motion.div>
           )}
