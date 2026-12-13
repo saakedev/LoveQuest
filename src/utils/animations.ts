@@ -3,7 +3,7 @@
  * Inspired by katbday's magical animation choreography
  */
 
-import { Variants } from 'motion/react';
+import { Variants, useReducedMotion } from 'motion/react';
 
 // Timing functions from katbday design bible - Motion compatible
 export const easingCurves = {
@@ -648,16 +648,20 @@ export const reducedMotionVariants = {
   }
 };
 
-// Hook to get appropriate animations based on user preferences
+/**
+ * True when the visitor has asked the OS for reduced motion.
+ * Reactive: updates if the setting changes while the page is open.
+ */
+export const usePrefersReducedMotion = (): boolean => useReducedMotion() ?? false;
+
+/**
+ * Pick animation variants that respect prefers-reduced-motion.
+ * With reduced motion the element simply fades (no movement, scaling or loops).
+ */
 export const useAnimationVariants = (
   normalVariants: Variants,
-  reducedVariants?: Variants
-) => {
-  const prefersReducedMotion = typeof window !== 'undefined' 
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false;
-
-  return prefersReducedMotion && reducedVariants 
-    ? reducedVariants 
-    : normalVariants;
+  reducedVariants: Variants = reducedMotionVariants.fadeIn
+): Variants => {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  return prefersReducedMotion ? reducedVariants : normalVariants;
 };

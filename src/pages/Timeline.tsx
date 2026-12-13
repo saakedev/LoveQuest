@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
-import FloatingElements from '@/components/FloatingElements';
 
 interface TimelineMemory {
   id: string;
@@ -226,32 +225,6 @@ const Timeline = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
       >
-        {/* Floating hearts behind text */}
-        <div className="absolute inset-0 pointer-events-none">
-          {[...Array(6)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute text-primary/50 text-lg opacity-20"
-              style={{
-                left: `${20 + i * 12}%`,
-                top: `${30 + (i % 2) * 40}%`,
-              }}
-              animate={{
-                y: [-10, 10, -10],
-                x: [-5, 5, -5],
-                rotate: [0, 10, -10, 0]
-              }}
-              transition={{
-                duration: 4 + i,
-                repeat: Infinity,
-                delay: i * 0.5,
-                ease: "easeInOut"
-              }}
-            >
-              💕
-            </motion.div>
-          ))}
-        </div>
         
         <motion.h1 
           className="font-display text-4xl md:text-5xl text-foreground mb-4 relative z-10"
@@ -297,9 +270,6 @@ const Timeline = () => {
               
               {/* TIMELINE DOT */}
               <div className="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-primary rounded-full border-4 border-white shadow-lg z-10">
-                {memory.isSpecial && (
-                  <div className="absolute -inset-2 bg-primary/15 rounded-full animate-ping opacity-30"></div>
-                )}
               </div>
               
               {/* MEMORY CARD */}
@@ -365,7 +335,6 @@ const Timeline = () => {
         >
           {/* Final timeline dot */}
           <div className="absolute left-1/2 transform -translate-x-1/2 w-6 h-6 bg-primary rounded-full border-4 border-white shadow-lg mb-8">
-            <div className="absolute -inset-3 bg-primary rounded-full animate-pulse opacity-40"></div>
           </div>
           
           <div className="bg-accent rounded-3xl p-8 max-w-md mx-auto shadow-lg border border-border mt-12">
@@ -377,20 +346,9 @@ const Timeline = () => {
             >
               To be continued... 💕
             </motion.div>
-            <motion.div 
-              className="text-4xl text-primary"
-              animate={{ 
-                scale: [1, 1.05, 1],
-                opacity: [0.8, 1, 0.8]
-              }}
-              transition={{ 
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
-            >
+            <div className="text-4xl text-primary" aria-hidden="true">
               ∞
-            </motion.div>
+            </div>
           </div>
         </motion.div>
       </div>
