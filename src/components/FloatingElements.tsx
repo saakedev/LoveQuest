@@ -31,7 +31,7 @@ const FloatingElements = memo(() => {
         </motion.div>
         
         <motion.div
-          className="absolute bottom-1/3 right-1/5 text-secondary text-xl opacity-15"
+          className="absolute bottom-1/3 right-1/5 text-muted-foreground text-xl opacity-15"
           animate={{ y: [5, -5, 5] }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }}
         >
@@ -62,7 +62,7 @@ const FloatingElements = memo(() => {
       </motion.div>
       
       <motion.div
-        className="absolute bottom-1/3 right-1/5 text-secondary text-xl opacity-15"
+        className="absolute bottom-1/3 right-1/5 text-muted-foreground text-xl opacity-15"
         animate={{
           y: [10, -10, 10],
           x: [5, -5, 5],
@@ -78,7 +78,7 @@ const FloatingElements = memo(() => {
       </motion.div>
 
       <motion.div
-        className="absolute top-1/2 left-1/2 text-accent text-lg opacity-10"
+        className="absolute top-1/2 left-1/2 text-primary/60 text-lg opacity-10"
         animate={{
           scale: [0.8, 1.2, 0.8],
           opacity: [0.1, 0.2, 0.1],

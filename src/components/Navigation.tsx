@@ -192,7 +192,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
         </motion.div>
 
         <motion.div
-          className="absolute -top-6 right-1/4 text-secondary text-xs opacity-20"
+          className="absolute -top-6 right-1/4 text-muted-foreground text-xs opacity-20"
           animate={{ 
             y: [5, -5, 5],
             rotate: [0, -10, 10, 0]

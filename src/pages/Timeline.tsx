@@ -188,7 +188,7 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
           </motion.h3>
           
           <motion.p
-            className="font-caveat text-xl text-secondary mb-3"
+            className="font-caveat text-xl text-muted-foreground mb-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: index * 0.2 + 0.4 }}

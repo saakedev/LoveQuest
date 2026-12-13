@@ -401,7 +401,7 @@ const Memories = () => {
         <h1 className="font-playfair text-5xl md:text-6xl text-primary mb-4">
           Our Love Story
         </h1>
-        <p className="font-caveat text-2xl text-secondary max-w-md mx-auto mb-6">
+        <p className="font-caveat text-2xl text-muted-foreground max-w-md mx-auto mb-6">
           Every snapshot of our love story 📷✨
         </p>
 
@@ -414,11 +414,11 @@ const Memories = () => {
         >
           <div className="text-center">
             <div className="font-playfair text-2xl text-primary">{memoryList.length}</div>
-            <div className="font-caveat text-sm text-secondary">Memories</div>
+            <div className="font-caveat text-sm text-muted-foreground">Memories</div>
           </div>
           <div className="text-center">
-            <div className="font-playfair text-2xl text-secondary">{favoriteCount}</div>
-            <div className="font-caveat text-sm text-secondary">Favorites</div>
+            <div className="font-playfair text-2xl text-muted-foreground">{favoriteCount}</div>
+            <div className="font-caveat text-sm text-muted-foreground">Favorites</div>
           </div>
         </motion.div>
 
@@ -470,7 +470,7 @@ const Memories = () => {
           transition={{ delay: 0.5 }}
         >
           <div className="text-6xl mb-4 opacity-50">📷</div>
-          <p className="font-caveat text-2xl text-secondary">
+          <p className="font-caveat text-2xl text-muted-foreground">
             No memories in this category yet...
           </p>
         </motion.div>
