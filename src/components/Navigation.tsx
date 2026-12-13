@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, TreePine, Target, Camera, Gift, ShoppingBag } from 'lucide-react';
 import { logger } from '@/utils/logger';
-import { safeNavigate, initializeNavigation } from '@/utils/bulletproofNavigation';
 
 interface NavigationProps {
   className?: string;
