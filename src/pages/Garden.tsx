@@ -1,38 +1,30 @@
+import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Flower2, Heart, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Flower, Flower2, Sprout, Target } from 'lucide-react';
 import { Seal } from '@/components/ui/seal';
+import { useQuestJournal, completedList, CompletedQuest, QuestKind } from '@/store/questJournal';
+import { gardenPlots, gardenStats } from '@/utils/garden';
+
+const BLOOM: Record<QuestKind, { icon: typeof Flower; color: string; label: string }> = {
+  daily: { icon: Flower2, color: 'text-sage-deep', label: 'Daily quest' },
+  weekly: { icon: Flower, color: 'text-primary', label: 'Weekly quest' },
+  event: { icon: Flower, color: 'text-brass', label: 'Special event' },
+};
 
 const LoveGarden = () => {
-  const [hearts, setHearts] = useState<Array<{id: string, x: number, y: number}>>([]);
-  const [clickedUs, setClickedUs] = useState(false);
-
-  // Us in our beautiful love garden
-  const couple = { id: 'us', emoji: '💑', name: 'Us', mood: 'romantic', x: 50, y: 50 };
-
-  const handleCoupleClick = () => {
-    setClickedUs(true);
-    
-    // Create heart thought bubble
-    const thoughtBubble = {
-      id: `thought-${Date.now()}`,
-      x: 50,
-      y: 35
-    };
-    
-    setHearts(prev => [...prev, thoughtBubble]);
-    
-    setTimeout(() => {
-      setClickedUs(false);
-      setHearts(prev => prev.filter(heart => heart.id !== thoughtBubble.id));
-    }, 3000);
-  };
+  const navigate = useNavigate();
+  const completed = useQuestJournal(state => state.completed);
+  const blooms = useMemo(() => completedList(completed), [completed]);
+  const plots = useMemo(() => gardenPlots(blooms), [blooms]);
+  const stats = gardenStats(blooms);
+  const [selected, setSelected] = useState<CompletedQuest | null>(null);
+  const shown = selected ?? blooms[blooms.length - 1] ?? null;
 
   return (
-    <div className="min-h-screen bg-background p-4 pb-8 relative overflow-hidden">
-      {/* Header */}
-      <div className="relative z-10 text-center mb-8">
-        <motion.h1 
+    <div className="min-h-screen bg-background p-4 pb-8">
+      <div className="text-center mb-8">
+        <motion.h1
           className="font-display text-5xl md:text-6xl text-foreground mb-4"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -40,108 +32,106 @@ const LoveGarden = () => {
         >
           Our Love Garden
         </motion.h1>
-        <motion.p 
-          className="text-primary text-lg max-w-md mx-auto"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.8 }}
-        >
+        <p className="text-primary text-lg max-w-md mx-auto">
           A beautiful garden where our love grows stronger every day, princess ✨
-        </motion.p>
+        </p>
       </div>
 
-      {/* Love Garden Scene */}
-      <div className="relative z-10 max-w-4xl mx-auto">
-        <div className="relative bg-primary/15 rounded-3xl p-8 min-h-[500px] border border-border backdrop-blur-sm">
-          
-          {/* Garden Background Elements */}
-          <div className="absolute inset-0 rounded-3xl overflow-hidden">
-            {/* Garden path */}
-            <div className="absolute left-1/2 top-3/4 transform -translate-x-1/2 w-32 h-16 bg-accent/40 rounded-full"></div>
-            
-            {/* Flower beds */}
-            <div className="absolute top-1/4 left-1/4 w-20 h-12 bg-accent/50 rounded-full"></div>
-            <div className="absolute top-1/4 right-1/4 w-20 h-12 bg-accent/50 rounded-full"></div>
-            
-            {/* Garden bench */}
-            <div className="absolute bottom-1/4 left-1/2 transform -translate-x-1/2 w-24 h-8 bg-accent/60 rounded border border-border"></div>
-            
-            {/* Sun */}
-            <div className="absolute top-4 right-8 text-3xl">☀️</div>
+      <div className="max-w-2xl mx-auto">
+        <dl className="grid grid-cols-3 gap-3 mb-6">
+          <div className="bg-card rounded-xl p-4 text-center border border-border flex flex-col-reverse">
+            <dt className="text-xs uppercase tracking-wider text-muted-foreground">Flowers</dt>
+            <dd className="font-display text-2xl font-semibold tabular-nums text-foreground">{stats.total}</dd>
           </div>
+          <div className="bg-card rounded-xl p-4 text-center border border-border flex flex-col-reverse">
+            <dt className="text-xs uppercase tracking-wider text-muted-foreground">This week</dt>
+            <dd className="font-display text-2xl font-semibold tabular-nums text-foreground">{stats.thisWeek}</dd>
+          </div>
+          <div className="bg-card rounded-xl p-4 text-center border border-border flex flex-col-reverse">
+            <dt className="text-xs uppercase tracking-wider text-muted-foreground">Big blooms</dt>
+            <dd className="font-display text-2xl font-semibold tabular-nums text-foreground">{stats.weekly + stats.event}</dd>
+          </div>
+        </dl>
 
-          {/* Us in the garden */}
-          <motion.div
-            className="absolute cursor-pointer"
-            style={{ left: `${couple.x}%`, top: `${couple.y}%` }}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleCoupleClick}
-          >
-            <div className="text-center">
-              <div className="text-4xl mb-2">{couple.emoji}</div>
-              <div className="text-xs text-primary font-medium bg-card/80 px-2 py-1 rounded-full">
-                {couple.name}
+        <section aria-labelledby="garden-bed-heading" className="rounded-3xl border border-border bg-sage/10 p-4 sm:p-6">
+          <h2 id="garden-bed-heading" className="sr-only">Garden bed</h2>
+          <ul className="grid grid-cols-4 gap-3">
+            {plots.map((plot, index) => {
+              if (!plot) {
+                return (
+                  <li
+                    key={`empty-${index}`}
+                    className="aspect-square rounded-2xl border border-dashed border-border bg-card/40"
+                    aria-hidden
+                  />
+                );
+              }
+              const { icon: Icon, color, label } = BLOOM[plot.kind];
+              const isShown = shown?.questId === plot.questId;
+              return (
+                <li key={plot.questId}>
+                  <motion.button
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: Math.min(index, 12) * 0.03 }}
+                    onClick={() => setSelected(plot)}
+                    aria-pressed={isShown}
+                    aria-label={`${plot.title}, ${label.toLowerCase()}, ${new Date(plot.completedAt).toLocaleDateString()}`}
+                    className={`w-full aspect-square rounded-2xl border bg-card flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      isShown ? 'border-primary' : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    <Icon className={`h-8 w-8 sm:h-10 sm:w-10 ${color}`} strokeWidth={1.5} aria-hidden />
+                  </motion.button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-4 rounded-2xl bg-card border border-border p-4 min-h-[88px]" aria-live="polite">
+            {shown ? (
+              <>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">{BLOOM[shown.kind].label}</p>
+                <p className="font-display text-lg text-foreground">{shown.title}</p>
+                <p className="text-sm text-muted-foreground">
+                  Planted{' '}
+                  {new Date(shown.completedAt).toLocaleDateString(undefined, {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
+                  {shown.coins > 0 && ` · +${shown.coins} coins`}
+                </p>
+              </>
+            ) : (
+              <div className="flex items-center gap-3">
+                <Sprout className="h-6 w-6 text-sage-deep flex-shrink-0" aria-hidden />
+                <p className="text-sm text-muted-foreground">
+                  The garden is ready. Finish your first quest to plant the first flower.
+                </p>
               </div>
-              {clickedUs && (
-                <motion.div
-                  className="absolute -top-8 left-1/2 transform -translate-x-1/2 text-lg"
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0 }}
-                >
-                  💭💕
-                </motion.div>
-              )}
-            </div>
-          </motion.div>
+            )}
+          </div>
+        </section>
 
-          {/* Floating hearts */}
-          {hearts.map((heart) => (
-            <motion.div
-              key={heart.id}
-              className="absolute text-2xl pointer-events-none"
-              style={{ left: `${heart.x}%`, top: `${heart.y}%` }}
-              initial={{ opacity: 0, scale: 0, y: 0 }}
-              animate={{ 
-                opacity: [0, 1, 1, 0], 
-                scale: [0, 1.2, 1, 0.8], 
-                y: [-20, -40, -60, -80] 
-              }}
-              transition={{ duration: 2, ease: "easeOut" }}
-            >
-              💕
-            </motion.div>
-          ))}
-
-          {/* Garden decorations */}
-          <div className="absolute top-1/4 left-1/4 text-2xl">🌹</div>
-          <div className="absolute top-1/3 right-1/3 text-2xl">🌸</div>
-          <div className="absolute bottom-1/3 left-1/3 text-2xl">🌺</div>
-          <div className="absolute bottom-1/4 right-1/4 text-2xl">🌻</div>
-          <div className="absolute top-1/2 left-1/6 text-xl">🦋</div>
-          <div className="absolute top-2/3 right-1/6 text-xl">🐝</div>
+        <div className="mt-6 text-center">
+          <button
+            onClick={() => navigate('/quests')}
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-xl font-medium hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <Target size={18} aria-hidden />
+            {blooms.length ? 'Plant another flower' : 'Find a quest'}
+          </button>
         </div>
-      </div>
 
-      {/* Garden Message */}
-      <div className="relative z-10 text-center mt-8">
-        <div className="bg-accent rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-border">
-          <Seal icon={Flower2} size="sm" className="mb-3" />
-          <p className="text-lg font-semibold text-foreground mb-2">
-            Our Love Grows Here
-          </p>
-          <p className="text-sm text-primary">
-            In this beautiful garden, every flower represents a memory we've shared, 
-            every butterfly a moment of joy, and every ray of sunshine the warmth of our love.
-          </p>
-          <div className="mt-4 flex items-center justify-center gap-2 text-primary">
-            <Heart size={16} />
-            <span className="text-sm font-medium">Click on us to see our love bloom</span>
-            <Heart size={16} />
+        <div className="text-center mt-8">
+          <div className="bg-accent rounded-2xl p-6 max-w-md mx-auto border border-border">
+            <Seal icon={Flower2} size="sm" className="mb-3" />
+            <p className="text-lg font-semibold text-foreground mb-2">Our Love Grows Here</p>
+            <p className="text-sm text-muted-foreground">
+              Every quest you finish plants a flower: a small one for a daily quest, a deep red one for a
+              weekly adventure and a golden one for a special event. Tap a flower to see which quest it was.
+            </p>
           </div>
         </div>
       </div>
