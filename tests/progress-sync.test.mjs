@@ -28,6 +28,7 @@ test('collects progress keys only', () => {
   }));
   assert.deepEqual(Object.keys(blobs).sort(), ['event_completion_birthday', 'lovequest-currency']);
   assert.ok(isSyncedKey('quest_timing_daily'));
+  assert.ok(isSyncedKey('lovequest-coupon-wallet'));
   assert.ok(!isSyncedKey('lovequest_profile'));
 });
 

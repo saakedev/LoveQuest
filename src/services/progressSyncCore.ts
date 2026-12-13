@@ -6,6 +6,7 @@ const EXACT_KEYS = [
   'lovequest-currency',
   'lovequest-quests',
   'lovequest-quest-journal',
+  'lovequest-coupon-wallet',
   'lovequest_completed_events',
   'quest_timing_daily',
   'quest_timing_weekly',
