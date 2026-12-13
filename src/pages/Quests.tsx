@@ -82,7 +82,7 @@ const Quests = () => {
   ];
 
   return (
-    <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-accent">
+    <div className="min-h-screen pt-8 pb-8 px-4 relative overflow-hidden bg-background">
       
       {/* CURRENCY DISPLAY - TOP RIGHT */}
       <div className="absolute top-6 right-6 z-10">

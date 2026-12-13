@@ -29,7 +29,7 @@ const LoveGarden = () => {
   };
 
   return (
-    <div className="min-h-screen bg-accent p-4 pb-24 relative overflow-hidden">
+    <div className="min-h-screen bg-background p-4 pb-8 relative overflow-hidden">
       {/* Header */}
       <div className="relative z-10 text-center mb-8">
         <motion.h1 
