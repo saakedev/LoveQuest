@@ -10,7 +10,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { addDoc, collection, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { deleteObject, getMetadata, listAll, ref, uploadBytes } from 'firebase/storage';
 
 let env;
@@ -83,4 +83,22 @@ test('the app can upload a quest file and get its URL, nothing more', async () =
   await assertFails(uploadBytes(ref(storage, 'kat_responses/1016/a.jpg'), new Uint8Array([1]),
     { contentType: 'image/jpeg' }));
   assert.ok(true);
+});
+
+test('progress sync: only the main profile, and every write bumps rev by one', async () => {
+  const db = env.unauthenticatedContext().firestore();
+  const kat = doc(db, 'progress/kat');
+  const blobs = { 'lovequest-currency': '{"state":{"balance":100}}' };
+  await assertFails(setDoc(kat, { rev: 2, blobs, updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(kat, { rev: 1, blobs, updatedAt: serverTimestamp() }));
+  await assertSucceeds(getDoc(kat));
+  await assertFails(setDoc(kat, { rev: 1, blobs, updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(kat, { rev: 3, blobs, updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(kat, { rev: 2, blobs, updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(kat, { rev: 3, blobs, updatedAt: serverTimestamp(), extra: true }));
+  await assertFails(setDoc(kat, { rev: 3, blobs, updatedAt: new Date(0) }));
+  await assertFails(deleteDoc(kat));
+  await assertFails(getDocs(collection(db, 'progress')));
+  await assertFails(setDoc(doc(db, 'progress/someone'), { rev: 1, blobs, updatedAt: serverTimestamp() }));
+  await assertFails(getDoc(doc(db, 'progress/family')));
 });

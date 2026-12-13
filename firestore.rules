@@ -41,6 +41,13 @@ service cloud.firestore {
         && (files.size() < 10 || isValidFile(files[9]));
     }
 
+    function isValidProgress(d) {
+      return d.keys().hasOnly(['rev', 'blobs', 'updatedAt'])
+        && d.rev is int && d.rev > 0
+        && d.blobs is map && d.blobs.size() <= 60
+        && d.updatedAt == request.time;
+    }
+
     function isValidSubmission(d) {
       return d.keys().hasAll(['questId', 'questTitle', 'questType', 'userAnswer', 'submissionType', 'submittedAt', 'status'])
         && d.keys().hasOnly(['questId', 'questTitle', 'questType', 'userAnswer', 'submissionType', 'files',
@@ -67,6 +74,20 @@ service cloud.firestore {
     match /quest_submissions/{submissionId} {
       allow create: if isValidSubmission(request.resource.data);
       allow read, update, delete: if false;
+    }
+
+    // Quest progress (coins, finished quests, event progress, quotas) synced by
+    // src/services/progressSync.ts so it survives a new device. One document for the
+    // main profile. Each write must bump `rev` by exactly one, so a stale tab cannot
+    // overwrite newer progress. Not secret: readable by anyone who knows the project
+    // and the document id (there is no sign-in to scope it to).
+    match /progress/{profileId} {
+      allow get: if profileId == 'kat';
+      allow create: if profileId == 'kat' && isValidProgress(request.resource.data)
+        && request.resource.data.rev == 1;
+      allow update: if profileId == 'kat' && isValidProgress(request.resource.data)
+        && request.resource.data.rev == resource.data.rev + 1;
+      allow list, delete: if false;
     }
 
     // Everything else is closed to browsers.
