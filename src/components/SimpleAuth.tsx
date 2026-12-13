@@ -3,6 +3,7 @@ import { katSession } from '@/utils/katSession';
 import { useCurrencyStore } from '@/store/currencyStore';
 import { Seal } from '@/components/ui/seal';
 import { Heart } from 'lucide-react';
+import { PROFILE_CODES } from '@/utils/savedProfile';
 
 export interface UserProfile {
   code: string;
@@ -15,11 +16,6 @@ export interface UserProfile {
 interface SimpleAuthProps {
   onAuthenticated: (profile: UserProfile) => void;
 }
-
-const PROFILE_CODES = {
-  '1208': { mode: 'intimate' as const, name: 'Kat', resetCoins: false },
-  '1610': { mode: 'clean' as const, name: 'Family', resetCoins: false }
-};
 
 const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
   const [code, setCode] = useState('');
