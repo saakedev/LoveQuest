@@ -104,7 +104,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
   const getQuestInfo = () => {
     if (type === 'daily') {
       return {
-        title: '💕 Daily Princess Quest',
+        title: 'Daily Princess Quest',
         subtitle: 'Morning Love Ritual',
         description: canGenerate 
           ? "Start your day with a personalized quest designed to bring us closer together, princess!"
@@ -118,7 +118,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
       };
     } else {
       return {
-        title: '🌸 Weekly Princess Adventure',
+        title: 'Weekly Princess Adventure',
         subtitle: 'Epic Love Journey',
         description: canGenerate
           ? "Ready for a bigger adventure? Create your weekly quest for deeper connection, beautiful!"
@@ -244,7 +244,7 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
             {/* Countdown Timer - Super Pink! */}
             <div className="mb-6">
               <h4 className="text-center font-semibold text-primary mb-4">
-                {type === 'daily' ? '💕 Princess quest unlocks in:' : '🌸 Next adventure in:'}
+                {type === 'daily' ? 'Princess quest unlocks in' : 'Next adventure in'}
               </h4>
               <div className="grid grid-cols-4 gap-3">
                 {[

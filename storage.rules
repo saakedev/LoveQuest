@@ -1,20 +1,47 @@
 rules_version = '2';
 
-// Firebase Storage Security Rules for LoveQuest
+// Storage rules for LoveQuest.
+//
+// The web app has no Firebase Auth sign-in, so uploads are limited by path, size and
+// file type instead. The only browser upload path is the one used by
+// src/services/questSubmissionService.ts: quest_submissions/{questId}/{fileName}.
+// Files can be created and fetched by exact name (needed for getDownloadURL), but
+// not listed, overwritten or deleted from a browser. Cloud Functions (Admin SDK)
+// are not affected by these rules.
+//
+// Deploy with: firebase deploy --only storage
 service firebase.storage {
   match /b/{bucket}/o {
-    
-    // Kat's intimate responses (code: 1016)
-    match /kat_responses/1016/{allPaths=**} {
-      allow read, write: if true; // Allow all access for Kat's content
+
+    function isAllowedUpload() {
+      let type = request.resource.contentType;
+      let size = request.resource.size;
+      return type != null && (
+        // Phone videos can be large.
+        (type.matches('video/.*') && size < 150 * 1024 * 1024)
+        || ((type.matches('image/.*') || type.matches('audio/.*')) && size < 25 * 1024 * 1024)
+        || (type in [
+              'application/pdf',
+              'text/plain',
+              'application/msword',
+              'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              'application/zip',
+              'application/x-zip-compressed',
+              'application/vnd.rar',
+              'application/x-rar-compressed'
+            ] && size < 25 * 1024 * 1024)
+      );
     }
-    
-    // Guest/clean responses (code: 0812)  
-    match /guest_responses/0812/{allPaths=**} {
-      allow read, write: if true; // Allow all access for guest content
+
+    match /quest_submissions/{questId}/{fileName} {
+      allow get: if true;
+      allow list: if false;
+      // `resource == null` means the file does not exist yet, so nothing can be overwritten.
+      allow write: if resource == null && request.resource != null && isAllowedUpload();
     }
-    
-    // Deny access to other paths
+
+    // Everything else (including older kat_responses/ and guest_responses/ uploads)
+    // is closed to browsers.
     match /{allPaths=**} {
       allow read, write: if false;
     }

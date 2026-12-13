@@ -1,0 +1,24 @@
+name: Security rules tests
+on:
+  pull_request:
+    paths:
+      - firestore.rules
+      - storage.rules
+      - tests/rules/**
+      - .github/workflows/security-rules.yml
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx --yes firebase-tools@14 emulators:exec --only firestore,storage --project demo-lovequest "node --test tests/rules/*.test.mjs"

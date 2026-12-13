@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
-import { Heart, Sparkles } from 'lucide-react';
+import { Flower2, Heart, Sparkles } from 'lucide-react';
 import { useState } from 'react';
+import { Seal } from '@/components/ui/seal';
 
 const LoveGarden = () => {
   const [hearts, setHearts] = useState<Array<{id: string, x: number, y: number}>>([]);
@@ -37,7 +38,7 @@ const LoveGarden = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          Our Love Garden 🌹
+          Our Love Garden
         </motion.h1>
         <motion.p 
           className="text-primary text-lg max-w-md mx-auto"
@@ -129,7 +130,7 @@ const LoveGarden = () => {
       {/* Garden Message */}
       <div className="relative z-10 text-center mt-8">
         <div className="bg-accent rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-border">
-          <div className="text-2xl mb-3">🌹</div>
+          <Seal icon={Flower2} size="sm" className="mb-3" />
           <p className="text-lg font-semibold text-foreground mb-2">
             Our Love Grows Here
           </p>

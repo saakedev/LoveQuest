@@ -2,12 +2,13 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { ArrowLeft, Upload, Send, Gift, FileText, Film, Mic, X, RotateCw, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Upload, Send, Gift, FileText, Film, Mic, X, RotateCw, AlertCircle, Check } from 'lucide-react';
 import { useCurrencyStore } from '@/store/currencyStore';
 import { useQuestJournal, questKind, COIN_CAP, QuestKind } from '@/store/questJournal';
 import { questSubmissionService } from '@/services/questSubmissionService';
 import { EventProgressionManager } from '@/utils/eventProgressionManager';
 import { checkFiles, formatSize, MAX_FILES, MAX_FILE_MB } from '@/utils/uploadRules';
+import { Seal } from '@/components/ui/seal';
 
 interface Quest {
   id: string;
@@ -193,8 +194,8 @@ const QuestCompletion = () => {
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
         >
-          <CheckCircle2 size={48} className="mx-auto text-primary mb-4" aria-hidden />
-          <h2 className="text-3xl font-bold text-foreground mb-4">Quest Completed!</h2>
+          <Seal icon={Check} size="lg" tone="success" className="mb-4" />
+          <h2 className="text-3xl font-semibold text-foreground mb-4">Quest completed</h2>
           <p className="text-muted-foreground mb-6">
             Happy Birthday, princess! Your response has been submitted and you've earned your reward!
           </p>
