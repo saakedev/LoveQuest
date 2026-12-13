@@ -2,9 +2,36 @@ import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Filter, Heart, Clock, Gift, Coffee, Sparkles, ShoppingBag, Star } from 'lucide-react';
 import { useCurrencyStore } from '../store/currencyStore';
-import { PERSONALITY_MATCHED_COUPONS, PersonalityCoupon, purchaseCoupon } from '../data/personalityMatchedCoupons';
+import { toast } from 'sonner';
+import { PERSONALITY_MATCHED_COUPONS, PersonalityCoupon } from '../data/personalityMatchedCoupons';
 import { CouponCard, PurchasedCouponCard } from '../components/store/CouponCard';
 import { getContentFilter } from '../utils/contentFilter';
+import { useCouponWallet, sortWallet, unusedCouponIds, OwnedCoupon } from '@/store/couponWallet';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+
+async function shareRedemption(entry: OwnedCoupon) {
+  const text = `I'm using my LoveQuest coupon: ${entry.title}${entry.note ? ` (${entry.note})` : ''}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'LoveQuest coupon', text });
+      return;
+    }
+    await navigator.clipboard.writeText(text);
+    toast.success('Copied', { description: 'Paste it into your chat.' });
+  } catch (err) {
+    if ((err as Error)?.name !== 'AbortError') toast.error("Couldn't share that. Try again.");
+  }
+}
 
 const CATEGORY_ICONS = {
   reassurance: Heart,
@@ -41,7 +68,15 @@ const Store: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
-  const [purchasedCoupons, setPurchasedCoupons] = useState<PersonalityCoupon[]>([]);
+  const owned = useCouponWallet(state => state.owned);
+  const addPurchase = useCouponWallet(state => state.addPurchase);
+  const redeem = useCouponWallet(state => state.redeem);
+  const [confirmBuy, setConfirmBuy] = useState<PersonalityCoupon | null>(null);
+  const [redeeming, setRedeeming] = useState<OwnedCoupon | null>(null);
+  const [redeemNote, setRedeemNote] = useState('');
+  const wallet = useMemo(() => sortWallet(owned), [owned]);
+  const ownedIds = useMemo(() => unusedCouponIds(owned), [owned]);
+  const unusedCount = wallet.filter(entry => !entry.redeemedAt).length;
   const [activeTab, setActiveTab] = useState<'available' | 'purchased'>('available');
   
   // Apply content filtering based on user profile
@@ -79,16 +114,33 @@ const Store: React.FC = () => {
     { id: 'surprise', name: 'Surprises', count: availableCoupons.filter(c => c.category === 'surprise').length }
   ];
   
-  const handleCouponPurchase = (coupon: PersonalityCoupon) => {
-    const result = purchaseCoupon(coupon.id, balance);
-    if (result.success) {
-      spendCoins(coupon.cost, `Purchased: ${coupon.title}`);
-      setPurchasedCoupons(prev => [...prev, coupon]);
-      // Show success message
-      alert(`Successfully purchased "${coupon.title}"! 💕`);
-    } else {
-      alert(result.message);
+  const couponFor = (id: string) =>
+    contentFilteredCoupons.find(c => c.id === id) ?? PERSONALITY_MATCHED_COUPONS.find(c => c.id === id);
+
+  const completePurchase = (coupon: PersonalityCoupon) => {
+    if (!spendCoins(coupon.cost, `Purchased: ${coupon.title}`)) {
+      toast.error('Not enough coins', { description: `You need ${coupon.cost - balance} more.` });
+      return;
     }
+    addPurchase({ id: coupon.id, title: coupon.title, cost: coupon.cost });
+    toast.success(`"${coupon.title}" is in your wallet`, {
+      action: { label: 'View', onClick: () => setActiveTab('purchased') }
+    });
+  };
+
+  const completeRedemption = () => {
+    if (!redeeming) return;
+    const used = redeem(redeeming.entryId, redeemNote);
+    setRedeeming(null);
+    setRedeemNote('');
+    if (!used) {
+      toast.error('That coupon was already used');
+      return;
+    }
+    toast.success(`"${used.title}" is used`, {
+      description: 'Share it so it can happen.',
+      action: { label: 'Share', onClick: () => void shareRedemption(used) }
+    });
   };
   
   return (
@@ -140,7 +192,7 @@ const Store: React.FC = () => {
                     : 'text-primary hover:bg-accent'
                 }`}
               >
-                Purchased ({purchasedCoupons.length})
+                My coupons ({unusedCount})
               </button>
             </div>
           </div>
@@ -219,21 +271,28 @@ const Store: React.FC = () => {
               <CouponCard 
                 key={coupon.id}
                 coupon={coupon} 
-                onPurchase={handleCouponPurchase}
+                onPurchase={setConfirmBuy}
                 index={index}
                 balance={balance}
+                owned={ownedIds.has(coupon.id)}
               />
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {purchasedCoupons.map((coupon, index) => (
-              <PurchasedCouponCard 
-                key={coupon.id}
-                coupon={coupon} 
-                index={index}
-              />
-            ))}
+            {wallet.map((entry, index) => {
+              const coupon = couponFor(entry.couponId);
+              return coupon ? (
+                <PurchasedCouponCard
+                  key={entry.entryId}
+                  coupon={coupon}
+                  entry={entry}
+                  index={index}
+                  onRedeem={setRedeeming}
+                  onShare={shareRedemption}
+                />
+              ) : null;
+            })}
           </div>
         )}
         
@@ -256,7 +315,7 @@ const Store: React.FC = () => {
           </div>
         )}
         
-        {activeTab === 'purchased' && purchasedCoupons.length === 0 && (
+        {activeTab === 'purchased' && wallet.length === 0 && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">🛍️</div>
             <p className="text-primary text-lg mb-4">
@@ -271,6 +330,78 @@ const Store: React.FC = () => {
           </div>
         )}
       </div>
+
+      <AlertDialog open={!!confirmBuy} onOpenChange={open => !open && setConfirmBuy(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Buy "{confirmBuy?.title}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              It costs {confirmBuy?.cost} coins. You'll have {balance - (confirmBuy?.cost ?? 0)} left.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Not now</AlertDialogCancel>
+            <AlertDialogAction onClick={() => confirmBuy && completePurchase(confirmBuy)}>
+              Buy for {confirmBuy?.cost} coins
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog
+        open={!!redeeming}
+        onOpenChange={open => {
+          if (!open) {
+            setRedeeming(null);
+            setRedeemNote('');
+          }
+        }}
+      >
+        <DialogContent>
+          <form
+            onSubmit={event => {
+              event.preventDefault();
+              completeRedemption();
+            }}
+            className="space-y-4"
+          >
+            <DialogHeader>
+              <DialogTitle>Use "{redeeming?.title}"?</DialogTitle>
+              <DialogDescription>
+                {redeeming && couponFor(redeeming.couponId)?.redemptionInstructions}
+              </DialogDescription>
+            </DialogHeader>
+            <div>
+              <label htmlFor="redeem-note" className="block text-sm font-medium text-foreground mb-1">
+                When or how? <span className="text-muted-foreground font-normal">(optional)</span>
+              </label>
+              <input
+                id="redeem-note"
+                value={redeemNote}
+                onChange={event => setRedeemNote(event.target.value)}
+                maxLength={140}
+                placeholder="Saturday evening"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+            <DialogFooter className="gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setRedeeming(null);
+                  setRedeemNote('');
+                }}
+                className="px-4 py-2 rounded-xl border border-border text-foreground hover:bg-muted"
+              >
+                Keep it for later
+              </button>
+              <button type="submit" className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90">
+                Use it now
+              </button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

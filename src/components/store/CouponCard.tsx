@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { Clock, ShoppingCart, Coins } from 'lucide-react';
+import { Clock, ShoppingCart, Share2, CheckCircle2, Ticket } from 'lucide-react';
 import { PersonalityCoupon } from '../../data/personalityMatchedCoupons';
+import type { OwnedCoupon } from '@/store/couponWallet';
 
 interface CouponCardProps {
   coupon: PersonalityCoupon;
   onPurchase?: (coupon: PersonalityCoupon) => void;
   index: number;
   balance: number;
+  /** True while an unused copy of this coupon is already in the wallet. */
+  owned?: boolean;
 }
 
-export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, balance }) => {
-  const [isPurchasing, setIsPurchasing] = useState(false);
-  
+export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, balance, owned = false }) => {
+
   const getCategoryIcon = (category: PersonalityCoupon['category']) => {
     switch (category) {
       case 'reassurance': return '🤗';
@@ -47,21 +49,6 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, bala
       case 'celebration': return 'bg-brass/15 text-brass';
       default: return 'bg-muted text-muted-foreground';
     }
-  };
-  
-  const handlePurchase = async () => {
-    if (balance < coupon.cost) {
-      alert(`Not enough Love Coins! You need ${coupon.cost - balance} more coins.`);
-      return;
-    }
-    
-    setIsPurchasing(true);
-    
-    // Simulate processing time for better UX
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
-    onPurchase?.(coupon);
-    setIsPurchasing(false);
   };
   
   const affordable = balance >= coupon.cost;
@@ -123,27 +110,25 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, bala
         </div>
         
         <motion.button
-          onClick={handlePurchase}
-          disabled={!affordable || isPurchasing}
+          onClick={() => onPurchase?.(coupon)}
+          disabled={!affordable || owned}
+          title={!affordable && !owned ? `${coupon.cost - balance} more coins needed` : undefined}
           className={`px-4 py-2 rounded-xl font-medium transition-all duration-200 ${
-            !affordable
+            !affordable || owned
               ? 'bg-muted text-muted-foreground cursor-not-allowed'
-              : isPurchasing
-              ? 'bg-primary/50 text-primary-foreground cursor-not-allowed'
               : 'bg-primary text-primary-foreground hover:bg-primary/90'
           }`}
-          whileHover={affordable && !isPurchasing ? { scale: 1.05 } : {}}
-          whileTap={affordable && !isPurchasing ? { scale: 0.95 } : {}}
+          whileHover={affordable && !owned ? { scale: 1.05 } : {}}
+          whileTap={affordable && !owned ? { scale: 0.95 } : {}}
         >
-          {isPurchasing ? (
+          {owned ? (
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              Purchasing...
+              <Ticket size={16} aria-hidden />
+              In your wallet
             </div>
           ) : !affordable ? (
             <div className="flex items-center gap-2">
-              <span className="text-sm">💕</span>
-              Need More Love
+              {coupon.cost - balance} more coins
             </div>
           ) : (
             <div className="flex items-center gap-2">
@@ -161,10 +146,14 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, bala
 
 interface PurchasedCouponCardProps {
   coupon: PersonalityCoupon;
+  entry: OwnedCoupon;
   index: number;
+  onRedeem: (entry: OwnedCoupon) => void;
+  onShare: (entry: OwnedCoupon) => void;
 }
 
-export const PurchasedCouponCard: React.FC<PurchasedCouponCardProps> = ({ coupon }) => {
+export const PurchasedCouponCard: React.FC<PurchasedCouponCardProps> = ({ coupon, entry, onRedeem, onShare }) => {
+  const used = !!entry.redeemedAt;
   const getCategoryIcon = (category: PersonalityCoupon['category']) => {
     switch (category) {
       case 'reassurance': return '🤗';
@@ -203,14 +192,18 @@ export const PurchasedCouponCard: React.FC<PurchasedCouponCardProps> = ({ coupon
   
   return (
     <motion.div
-      className="bg-success/15 rounded-2xl p-6 shadow-lg border-2 border-success/50 relative overflow-hidden"
+      className={`rounded-2xl p-6 shadow-lg border-2 relative overflow-hidden ${
+        used ? 'bg-muted/60 border-border' : 'bg-success/15 border-success/50'
+      }`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -2, scale: 1.01 }}
     >
-      {/* PURCHASED BADGE */}
-      <div className="absolute top-4 right-4 bg-success text-white px-3 py-1 rounded-full text-xs font-semibold">
-        ✓ OWNED
+      <div
+        className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold ${
+          used ? 'bg-ink-soft text-paper' : 'bg-success text-success-foreground'
+        }`}
+      >
+        {used ? 'USED' : 'OWNED'}
       </div>
       
       {/* Header */}
@@ -251,16 +244,34 @@ export const PurchasedCouponCard: React.FC<PurchasedCouponCardProps> = ({ coupon
         </p>
       </div>
       
-      {/* Value Display */}
-      <div className="mt-4 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-success">
-          <span className="text-lg">💕</span>
-          <span className="font-semibold">Worth {coupon.cost} Love</span>
+      <p className="mt-4 text-xs text-muted-foreground">
+        Bought {new Date(entry.purchasedAt).toLocaleDateString()} for {entry.cost} coins
+      </p>
+
+      {used ? (
+        <div className="mt-3 rounded-xl bg-card/80 border border-border p-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <CheckCircle2 size={16} className="text-success" aria-hidden />
+            Used {new Date(entry.redeemedAt!).toLocaleDateString()}
+          </p>
+          {entry.note && <p className="text-sm text-muted-foreground mt-1">"{entry.note}"</p>}
+          <button
+            onClick={() => onShare(entry)}
+            className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            <Share2 size={14} aria-hidden />
+            Share again
+          </button>
         </div>
-        <div className="text-xs text-success bg-success/15 px-2 py-1 rounded-full">
-          Ready to Use
-        </div>
-      </div>
+      ) : (
+        <button
+          onClick={() => onRedeem(entry)}
+          className="mt-3 w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground py-2.5 rounded-xl font-medium hover:bg-primary/90"
+        >
+          <Ticket size={16} aria-hidden />
+          Use this coupon
+        </button>
+      )}
     </motion.div>
   );
 };
