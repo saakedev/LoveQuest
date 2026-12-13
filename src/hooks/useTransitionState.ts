@@ -12,12 +12,34 @@ export interface TransitionState {
   timestamp: number;
 }
 
+// sessionStorage flag: the prologue plays once per browser session
+export const PROLOGUE_SEEN_KEY = 'lovequest-prologue-seen';
+
+const hasSeenPrologue = (): boolean => {
+  try {
+    return sessionStorage.getItem(PROLOGUE_SEEN_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+const markPrologueSeen = () => {
+  try {
+    sessionStorage.setItem(PROLOGUE_SEEN_KEY, 'true');
+  } catch {
+    // sessionStorage unavailable (e.g. privacy mode); the prologue will just play again
+  }
+};
+
 export const useTransitionState = () => {
-  const [transitionState, setTransitionState] = useState<TransitionState>({
-    phase: 'prologue',
-    progress: 0,
-    direction: 'forward',
-    timestamp: Date.now()
+  const [transitionState, setTransitionState] = useState<TransitionState>(() => {
+    const seen = hasSeenPrologue();
+    return {
+      phase: seen ? 'main' : 'prologue',
+      progress: seen ? 1 : 0,
+      direction: 'forward',
+      timestamp: Date.now()
+    };
   });
 
   const startTransition = useCallback((direction: 'forward' | 'backward' = 'forward') => {
@@ -37,6 +59,7 @@ export const useTransitionState = () => {
   }, []);
 
   const completeTransition = useCallback(() => {
+    markPrologueSeen();
     setTransitionState(prev => ({
       phase: prev.direction === 'forward' ? 'main' : 'prologue',
       progress: 1,

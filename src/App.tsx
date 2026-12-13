@@ -19,6 +19,7 @@ import { initializeContentFilter } from "./utils/contentFilter";
 import { initializeStorageService } from "./services/firebaseStorage";
 import { initializePreloading } from "./utils/preloadUtils";
 import { logger } from "./utils/logger";
+import { parseSavedProfile, SAVED_PROFILE_KEY } from "./utils/savedProfile";
 import { PageSkeleton } from "./components/ui/page-skeleton";
 
 // Initialize preloading early
@@ -149,8 +150,28 @@ const AppContent = () => {
   );
 };
 
+// Restore a valid saved sign-in so a reload or deep link doesn't ask for the code again.
+// No welcome coin gift here: that only happens on a fresh sign-in in SimpleAuth.
+const restoreSavedProfile = (): UserProfile | null => {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(SAVED_PROFILE_KEY);
+  } catch {
+    return null;
+  }
+  const profile = parseSavedProfile(raw);
+  if (!profile) return null;
+  logger.userAction('Saved Profile Restored', 'App', {
+    name: profile.name,
+    mode: profile.mode
+  });
+  initializeContentFilter(profile);
+  initializeStorageService(profile);
+  return profile;
+};
+
 const App = () => {
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(restoreSavedProfile);
 
   const handleAuthenticated = (profile: UserProfile) => {
     logger.userAction('User Authenticated', 'SimpleAuth', { 
