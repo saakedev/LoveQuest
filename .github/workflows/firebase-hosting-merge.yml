@@ -6,6 +6,12 @@ on:
   push:
     branches:
       - main
+# Merges close together used to deploy in parallel, and whichever finished last
+# won, so an older build could overwrite a newer one. Queue them instead: a
+# running deploy finishes, and only the newest waiting push deploys after it.
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
