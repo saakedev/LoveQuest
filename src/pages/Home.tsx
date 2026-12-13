@@ -13,6 +13,8 @@ import { useCurrencyStore } from '@/store/currencyStore';
 import { useQuestStore } from '@/store/questStore';
 import { logger } from '@/utils/logger';
 import { getTimeBasedNickname, isBirthdayToday } from '@/data/personalizedContent';
+import { Seal } from '@/components/ui/seal';
+import { Flower2, Heart } from 'lucide-react';
 
 
 const Home = () => {
@@ -59,13 +61,13 @@ const Home = () => {
               className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground mb-4 font-medium"
             >
               {isBirthdayToday() 
-                ? `Happy Birthday ${getTimeBasedNickname()}! 🎂`
-                : `Welcome back, ${getTimeBasedNickname()}! ✨`
+                ? `Happy Birthday, ${getTimeBasedNickname()}`
+                : `Welcome back, ${getTimeBasedNickname()}`
               }
             </motion.h1>
             
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Your magical sanctuary awaits, filled with love crafted just for you ✨
+              Your quests, memories and love notes, kept in one book.
             </p>
           </motion.div>
 
@@ -76,7 +78,7 @@ const Home = () => {
           >
             <div className="bg-card/80 backdrop-blur-sm rounded-2xl p-8 border border-border shadow-lg">
               <div className="text-center">
-                <div className="text-3xl mb-4">🌸</div>
+                <Seal icon={Flower2} className="mb-4" />
                 <h2 className="font-display text-2xl text-foreground mb-4">
                   Welcome to Your Digital Sanctuary
                 </h2>
@@ -103,7 +105,7 @@ const Home = () => {
           >
             <div className="bg-accent rounded-2xl p-8 border border-border shadow-lg">
               <div className="text-center">
-                <div className="text-3xl mb-4">💕</div>
+                <Seal icon={Heart} className="mb-4" />
                 <h2 className="font-display text-2xl text-foreground mb-4">
                   Today's Love Note
                 </h2>

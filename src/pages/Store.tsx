@@ -5,6 +5,8 @@ import { useCurrencyStore } from '../store/currencyStore';
 import { PERSONALITY_MATCHED_COUPONS, PersonalityCoupon, purchaseCoupon } from '../data/personalityMatchedCoupons';
 import { CouponCard, PurchasedCouponCard } from '../components/store/CouponCard';
 import { getContentFilter } from '../utils/contentFilter';
+import { CoinBalance } from '@/components/ui/coin-balance';
+import { Seal } from '@/components/ui/seal';
 
 const CATEGORY_ICONS = {
   reassurance: Heart,
@@ -96,22 +98,14 @@ const Store: React.FC = () => {
       
       {/* LOVE CURRENCY DISPLAY - TOP RIGHT */}
       <div className="absolute top-6 right-6 z-10">
-        <div className="bg-card/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border border-border">
-          <div className="flex items-center gap-2">
-            <div className="text-lg">💕</div>
-            <div>
-              <div className="text-lg font-semibold text-foreground">{balance}</div>
-              <div className="text-xs text-primary">Love Coins</div>
-            </div>
-          </div>
-        </div>
+        <CoinBalance balance={balance} />
       </div>
 
       {/* ELEGANT HEADER */}
       <div className="max-w-6xl mx-auto mb-8">
         <div className="text-center mb-6">
           <h1 className="text-4xl font-display text-foreground mb-2">
-            Love Store 💕
+            Love Store
           </h1>
           <p className="text-primary text-xl">
             Spend your Love Coins on meaningful rewards, sweetheart
@@ -240,9 +234,9 @@ const Store: React.FC = () => {
         {/* Empty States */}
         {activeTab === 'available' && filteredCoupons.length === 0 && (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">💕</div>
-            <p className="text-primary text-lg mb-4">
-              No coupons found matching your search.
+            <Seal icon={Search} size="lg" tone="muted" className="mb-4" />
+            <p className="text-muted-foreground text-lg mb-4">
+              No coupons match that search.
             </p>
             <button
               onClick={() => {
@@ -251,14 +245,14 @@ const Store: React.FC = () => {
               }}
               className="text-primary hover:underline font-medium"
             >
-              Clear filters and show all coupons
+              Clear filters
             </button>
           </div>
         )}
         
         {activeTab === 'purchased' && purchasedCoupons.length === 0 && (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">🛍️</div>
+            <Seal icon={ShoppingBag} size="lg" className="mb-4" />
             <p className="text-primary text-lg mb-4">
               No purchased coupons yet, sweetheart!
             </p>
@@ -266,7 +260,7 @@ const Store: React.FC = () => {
               onClick={() => setActiveTab('available')}
               className="bg-primary text-white px-6 py-3 rounded-xl font-medium hover:bg-primary/90 transition-all"
             >
-              Browse Available Coupons
+              Browse coupons
             </button>
           </div>
         )}
