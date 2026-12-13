@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, TreePine, Target, Camera, Gift, ShoppingBag } from 'lucide-react';
+import { Home, BookOpen, Target, Camera, Flower2, ShoppingBag } from 'lucide-react';
 import { logger } from '@/utils/logger';
 
 interface NavigationProps {
@@ -10,22 +9,22 @@ interface NavigationProps {
 
 const navItems = [
   { id: 'home', icon: Home, label: 'Home', path: '/home' },
-  { id: 'timeline', icon: TreePine, label: 'Timeline', path: '/timeline' },
+  { id: 'timeline', icon: BookOpen, label: 'Timeline', path: '/timeline' },
   { id: 'quests', icon: Target, label: 'Quests', path: '/quests' },
   { id: 'store', icon: ShoppingBag, label: 'Store', path: '/store' },
   { id: 'memories', icon: Camera, label: 'Memories', path: '/memories' },
-  { id: 'garden', icon: Gift, label: 'Garden', path: '/garden' },
+  { id: 'garden', icon: Flower2, label: 'Garden', path: '/garden' },
 ];
 
 export default function Navigation({ className = "" }: NavigationProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   const getCurrentPage = () => {
     const path = location.pathname;
     if (path === '/' || path === '/home') return 'home';
-    return path.slice(1); // Remove leading slash
+    if (path.startsWith('/quest/')) return 'quests';
+    return path.slice(1).split('/')[0]; // Remove leading slash
   };
 
   const currentPage = getCurrentPage();
@@ -44,110 +43,41 @@ export default function Navigation({ className = "" }: NavigationProps) {
   };
 
   return (
-    <>
-      <motion.nav
-        role="navigation"
-        aria-label="Main navigation"
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.5 }}
-        className={`fixed bottom-0 left-0 right-0 z-50 px-4 py-2 md:py-3 ${className}`}
-        style={{
-          background: 'hsl(var(--vellum) / 0.96)',
-          backdropFilter: 'blur(12px)',
-          borderTop: '1px solid hsl(var(--rule))',
-          pointerEvents: 'auto' // Ensure it's clickable
-        }}
-      >
-      <div className="flex justify-around items-center max-w-md mx-auto relative">
-        {/* Active tab background */}
-        <motion.div
-          className="absolute bg-accent rounded-xl h-12 w-12"
-          animate={{
-            x: navItems.findIndex(item => item.id === currentPage) * (100 / navItems.length) + '%',
-          }}
-          transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-          style={{
-            left: `${(navItems.findIndex(item => item.id === currentPage) / navItems.length) * 100}%`,
-            transform: 'translateX(-50%)',
-          }}
-        />
-
-        {navItems.map((item, index) => {
+    <nav
+      aria-label="Main navigation"
+      className={`fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 backdrop-blur-md ${className}`}
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
+      <ul className="mx-auto grid h-[var(--nav-height)] max-w-lg grid-cols-6 px-1">
+        {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentPage === item.id;
-          const isHovered = hoveredItem === item.id;
-          
+
           return (
-            <motion.button
-              key={item.id}
-              onClick={() => handleNavigation(item)}
-              aria-label={`Navigate to ${item.label}`}
-              aria-current={isActive ? 'page' : undefined}
-              className={`relative flex flex-col items-center p-2 rounded-xl transition-all duration-300 ${
-                isActive 
-                  ? 'text-primary' 
-                  : 'text-muted-foreground hover:text-primary'
-              }`}
-              onHoverStart={() => {
-                setHoveredItem(item.id);
-                logger.userAction(`Hover ${item.label}`, 'Navigation', { item: item.id });
-              }}
-              onHoverEnd={() => setHoveredItem(null)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              style={{ 
-                minHeight: '44px', 
-                minWidth: '44px',
-                pointerEvents: 'auto' // Ensure button is clickable
-              }}
-            >
-              {/* Hover background */}
-              {isHovered && !isActive && (
-                <motion.div
-                  className="absolute inset-0 bg-primary/10 rounded-xl"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  transition={{ duration: 0.2 }}
-                />
-              )}
-              
-              <motion.div
-                animate={isActive ? { y: -2 } : { y: 0 }}
-                transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                className="relative z-10 flex flex-col items-center"
+            <li key={item.id} className="flex">
+              <button
+                type="button"
+                onClick={() => handleNavigation(item)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                }`}
               >
-                <Icon 
-                  size={20} 
-                  className={`transition-colors duration-200 ${
-                    isActive ? 'text-primary' : 'text-muted-foreground'
-                  }`}
-                />
-                
-                {/* Label appears on active */}
                 {isActive && (
                   <motion.span
-                    initial={{ opacity: 0, scale: 0.8, y: 5 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    className="text-xs mt-1 text-primary"
-                  >
-                    {item.label}
-                  </motion.span>
+                    layoutId="nav-active-mark"
+                    className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-primary"
+                    transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+                    aria-hidden="true"
+                  />
                 )}
-              </motion.div>
-              
-            </motion.button>
+                <Icon size={20} strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            </li>
           );
         })}
-
-      </div>
-
-      {/* Bottom glow effect */}
-      <div 
-        className="absolute bottom-0 left-0 right-0 h-px bg-border"
-      />
-    </motion.nav>
-    </>
+      </ul>
+    </nav>
   );
 }

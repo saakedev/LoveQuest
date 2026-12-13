@@ -17,6 +17,7 @@ import {
 import { ImageWithFallback } from '@/components/ImageWithFallback';
 import { useMemoryAlbum, useStoredPhoto, MemoryCategory } from '@/store/memoryAlbum';
 import { Seal } from '@/components/ui/seal';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface Memory {
   id: string;
@@ -165,7 +166,7 @@ function MemoryPhoto({ memory, ownPhoto }: { memory: ShownMemory; ownPhoto: bool
     return stored ? (
       <img src={stored} alt={memory.title} className="w-full object-cover" />
     ) : (
-      <div className="w-full aspect-[4/3] bg-muted animate-pulse" aria-hidden />
+      <Skeleton className="w-full aspect-[4/3] rounded-none" aria-hidden />
     );
   }
   return <ImageWithFallback src={memory.stockImage} alt={memory.title} className="w-full object-cover" />;
@@ -503,7 +504,7 @@ const Memories = () => {
   const favoriteCount = all.filter((m) => favorites[m.id] ?? m.favoriteByDefault).length;
 
   return (
-    <div className="min-h-screen pt-8 pb-28 px-4 relative overflow-hidden">
+    <div className="min-h-screen pt-8 pb-8 px-4 relative overflow-hidden">
       <header className="text-center mb-8">
         <h1 className="font-display text-5xl md:text-6xl text-primary mb-4">Our Love Story</h1>
         <p className="text-2xl text-muted-foreground max-w-md mx-auto mb-6">
