@@ -145,3 +145,19 @@
     box-shadow: var(--shadow-page);
   }
 }
+
+/*
+ * Respect the OS "reduce motion" setting for CSS animations and transitions.
+ * Motion (framer) animations are handled by <MotionConfig reducedMotion="user">
+ * in App.tsx and the helpers in src/utils/animations.ts.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -6,7 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
-import { standardAnimations } from '@/utils/animations';
+import { standardAnimations, usePrefersReducedMotion } from '@/utils/animations';
 import { logger } from '@/utils/logger';
 
 interface ProloguePageProps {
@@ -33,6 +33,7 @@ const AuthenticNicknameTypewriter = () => {
   ];
   
   // EXPLICIT PHASE LOCK - Only one phase active at any time
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [phase, setPhase] = useState<'typing' | 'pausing' | 'deleting'>('typing');
   const [messageIndex, setMessageIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
@@ -110,10 +111,12 @@ const AuthenticNicknameTypewriter = () => {
     <>
       <span className="text-black font-semibold">
         {displayText}
+        {/* The one looping accent in the app: a blinking caret, still when reduced motion is on */}
         <motion.span
-          animate={{ opacity: [1, 0, 1] }}
-          transition={{ duration: 1, repeat: Infinity }}
-          className="text-black/70 ml-1"
+          aria-hidden="true"
+          animate={prefersReducedMotion ? { opacity: 1 } : { opacity: [1, 0, 1] }}
+          transition={prefersReducedMotion ? { duration: 0 } : { duration: 1, repeat: Infinity }}
+          className="text-foreground/70 ml-1"
         >
           |
         </motion.span>
@@ -148,54 +151,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
       animate="animate"
       exit="exit"
     >
-      {/* Moving white gradients */}
-      <motion.div
-        className="absolute inset-0"
-        style={{
-          background: `radial-gradient(ellipse 1000px 500px at 50% 30%, hsl(var(--oxblood) / 0.13) 0%, hsl(var(--oxblood) / 0.04) 60%, transparent 80%)`
-        }}
-        animate={{
-          background: [
-            `radial-gradient(ellipse 1000px 500px at 50% 30%, hsl(var(--oxblood) / 0.13) 0%, hsl(var(--oxblood) / 0.04) 60%, transparent 80%)`,
-            `radial-gradient(ellipse 1100px 550px at 30% 40%, hsl(var(--oxblood) / 0.11) 0%, hsl(var(--oxblood) / 0.04) 58%, transparent 78%)`,
-            `radial-gradient(ellipse 950px 475px at 70% 50%, hsl(var(--oxblood) / 0.14) 0%, hsl(var(--oxblood) / 0.05) 62%, transparent 82%)`,
-            `radial-gradient(ellipse 1050px 525px at 40% 20%, hsl(var(--oxblood) / 0.12) 0%, hsl(var(--oxblood) / 0.04) 59%, transparent 79%)`,
-            `radial-gradient(ellipse 1000px 500px at 50% 30%, hsl(var(--oxblood) / 0.13) 0%, hsl(var(--oxblood) / 0.04) 60%, transparent 80%)`
-          ]
-        }}
-        transition={{
-          duration: 18,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      />
 
-      {/* Gentle floating elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(15)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute text-primary/50 text-lg"
-            style={{
-              left: `${10 + (i * 6)}%`,
-              top: `${15 + (i * 5)}%`,
-            }}
-            animate={{
-              y: [-8, 8, -8],
-              opacity: [0.2, 0.4, 0.2],
-              rotate: [-3, 3, -3]
-            }}
-            transition={{
-              duration: 8 + i * 1.5,
-              repeat: Infinity,
-              delay: i * 0.8,
-              ease: "easeInOut"
-            }}
-          >
-            {['🌸', '✨', '💕', '🌿', '💫', '🦋', '🌺', '💖', '🌷', '🌹', '💝', '🌻', '🌼', '🤍', '🕊️'][i]}
-          </motion.div>
-        ))}
-      </div>
 
       {/* Main Content - No boring box! */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-8 text-center">
