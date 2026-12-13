@@ -82,7 +82,7 @@ const memories: TimelineMemory[] = [
     title: 'Your Graduation Day',
     date: 'June 22, 2024',
     description: 'So proud of my smart, beautiful girl. Even through the screen, your smile lit up my whole world, sunshine.',
-    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&h=300&fit=crop',
+    image: 'https://images.unsplash.com/photo-1627556704290-2b1f5853ff78?w=400&h=300&fit=crop',
     isSpecial: true,
     emotion: '🎓'
   },
