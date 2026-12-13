@@ -140,44 +140,12 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
       {/* Beautiful Background with Gradient */}
       <div className={`absolute inset-0 ${questInfo.bgGradient} rounded-3xl`} />
       
-      {/* Floating particles - Only 3 particles for performance */}
-      <div className="absolute inset-0 overflow-hidden rounded-3xl">
-        {questInfo.particles.map((particle, i) => (
-          <motion.div
-            key={i}
-            className="absolute text-2xl opacity-20"
-            initial={{ 
-              x: Math.random() * 80 + 10 + '%',
-              y: '100%',
-              rotate: 0
-            }}
-            animate={{
-              y: '-10%',
-              rotate: 180,
-              x: Math.random() * 80 + 10 + '%'
-            }}
-            transition={{
-              duration: 15 + Math.random() * 5,
-              repeat: Infinity,
-              delay: i * 4,
-              ease: "linear"
-            }}
-          >
-            {particle}
-          </motion.div>
-        ))}
-      </div>
-
       <div className="relative z-10 p-8">
         {/* Quest Header */}
         <div className="text-center mb-8">
-          <motion.div
-            className="text-5xl mb-4"
-            animate={{ scale: [1, 1.1, 1] }}
-            transition={{ duration: 3, repeat: Infinity }}
-          >
+          <div className="text-5xl mb-4" aria-hidden="true">
             {questInfo.icon}
-          </motion.div>
+          </div>
           
           <h2 className="font-display text-3xl font-bold text-foreground mb-2">
             {questInfo.title}
@@ -199,15 +167,11 @@ const TimedQuestTab = ({ type, onGenerateQuest }: TimedQuestTabProps) => {
             transition={{ type: "spring", stiffness: 200 }}
           >
             <div className="text-center mb-6">
-              <motion.div 
-                className="inline-flex items-center gap-2 bg-accent text-foreground px-4 py-2 rounded-full font-semibold"
-                animate={{ scale: [1, 1.05, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              >
-                <Heart className="animate-pulse" size={20} />
+              <div className="inline-flex items-center gap-2 bg-accent text-foreground px-4 py-2 rounded-full font-semibold">
+                <Heart size={20} />
                 PRINCESS QUEST READY!
-                <Heart className="animate-pulse" size={20} />
-              </motion.div>
+                <Heart size={20} />
+              </div>
             </div>
             
             <div className={`${questInfo.cardGradient} rounded-2xl p-6 text-white text-center`}>
