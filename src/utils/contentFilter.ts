@@ -1,4 +1,4 @@
-import { UserProfile } from '@/components/ProfileAuth';
+import type { UserProfile } from '@/components/ProfileAuth';
 
 export interface FilteredContent {
   title: string;
@@ -28,6 +28,11 @@ export class ContentFilter {
     'our relationship', 'boyfriend', 'girlfriend', 'love you',
     'miss you', 'together', 'visit', 'distance', 'anniversary'
   ];
+
+  /** True for the family profile, which should see no nicknames or intimate items. */
+  isCleanMode(): boolean {
+    return this.profile.mode === 'clean';
+  }
 
   filterQuest(quest: any): FilteredContent {
     if (this.profile.mode === 'intimate') {
@@ -145,11 +150,14 @@ export class ContentFilter {
       };
     }
 
-    // Clean mode: Filter intimate coupons
+    // Clean mode: Filter intimate coupons. The intimate category and anything that
+    // needs consent are hidden outright, since their wording doesn't always contain a
+    // keyword (the bath guide only says "romantic").
     const content = `${coupon.title} ${coupon.description}`.toLowerCase();
-    const hasIntimateContent = this.intimateKeywords.some(keyword => 
-      content.includes(keyword.toLowerCase())
-    );
+    const hasIntimateContent =
+      coupon.category === 'intimate' ||
+      coupon.requiresConsent === true ||
+      this.intimateKeywords.some(keyword => content.includes(keyword.toLowerCase()));
 
     if (hasIntimateContent) {
       return {

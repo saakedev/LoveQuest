@@ -16,6 +16,7 @@ import { getTimeBasedNickname, isBirthdayToday } from '@/data/personalizedConten
 import { Seal } from '@/components/ui/seal';
 import { Flower2, Heart } from 'lucide-react';
 import { TodaysQuestCard } from '@/components/TodaysQuestCard';
+import { getContentFilter } from '@/utils/contentFilter';
 
 
 /** A journal-style chapter mark: small roman numeral, title, hairline rule. */
@@ -31,6 +32,8 @@ const Home = () => {
   const balance = useCurrencyStore(state => state.balance);
   const completedCount = useQuestJournal(state => Object.keys(state.completed).length);
   const memoriesAdded = useMemoryAlbum(state => state.added.length);
+  // The family profile sees the page without Kat's nicknames
+  const cleanMode = getContentFilter()?.isCleanMode() ?? false;
 
   const stats = {
     quests: completedCount,
@@ -67,9 +70,11 @@ const Home = () => {
             <motion.h1 
               className="font-display text-display text-foreground mb-3 font-medium"
             >
-              {isBirthdayToday() 
-                ? `Happy Birthday, ${getTimeBasedNickname()}`
-                : `Welcome back, ${getTimeBasedNickname()}`
+              {cleanMode
+                ? 'Welcome back'
+                : isBirthdayToday()
+                  ? `Happy Birthday, ${getTimeBasedNickname()}`
+                  : `Welcome back, ${getTimeBasedNickname()}`
               }
             </motion.h1>
             
@@ -128,7 +133,9 @@ const Home = () => {
                   Today's Love Note
                 </h2>
                 <p className="font-display italic text-lg text-primary leading-relaxed max-w-2xl mx-auto">
-                  {isBirthdayToday() 
+                  {cleanMode
+                    ? 'This space is yours to explore, with quests, memories and surprises along the way.'
+                    : isBirthdayToday()
                     ? `Happy Birthday, my beautiful ${getTimeBasedNickname()}! This entire digital world was created just for you, filled with adventures, surprises, and all my love. You deserve everything magical! 🎉`
                     : `Hello my sweet ${getTimeBasedNickname()}! This magical space is yours to explore, filled with love, quests, and surprises crafted just for you. Every moment here is a celebration of us! 💕`
                   }

@@ -160,7 +160,9 @@ const Store: React.FC = () => {
             Love Store
           </h1>
           <p className="text-primary text-xl">
-            Spend your Love Coins on meaningful rewards, sweetheart
+            {getContentFilter()?.isCleanMode()
+              ? 'Spend your Love Coins on meaningful rewards'
+              : 'Spend your Love Coins on meaningful rewards, sweetheart'}
           </p>
         </div>
 
