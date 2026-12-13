@@ -28,10 +28,10 @@ const LoveGarden = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 pb-24 relative overflow-hidden">
+    <div className="min-h-screen bg-accent p-4 pb-24 relative overflow-hidden">
       {/* ELEGANT ROMANTIC BACKGROUND - MATCHES SITE PALETTE */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-pink-100/20 via-rose-100/15 to-pink-100/20" />
+        <div className="absolute inset-0 bg-accent/20" />
         
         {/* Floating flowers */}
         {[...Array(8)].map((_, i) => (
@@ -62,7 +62,7 @@ const LoveGarden = () => {
       {/* Header */}
       <div className="relative z-10 text-center mb-8">
         <motion.h1 
-          className="font-playfair text-5xl md:text-6xl text-pink-800 mb-4"
+          className="font-playfair text-5xl md:text-6xl text-foreground mb-4"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
@@ -70,7 +70,7 @@ const LoveGarden = () => {
           Our Love Garden 🌹
         </motion.h1>
         <motion.p 
-          className="text-pink-700 text-lg max-w-md mx-auto"
+          className="text-primary text-lg max-w-md mx-auto"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.8 }}
@@ -81,19 +81,19 @@ const LoveGarden = () => {
 
       {/* Love Garden Scene */}
       <div className="relative z-10 max-w-4xl mx-auto">
-        <div className="relative bg-gradient-to-br from-pink-200/30 to-rose-200/30 rounded-3xl p-8 min-h-[500px] border border-pink-200/50 backdrop-blur-sm">
+        <div className="relative bg-primary/15 rounded-3xl p-8 min-h-[500px] border border-border backdrop-blur-sm">
           
           {/* Garden Background Elements */}
           <div className="absolute inset-0 rounded-3xl overflow-hidden">
             {/* Garden path */}
-            <div className="absolute left-1/2 top-3/4 transform -translate-x-1/2 w-32 h-16 bg-pink-100/40 rounded-full"></div>
+            <div className="absolute left-1/2 top-3/4 transform -translate-x-1/2 w-32 h-16 bg-accent/40 rounded-full"></div>
             
             {/* Flower beds */}
-            <div className="absolute top-1/4 left-1/4 w-20 h-12 bg-rose-100/50 rounded-full"></div>
-            <div className="absolute top-1/4 right-1/4 w-20 h-12 bg-rose-100/50 rounded-full"></div>
+            <div className="absolute top-1/4 left-1/4 w-20 h-12 bg-accent/50 rounded-full"></div>
+            <div className="absolute top-1/4 right-1/4 w-20 h-12 bg-accent/50 rounded-full"></div>
             
             {/* Garden bench */}
-            <div className="absolute bottom-1/4 left-1/2 transform -translate-x-1/2 w-24 h-8 bg-pink-100/60 rounded border border-pink-200/40"></div>
+            <div className="absolute bottom-1/4 left-1/2 transform -translate-x-1/2 w-24 h-8 bg-accent/60 rounded border border-border"></div>
             
             {/* Sun */}
             <div className="absolute top-4 right-8 text-3xl">☀️</div>
@@ -112,7 +112,7 @@ const LoveGarden = () => {
           >
             <div className="text-center">
               <div className="text-4xl mb-2">{couple.emoji}</div>
-              <div className="text-xs text-pink-700 font-medium bg-white/80 px-2 py-1 rounded-full">
+              <div className="text-xs text-primary font-medium bg-card/80 px-2 py-1 rounded-full">
                 {couple.name}
               </div>
               {clickedUs && (
@@ -158,16 +158,16 @@ const LoveGarden = () => {
 
       {/* Garden Message */}
       <div className="relative z-10 text-center mt-8">
-        <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-pink-200/50">
+        <div className="bg-accent rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-border">
           <div className="text-2xl mb-3">🌹</div>
-          <p className="text-lg font-semibold text-pink-800 mb-2">
+          <p className="text-lg font-semibold text-foreground mb-2">
             Our Love Grows Here
           </p>
-          <p className="text-sm text-pink-700">
+          <p className="text-sm text-primary">
             In this beautiful garden, every flower represents a memory we've shared, 
             every butterfly a moment of joy, and every ray of sunshine the warmth of our love.
           </p>
-          <div className="mt-4 flex items-center justify-center gap-2 text-pink-600">
+          <div className="mt-4 flex items-center justify-center gap-2 text-primary">
             <Heart size={16} />
             <span className="text-sm font-medium">Click on us to see our love bloom</span>
             <Heart size={16} />

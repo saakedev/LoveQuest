@@ -126,7 +126,7 @@ export const PersonalizedGreeting: React.FC<PersonalizedGreetingProps> = ({
         >
           <Sparkles 
             size={iconSizes[size] - 4} 
-            className="text-secondary"
+            className="text-muted-foreground"
           />
         </motion.div>
       )}

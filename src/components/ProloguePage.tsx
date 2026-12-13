@@ -122,12 +122,12 @@ const AuthenticNicknameTypewriter = () => {
       {/* IN-BROWSER DEBUG OVERLAY */}
       {debugMode && (
         <div className="fixed bottom-4 right-4 bg-black/90 text-white text-xs p-3 rounded-lg font-mono z-50 min-w-[200px]">
-          <div className="text-yellow-400 font-bold mb-2">🩸 TYPEWRITER DEBUG</div>
-          <div>Phase: <span className="text-green-400">{phase}</span></div>
-          <div>Nickname: <span className="text-blue-400">{messages[messageIndex]}</span></div>
-          <div>Timer Active: <span className="text-red-400">{currentTimer ? '✓' : '✗'}</span></div>
-          <div>Letters: <span className="text-purple-400">{displayText.length}/{messages[messageIndex].length}</span></div>
-          <div>Display: "<span className="text-cyan-400">{displayText}</span>"</div>
+          <div className="text-brass font-bold mb-2">🩸 TYPEWRITER DEBUG</div>
+          <div>Phase: <span className="text-success">{phase}</span></div>
+          <div>Nickname: <span className="text-primary">{messages[messageIndex]}</span></div>
+          <div>Timer Active: <span className="text-destructive">{currentTimer ? '✓' : '✗'}</span></div>
+          <div>Letters: <span className="text-primary">{displayText.length}/{messages[messageIndex].length}</span></div>
+          <div>Display: "<span className="text-primary">{displayText}</span>"</div>
         </div>
       )}
     </>
@@ -141,7 +141,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
     <motion.div 
       className="min-h-screen w-full relative overflow-hidden"
       style={{
-        background: "#fdf2f8"
+        background: "hsl(var(--paper))"
       }}
       variants={standardAnimations.pageTransition}
       initial="initial"
@@ -152,15 +152,15 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
       <motion.div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse 1000px 500px at 50% 30%, rgba(236, 72, 153, 0.25) 0%, rgba(236, 72, 153, 0.08) 60%, transparent 80%)`
+          background: `radial-gradient(ellipse 1000px 500px at 50% 30%, hsl(var(--oxblood) / 0.13) 0%, hsl(var(--oxblood) / 0.04) 60%, transparent 80%)`
         }}
         animate={{
           background: [
-            `radial-gradient(ellipse 1000px 500px at 50% 30%, rgba(236, 72, 153, 0.25) 0%, rgba(236, 72, 153, 0.08) 60%, transparent 80%)`,
-            `radial-gradient(ellipse 1100px 550px at 30% 40%, rgba(236, 72, 153, 0.22) 0%, rgba(236, 72, 153, 0.07) 58%, transparent 78%)`,
-            `radial-gradient(ellipse 950px 475px at 70% 50%, rgba(236, 72, 153, 0.28) 0%, rgba(236, 72, 153, 0.09) 62%, transparent 82%)`,
-            `radial-gradient(ellipse 1050px 525px at 40% 20%, rgba(236, 72, 153, 0.24) 0%, rgba(236, 72, 153, 0.08) 59%, transparent 79%)`,
-            `radial-gradient(ellipse 1000px 500px at 50% 30%, rgba(236, 72, 153, 0.25) 0%, rgba(236, 72, 153, 0.08) 60%, transparent 80%)`
+            `radial-gradient(ellipse 1000px 500px at 50% 30%, hsl(var(--oxblood) / 0.13) 0%, hsl(var(--oxblood) / 0.04) 60%, transparent 80%)`,
+            `radial-gradient(ellipse 1100px 550px at 30% 40%, hsl(var(--oxblood) / 0.11) 0%, hsl(var(--oxblood) / 0.04) 58%, transparent 78%)`,
+            `radial-gradient(ellipse 950px 475px at 70% 50%, hsl(var(--oxblood) / 0.14) 0%, hsl(var(--oxblood) / 0.05) 62%, transparent 82%)`,
+            `radial-gradient(ellipse 1050px 525px at 40% 20%, hsl(var(--oxblood) / 0.12) 0%, hsl(var(--oxblood) / 0.04) 59%, transparent 79%)`,
+            `radial-gradient(ellipse 1000px 500px at 50% 30%, hsl(var(--oxblood) / 0.13) 0%, hsl(var(--oxblood) / 0.04) 60%, transparent 80%)`
           ]
         }}
         transition={{
@@ -175,7 +175,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
         {[...Array(15)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute text-pink-200/20 text-lg"
+            className="absolute text-primary/50 text-lg"
             style={{
               left: `${10 + (i * 6)}%`,
               top: `${15 + (i * 5)}%`,
@@ -214,7 +214,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
               className="text-3xl md:text-4xl lg:text-5xl mb-4 leading-tight font-medium"
               style={{
                 fontFamily: "'Comfortaa', cursive",
-                color: "#be185d"
+                color: "hsl(var(--oxblood))"
               }}
             >
               Happy Birthday, My <AuthenticNicknameTypewriter />
@@ -254,7 +254,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
                   onBeginJourney();
                 }}
                 size="lg"
-                className="font-caveat text-lg px-10 py-4 bg-gradient-to-r from-pink-400 to-rose-400 text-white hover:from-pink-500 hover:to-rose-500 hover:scale-105 transition-all duration-300 rounded-full shadow-lg border-0"
+                className="font-caveat text-lg px-10 py-4 bg-primary text-white hover:bg-primary/90 hover:scale-105 transition-all duration-300 rounded-full shadow-lg border-0"
               >
                 Enter Your Birthday Surprise
               </Button>
@@ -273,7 +273,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
             variants={standardAnimations.staggerChild}
             className="mt-16"
           >
-            <p className="font-caveat text-xl text-pink-600/70">
+            <p className="font-caveat text-xl text-primary/70">
               Made with love, ink, and a thousand butterflies
             </p>
           </motion.div>

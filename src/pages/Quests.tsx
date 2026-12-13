@@ -80,16 +80,16 @@ const Quests = () => {
   ];
 
   return (
-    <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100">
+    <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-accent">
       
       {/* CURRENCY DISPLAY - TOP RIGHT */}
       <div className="absolute top-6 right-6 z-10">
-        <div className="bg-white/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border border-pink-200/50">
+        <div className="bg-card/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border border-border">
           <div className="flex items-center gap-2">
             <div className="text-lg">💕</div>
             <div>
-              <div className="text-lg font-semibold text-pink-800">{balance}</div>
-              <div className="text-xs text-pink-600">Coins</div>
+              <div className="text-lg font-semibold text-foreground">{balance}</div>
+              <div className="text-xs text-primary">Coins</div>
             </div>
           </div>
         </div>
@@ -97,18 +97,18 @@ const Quests = () => {
 
       {/* ELEGANT HEADER */}
       <div className="text-center mb-8">
-        <h1 className="font-playfair text-4xl md:text-5xl text-pink-800 mb-4">
+        <h1 className="font-playfair text-4xl md:text-5xl text-foreground mb-4">
           Love Quests
         </h1>
         
-        <p className="text-pink-700 text-lg max-w-md mx-auto">
+        <p className="text-primary text-lg max-w-md mx-auto">
           Complete quests to earn rewards and create beautiful memories together ✨
         </p>
       </div>
 
       {/* Beautiful Tab Navigation */}
       <div className="max-w-4xl mx-auto mb-8">
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-2 shadow-lg border border-pink-200/50">
+        <div className="bg-card/80 backdrop-blur-sm rounded-2xl p-2 shadow-lg border border-border">
           <div className="grid grid-cols-3 gap-2">
             {tabs.map((tab) => (
               <motion.button
@@ -116,8 +116,8 @@ const Quests = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`relative p-4 rounded-xl text-center transition-all duration-200 ${
                   activeTab === tab.id
-                    ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-lg'
-                    : 'text-pink-700 hover:bg-pink-50'
+                    ? 'bg-primary text-white shadow-lg'
+                    : 'text-primary hover:bg-accent'
                 }`}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -125,14 +125,14 @@ const Quests = () => {
                 <div className="text-2xl mb-1">{tab.icon}</div>
                 <div className="font-semibold text-sm">{tab.label}</div>
                 <div className={`text-xs mt-1 ${
-                  activeTab === tab.id ? 'text-white/80' : 'text-pink-600/70'
+                  activeTab === tab.id ? 'text-white/80' : 'text-primary/70'
                 }`}>
                   {tab.description}
                 </div>
                 
                 {activeTab === tab.id && (
                   <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-pink-500 to-rose-500 rounded-xl -z-10"
+                    className="absolute inset-0 bg-primary rounded-xl -z-10"
                     layoutId="activeTab"
                     transition={{ type: "spring", stiffness: 300, damping: 30 }}
                   />
@@ -170,12 +170,12 @@ const Quests = () => {
       {/* SIMPLE QUEST MODAL - NO COMPLEX EVENT HANDLING */}
       {generatedQuest && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+          <div className="bg-card rounded-2xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
             <div className="text-center mb-6">
-              <h2 className="text-2xl font-bold text-pink-800 mb-2">
+              <h2 className="text-2xl font-bold text-foreground mb-2">
                 {generatedQuest.title}
               </h2>
-              <div className="flex items-center justify-center gap-2 text-pink-600 mb-4">
+              <div className="flex items-center justify-center gap-2 text-primary mb-4">
                 <span className="text-2xl">💕</span>
                 <span className="font-semibold">{generatedQuest.base_coins || generatedQuest.baseCoins} coins</span>
                 <span className="text-2xl">💕</span>
@@ -183,23 +183,23 @@ const Quests = () => {
             </div>
             
             <div className="space-y-4">
-              <div className="bg-pink-50 rounded-xl p-4 border border-pink-200/50">
-                <h3 className="font-semibold text-pink-800 mb-2">Description</h3>
-                <p className="text-pink-700 text-sm">{generatedQuest.description}</p>
+              <div className="bg-accent rounded-xl p-4 border border-border">
+                <h3 className="font-semibold text-foreground mb-2">Description</h3>
+                <p className="text-primary text-sm">{generatedQuest.description}</p>
               </div>
               
-              <div className="bg-rose-50 rounded-xl p-4 border border-rose-200/50">
-                <h3 className="font-semibold text-rose-800 mb-2">Your Quest</h3>
-                <p className="text-rose-700">{generatedQuest.question}</p>
+              <div className="bg-accent rounded-xl p-4 border border-border">
+                <h3 className="font-semibold text-foreground mb-2">Your Quest</h3>
+                <p className="text-primary">{generatedQuest.question}</p>
               </div>
               
               {generatedQuest.hints && generatedQuest.hints.length > 0 && (
-                <div className="bg-purple-50 rounded-xl p-4 border border-purple-200/50">
-                  <h3 className="font-semibold text-purple-800 mb-2">Hints</h3>
+                <div className="bg-accent rounded-xl p-4 border border-border">
+                  <h3 className="font-semibold text-foreground mb-2">Hints</h3>
                   <ul className="space-y-1">
                     {generatedQuest.hints.map((hint: string, index: number) => (
-                      <li key={index} className="text-purple-700 text-sm flex items-start gap-2">
-                        <span className="text-purple-400 mt-1">•</span>
+                      <li key={index} className="text-primary text-sm flex items-start gap-2">
+                        <span className="text-primary mt-1">•</span>
                         {hint}
                       </li>
                     ))}
@@ -214,7 +214,7 @@ const Quests = () => {
                   console.log('🚪 Closing quest modal');
                   setGeneratedQuest(null);
                 }}
-                className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+                className="flex-1 bg-muted text-muted-foreground py-3 rounded-xl font-medium hover:bg-muted transition-colors"
               >
                 Close
               </button>
@@ -255,7 +255,7 @@ const Quests = () => {
                     }
                   }, 100);
                 }}
-                className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all"
+                className="flex-1 bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary/90 transition-all"
               >
                 Start Quest
               </button>
@@ -266,11 +266,11 @@ const Quests = () => {
       
       {/* Motivational message */}
       <div className="text-center mt-12">
-        <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-pink-200/50">
-          <p className="text-lg font-semibold text-pink-800 mb-2">
+        <div className="bg-accent rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-border">
+          <p className="text-lg font-semibold text-foreground mb-2">
             Remember, my love...
           </p>
-          <p className="text-sm text-pink-700">
+          <p className="text-sm text-primary">
             Every quest completed is another memory we create together. 
             The real treasure isn't the reward—it's the journey we share. 💕
           </p>

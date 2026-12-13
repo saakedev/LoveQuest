@@ -35,38 +35,38 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-pink-50 to-rose-50">
-          <div className="text-center p-8 bg-white rounded-2xl shadow-lg max-w-md mx-4">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <AlertTriangle className="w-8 h-8 text-red-500" />
+        <div className="min-h-screen flex items-center justify-center bg-accent">
+          <div className="text-center p-8 bg-card rounded-2xl shadow-lg max-w-md mx-4">
+            <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle className="w-8 h-8 text-destructive" />
             </div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
+            <h2 className="text-xl font-semibold text-foreground mb-2">
               Oops! Something went wrong
             </h2>
-            <p className="text-gray-600 mb-6">
+            <p className="text-muted-foreground mb-6">
               We encountered an unexpected error. Don't worry, your progress is saved!
             </p>
             <div className="space-y-3">
               <button
                 onClick={this.handleRetry}
-                className="w-full flex items-center justify-center gap-2 bg-pink-500 text-white px-4 py-2 rounded-lg hover:bg-pink-600 transition-colors"
+                className="w-full flex items-center justify-center gap-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Try Again
               </button>
               <button
                 onClick={() => window.location.href = '/'}
-                className="w-full text-gray-600 hover:text-gray-800 transition-colors"
+                className="w-full text-muted-foreground hover:text-foreground transition-colors"
               >
                 Go to Home
               </button>
             </div>
             {process.env.NODE_ENV === 'development' && this.state.error && (
               <details className="mt-4 text-left">
-                <summary className="text-sm text-gray-500 cursor-pointer">
+                <summary className="text-sm text-muted-foreground cursor-pointer">
                   Error Details (Development)
                 </summary>
-                <pre className="text-xs text-red-600 mt-2 p-2 bg-red-50 rounded overflow-auto">
+                <pre className="text-xs text-destructive mt-2 p-2 bg-destructive/10 rounded overflow-auto">
                   {this.state.error.toString()}
                 </pre>
               </details>
