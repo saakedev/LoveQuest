@@ -1,11 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { toast } from 'sonner';
+import { Heart, Calendar, Music, ImagePlus, Plus, Trash2, Camera } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
-import FloatingElements from '@/components/FloatingElements';
-import { Heart, Calendar, Music } from 'lucide-react';
+import { useMemoryAlbum, useStoredPhoto, MemoryCategory } from '@/store/memoryAlbum';
 
 interface Memory {
   id: string;
@@ -116,382 +126,457 @@ const memories: Memory[] = [
   }
 ];
 
-const categoryColors = {
+const CATEGORIES: MemoryCategory[] = ['date', 'adventure', 'everyday', 'special'];
+
+const categoryColors: Record<MemoryCategory, string> = {
   date: 'bg-primary text-primary-foreground',
   adventure: 'bg-success text-success-foreground',
   everyday: 'bg-ink-soft text-paper',
   special: 'bg-brass text-paper'
 };
 
-interface MemoryCardProps {
-  memory: Memory;
-  index: number;
-  onToggleFavorite: (id: string) => void;
+interface ShownMemory {
+  id: string;
+  title: string;
+  note: string;
+  date: string;
+  sortTime: number;
+  category: MemoryCategory;
+  stockImage?: string;
+  hasMusic?: boolean;
+  addedHere: boolean;
+  favoriteByDefault: boolean;
 }
 
-function MemoryCard({ memory, index, onToggleFavorite }: MemoryCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
+const todayIso = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+};
+
+function fromIsoDay(day: string) {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+function MemoryPhoto({ memory, ownPhoto }: { memory: ShownMemory; ownPhoto: boolean }) {
+  const stored = useStoredPhoto(memory.id, ownPhoto || memory.addedHere);
+  if (ownPhoto || memory.addedHere) {
+    return stored ? (
+      <img src={stored} alt={memory.title} className="w-full object-cover" />
+    ) : (
+      <div className="w-full aspect-[4/3] bg-muted animate-pulse" aria-hidden />
+    );
+  }
+  return <ImageWithFallback src={memory.stockImage} alt={memory.title} className="w-full object-cover" />;
+}
+
+interface MemoryCardProps {
+  memory: ShownMemory;
+  index: number;
+}
+
+function MemoryCard({ memory, index }: MemoryCardProps) {
+  const favorite = useMemoryAlbum((s) => s.favorites[memory.id] ?? memory.favoriteByDefault);
+  const ownPhoto = useMemoryAlbum((s) => !!s.ownPhotos[memory.id]);
+  const toggleFavorite = useMemoryAlbum((s) => s.toggleFavorite);
+  const removeMemory = useMemoryAlbum((s) => s.removeMemory);
+  const setOwnPhoto = useMemoryAlbum((s) => s.setOwnPhoto);
+  const [busy, setBusy] = useState(false);
+  const replaceInput = useRef<HTMLInputElement>(null);
+
+  const replacePhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      await setOwnPhoto(memory.id, file);
+      toast.success('Photo added to this memory');
+    } catch (err) {
+      toast.error("That photo couldn't be added", { description: err instanceof Error ? err.message : undefined });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.9 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ 
-        delay: index * 0.1,
-        duration: 0.5,
-        type: "spring",
-        stiffness: 100
-      }}
-      className="break-inside-avoid mb-6"
+    <motion.article
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(index, 8) * 0.05, duration: 0.35 }}
+      className="break-inside-avoid mb-6 bg-card rounded-2xl overflow-hidden shadow-lg border border-primary/20"
+      aria-labelledby={`memory-${memory.id}-title`}
     >
-      <motion.div
-        className="relative bg-card rounded-2xl overflow-hidden shadow-lg border border-primary/20 cursor-pointer group"
-        onHoverStart={() => setIsHovered(true)}
-        onHoverEnd={() => setIsHovered(false)}
-        whileHover={{ 
-          scale: 1.02, 
-          y: -5,
-          rotate: Math.random() > 0.5 ? 0.5 : -0.5
-        }}
-        transition={{ type: "spring", stiffness: 300 }}
-      >
-        {/* Image */}
-        <div className="relative overflow-hidden">
-          <ImageWithFallback
-            src={memory.image}
-            alt={memory.title}
-            className="w-full object-cover transition-transform duration-300 group-hover:scale-110"
-          />
-          
-          {/* Gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          
-          {/* Category badge */}
-          <motion.div
-            className={`absolute top-3 left-3 px-2 py-1 rounded-full ${categoryColors[memory.category]} text-xs opacity-0 group-hover:opacity-100`}
-            initial={{ x: -20, opacity: 0 }}
-            animate={isHovered ? { x: 0, opacity: 1 } : { x: -20, opacity: 0 }}
-            transition={{ duration: 0.3 }}
+      <div className="relative">
+        <MemoryPhoto memory={memory} ownPhoto={ownPhoto} />
+        <span className={`absolute top-3 left-3 px-2 py-1 rounded-full text-xs font-medium capitalize ${categoryColors[memory.category]}`}>
+          {memory.category}
+        </span>
+        {memory.hasMusic && (
+          <span
+            className="absolute top-3 right-3 w-8 h-8 bg-card/90 rounded-full flex items-center justify-center"
+            title="Has a song"
           >
-            {memory.category}
-          </motion.div>
+            <Music size={14} className="text-primary" aria-label="Has a song" />
+          </span>
+        )}
+      </div>
 
-          {/* Music indicator */}
-          {memory.hasMusic && (
-            <motion.div
-              className="absolute top-3 right-3 w-8 h-8 bg-card/80 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100"
-              initial={{ scale: 0, rotate: -180 }}
-              animate={isHovered ? { scale: 1, rotate: 0, opacity: 1 } : { scale: 0, rotate: -180, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <Music size={14} className="text-primary" />
-            </motion.div>
+      <div className="p-4">
+        <h3 id={`memory-${memory.id}-title`} className="font-display text-lg font-medium text-primary mb-1">
+          {memory.title}
+        </h3>
+        {memory.note && <p className="font-display italic text-lg text-foreground mb-2">{memory.note}</p>}
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground mb-3">
+          <Calendar size={12} aria-hidden />
+          <span>{memory.date}</span>
+        </p>
+
+        <div className="flex items-center gap-1 -ml-2">
+          <button
+            onClick={() => toggleFavorite(memory.id, favorite)}
+            aria-pressed={favorite}
+            aria-label={favorite ? `Remove ${memory.title} from favourites` : `Add ${memory.title} to favourites`}
+            className="p-2 rounded-full hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Heart size={18} className={favorite ? 'text-primary fill-primary' : 'text-muted-foreground'} />
+          </button>
+
+          {!memory.addedHere && (
+            <>
+              <input
+                ref={replaceInput}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => {
+                  void replacePhoto(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              <button
+                onClick={() => replaceInput.current?.click()}
+                disabled={busy}
+                className="flex items-center gap-1.5 px-2 py-2 rounded-full text-xs text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Camera size={16} aria-hidden />
+                {ownPhoto ? 'Change photo' : 'Use our photo'}
+              </button>
+            </>
           )}
 
-          {/* Hover overlay with note */}
-          <motion.div
-            className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white opacity-0 group-hover:opacity-100"
-            initial={{ y: 20 }}
-            animate={isHovered ? { y: 0, opacity: 1 } : { y: 20, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <p className="font-display italic text-lg mb-1">
-              {memory.note}
-            </p>
-            <div className="flex items-center space-x-2 text-xs">
-              <Calendar size={12} />
-              <span>{memory.date}</span>
-            </div>
-          </motion.div>
+          {memory.addedHere && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button
+                  className="ml-auto p-2 rounded-full text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={`Delete ${memory.title}`}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this memory?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    "{memory.title}" and its photo will be removed from this device. This can't be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep it</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={() =>
+                      removeMemory(memory.id).then(
+                        () => toast.success('Memory deleted'),
+                        () => toast.error("That memory couldn't be deleted. Try again.")
+                      )
+                    }
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
         </div>
+      </div>
+    </motion.article>
+  );
+}
 
-        {/* Card content */}
-        <div className="p-4">
-          <h3 className="font-display text-lg font-medium text-primary mb-2">
-            {memory.title}
-          </h3>
-          
-          <div className="flex items-center justify-between">
-            {/* Favorites */}
-            <motion.button
-              className="flex items-center space-x-2 group/heart"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleFavorite(memory.id);
-              }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+function AddMemoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const addMemory = useMemoryAlbum((s) => s.addMemory);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [title, setTitle] = useState('');
+  const [note, setNote] = useState('');
+  const [date, setDate] = useState(todayIso);
+  const [category, setCategory] = useState<MemoryCategory>('everyday');
+  const [saving, setSaving] = useState(false);
+  const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  const reset = () => {
+    setPhoto(null);
+    setTitle('');
+    setNote('');
+    setDate(todayIso());
+    setCategory('everyday');
+  };
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!photo || !title.trim()) return;
+    setSaving(true);
+    try {
+      await addMemory({ title: title.trim(), note: note.trim(), date, category }, photo);
+      toast.success('Memory saved');
+      reset();
+      onOpenChange(false);
+    } catch (err) {
+      toast.error("That memory couldn't be saved", { description: err instanceof Error ? err.message : undefined });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (saving) return;
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <form onSubmit={save} className="space-y-4">
+          <DialogHeader>
+            <DialogTitle>Add a memory</DialogTitle>
+            <DialogDescription>The photo stays on this device.</DialogDescription>
+          </DialogHeader>
+
+          <div>
+            <input
+              id="memory-photo"
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+              required
+            />
+            <label
+              htmlFor="memory-photo"
+              className="block rounded-xl border-2 border-dashed border-border hover:border-primary cursor-pointer overflow-hidden focus-within:ring-2 focus-within:ring-ring"
             >
-              <motion.div
-                animate={memory.isFavorited ? { scale: [1, 1.2, 1] } : {}}
-                transition={{ duration: 0.3 }}
-              >
-                <Heart 
-                  size={16} 
-                  className={`transition-colors duration-200 ${
-                    memory.isFavorited 
-                      ? 'text-primary fill-primary' 
-                      : 'text-muted-foreground group-hover/heart:text-primary'
-                  }`}
-                />
-              </motion.div>
-              <span className="text-sm text-muted-foreground">
-                {memory.favorites}
-              </span>
-            </motion.button>
-
-            {/* Date */}
-            <span className="text-xs text-muted-foreground font-sans">
-              {memory.date}
-            </span>
+              {preview ? (
+                <img src={preview} alt="Selected photo" className="w-full max-h-64 object-cover" />
+              ) : (
+                <span className="flex flex-col items-center gap-2 p-8 text-muted-foreground">
+                  <ImagePlus size={28} aria-hidden />
+                  <span className="text-sm font-medium text-foreground">Choose a photo</span>
+                </span>
+              )}
+            </label>
           </div>
-        </div>
 
-        {/* Sparkle on favorite */}
-        {memory.isFavorited && (
-          <motion.div
-            className="absolute -top-1 -right-1 text-primary text-sm"
-            animate={{ 
-              scale: [1, 1.2, 1],
-              rotate: [0, 180, 360]
-            }}
-            transition={{ 
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          >
-            ✨
-          </motion.div>
-        )}
-      </motion.div>
-    </motion.div>
+          <div>
+            <label htmlFor="memory-title" className="block text-sm font-medium text-foreground mb-1">
+              Title
+            </label>
+            <input
+              id="memory-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              maxLength={80}
+              required
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="memory-note" className="block text-sm font-medium text-foreground mb-1">
+              Caption <span className="text-muted-foreground font-normal">(optional)</span>
+            </label>
+            <textarea
+              id="memory-note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={280}
+              rows={3}
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 resize-y focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="memory-date" className="block text-sm font-medium text-foreground mb-1">
+                Date
+              </label>
+              <input
+                id="memory-date"
+                type="date"
+                value={date}
+                max={todayIso()}
+                onChange={(e) => setDate(e.target.value)}
+                required
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+            <fieldset>
+              <legend className="block text-sm font-medium text-foreground mb-1">Kind</legend>
+              <div className="flex flex-wrap gap-2">
+                {CATEGORIES.map((c) => (
+                  <label
+                    key={c}
+                    className={`px-3 py-1.5 rounded-full text-sm capitalize cursor-pointer border focus-within:ring-2 focus-within:ring-ring ${
+                      category === c ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="memory-category"
+                      value={c}
+                      checked={category === c}
+                      onChange={() => setCategory(c)}
+                      className="sr-only"
+                    />
+                    {c}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+
+          <DialogFooter>
+            <button
+              type="submit"
+              disabled={!photo || !title.trim() || saving}
+              className="w-full sm:w-auto bg-primary text-primary-foreground px-5 py-2.5 rounded-xl font-medium hover:bg-primary/90 disabled:opacity-50"
+            >
+              {saving ? 'Saving…' : 'Save memory'}
+            </button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 const Memories = () => {
-  const [memoryList, setMemoryList] = useState(memories);
-  const [filter, setFilter] = useState<string>('all');
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const added = useMemoryAlbum((s) => s.added);
+  const favorites = useMemoryAlbum((s) => s.favorites);
+  const [filter, setFilter] = useState<'all' | MemoryCategory>('all');
+  const [adding, setAdding] = useState(false);
 
-  // Cache busting and error handling
-  useEffect(() => {
-    const initializeMemories = async () => {
-      try {
-        setIsLoading(true);
-        setError(null);
-        
-        // Simulate loading and ensure fresh data
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        // Force cache refresh
-        if ('caches' in window) {
-          const cacheNames = await caches.keys();
-          await Promise.all(cacheNames.map(name => caches.delete(name)));
-        }
-        
-        setMemoryList(memories);
-        setIsLoading(false);
-      } catch (err) {
-        setError('Failed to load memories. Please refresh the page.');
-        setIsLoading(false);
-      }
-    };
+  const all = useMemo<ShownMemory[]>(() => {
+    const builtIn = memories.map((m) => ({
+      id: m.id,
+      title: m.title,
+      note: m.note,
+      date: m.date,
+      sortTime: Date.parse(m.date) || 0,
+      category: m.category,
+      stockImage: m.image,
+      hasMusic: m.hasMusic,
+      addedHere: false,
+      favoriteByDefault: m.isFavorited
+    }));
+    const own = added.map((m) => {
+      const day = fromIsoDay(m.date);
+      return {
+        id: m.id,
+        title: m.title,
+        note: m.note,
+        date: day.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }),
+        sortTime: day.getTime(),
+        category: m.category,
+        addedHere: true,
+        favoriteByDefault: false
+      };
+    });
+    return [...own, ...builtIn].sort((a, b) => b.sortTime - a.sortTime);
+  }, [added]);
 
-    initializeMemories();
-  }, []);
-
-  const handleToggleFavorite = (id: string) => {
-    setMemoryList(prev => prev.map(memory => 
-      memory.id === id 
-        ? { 
-            ...memory, 
-            isFavorited: !memory.isFavorited,
-            favorites: memory.isFavorited ? memory.favorites - 1 : memory.favorites + 1
-          }
-        : memory
-    ));
-  };
-
-  const filteredMemories = filter === 'all' 
-    ? memoryList 
-    : memoryList.filter(memory => memory.category === filter);
-
-  const favoriteCount = memoryList.filter(m => m.isFavorited).length;
-
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-background flex items-center justify-center">
-        <motion.div
-          className="text-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <motion.div
-            className="text-6xl mb-4"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-          >
-            💕
-          </motion.div>
-          <p className="text-xl text-primary">Loading our beautiful memories...</p>
-        </motion.div>
-      </div>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden bg-background flex items-center justify-center">
-        <motion.div
-          className="text-center max-w-md mx-auto"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-        >
-          <div className="text-6xl mb-4">🐰</div>
-          <h2 className="font-display text-2xl text-foreground mb-4">No memories yet — let's make some!</h2>
-          <p className="text-lg text-primary mb-6">
-            Our memory collection is waiting to be filled with beautiful moments together.
-          </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="bg-primary text-white px-6 py-3 rounded-xl font-medium hover:bg-primary/90 transition-all"
-          >
-            Try Again
-          </button>
-        </motion.div>
-      </div>
-    );
-  }
+  const shown = filter === 'all' ? all : all.filter((m) => m.category === filter);
+  const favoriteCount = all.filter((m) => favorites[m.id] ?? m.favoriteByDefault).length;
 
   return (
-    <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden">
-      <FloatingElements />
-      
-      {/* Floating decorations */}
-      <motion.div
-        className="absolute top-20 right-12 text-2xl opacity-40 animate-float"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.4 }}
-        transition={{ delay: 1 }}
-      >
-        📸
-      </motion.div>
-
-      <motion.div
-        className="absolute top-40 left-8 text-xl opacity-30 animate-float"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.3 }}
-        transition={{ delay: 1.5 }}
-        style={{ animationDelay: '2s' }}
-      >
-        💝
-      </motion.div>
-
-      {/* Header */}
-      <motion.div
-        className="text-center mb-8"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-      >
-        <h1 className="font-display text-5xl md:text-6xl text-primary mb-4">
-          Our Love Story
-        </h1>
+    <div className="min-h-screen pt-8 pb-28 px-4 relative overflow-hidden">
+      <header className="text-center mb-8">
+        <h1 className="font-display text-5xl md:text-6xl text-primary mb-4">Our Love Story</h1>
         <p className="text-2xl text-muted-foreground max-w-md mx-auto mb-6">
-          Every snapshot of our love story 📷✨
+          Every snapshot of our love story
         </p>
 
-        {/* Stats */}
-        <motion.div
-          className="flex justify-center space-x-6 mb-6"
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 0.5, type: "spring" }}
-        >
+        <div className="flex justify-center gap-8 mb-6">
           <div className="text-center">
-            <div className="font-display text-2xl text-primary">{memoryList.length}</div>
+            <div className="font-display text-2xl text-primary">{all.length}</div>
             <div className="text-sm text-muted-foreground">Memories</div>
           </div>
           <div className="text-center">
-            <div className="font-display text-2xl text-muted-foreground">{favoriteCount}</div>
-            <div className="text-sm text-muted-foreground">Favorites</div>
+            <div className="font-display text-2xl text-primary">{favoriteCount}</div>
+            <div className="text-sm text-muted-foreground">Favourites</div>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Filter buttons */}
-        <motion.div
-          className="flex flex-wrap justify-center gap-2 mb-8"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
+        <button
+          onClick={() => setAdding(true)}
+          className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-xl font-medium hover:bg-primary/90 mb-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          {['all', 'date', 'adventure', 'everyday', 'special'].map((category) => (
-            <motion.button
+          <Plus size={18} aria-hidden />
+          Add a memory
+        </button>
+
+        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Filter memories">
+          {(['all', ...CATEGORIES] as const).map((category) => (
+            <button
               key={category}
               onClick={() => setFilter(category)}
-              className={`px-4 py-2 rounded-full text-sm transition-all duration-200 ${
+              aria-pressed={filter === category}
+              className={`px-4 py-2 rounded-full text-sm capitalize transition-colors ${
                 filter === category
                   ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'bg-card/60 text-muted-foreground hover:bg-card/80 border border-primary/20'
               }`}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
             >
-              {category.charAt(0).toUpperCase() + category.slice(1)}
-            </motion.button>
+              {category}
+            </button>
           ))}
-        </motion.div>
-      </motion.div>
+        </div>
+      </header>
 
-      {/* Masonry Gallery */}
       <div className="max-w-6xl mx-auto">
         <div className="columns-1 md:columns-2 lg:columns-3 xl:columns-4 gap-6">
-          {filteredMemories.map((memory, index) => (
-            <MemoryCard
-              key={memory.id}
-              memory={memory}
-              index={index}
-              onToggleFavorite={handleToggleFavorite}
-            />
+          {shown.map((memory, index) => (
+            <MemoryCard key={memory.id} memory={memory} index={index} />
           ))}
         </div>
       </div>
 
-      {/* Empty state */}
-      {filteredMemories.length === 0 && (
-        <motion.div
-          className="text-center mt-12"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-        >
-          <div className="text-6xl mb-4 opacity-50">📷</div>
-          <p className="text-2xl text-muted-foreground">
-            No memories in this category yet...
-          </p>
-        </motion.div>
+      {shown.length === 0 && (
+        <div className="text-center mt-12">
+          <p className="text-2xl text-muted-foreground mb-4">No memories in this category yet...</p>
+          <button
+            onClick={() => setAdding(true)}
+            className="inline-flex items-center gap-2 text-primary font-medium hover:underline"
+          >
+            <Plus size={16} aria-hidden />
+            Add one
+          </button>
+        </div>
       )}
 
-      {/* Call to action */}
-      <motion.div
-        className="text-center mt-12"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1 }}
-      >
+      <div className="text-center mt-12">
         <div className="bg-card rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-muted/30">
-          <p className="text-xl text-primary mb-2">
-            Keep capturing moments...
-          </p>
+          <p className="text-xl text-primary mb-2">Keep capturing moments...</p>
           <p className="font-sans text-sm text-muted-foreground">
-            Every photo tells our story. Every memory is a treasure worth keeping. 💕
+            Every photo tells our story. Every memory is a treasure worth keeping.
           </p>
         </div>
-      </motion.div>
+      </div>
+
+      <AddMemoryDialog open={adding} onOpenChange={setAdding} />
     </div>
   );
 };
