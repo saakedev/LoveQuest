@@ -17,36 +17,8 @@ import { performanceLogger } from "./utils/performanceLogger";
 import { performanceOptimizer } from "./utils/performanceOptimizer";
 import { initializeContentFilter } from "./utils/contentFilter";
 import { initializeStorageService } from "./services/firebaseStorage";
-import { AestheticStatus } from "./components/AestheticStatus";
-import { DevTestLinks } from "./components/DevTestLinks";
-import { LogViewer } from "./components/LogViewer";
-import { NavigationDebugger } from "./components/NavigationDebugger";
 import { initializePreloading } from "./utils/preloadUtils";
 import { logger } from "./utils/logger";
-import { nemesisScoring } from "./utils/nemesisScoring";
-import { autoAudit } from "./utils/autoAudit";
-import "./utils/aestheticTest"; // Auto-runs aesthetic tests
-
-// DISABLED FOR BIRTHDAY LAUNCH - No more annoying scoring logs
-// setTimeout(async () => {
-//   // Run auto-audit first
-//   const auditReport = await autoAudit.runFullAudit();
-//   
-//   // Then run nemesis scoring
-//   const coderScore = nemesisScoring.selfEvaluate(
-//     "Navigation and Logging System Fix", 
-//     ['BIRTHDAY_EVENT', 'LOGGING_SYSTEM', 'QUEST_SYSTEM', 'NAVIGATION_FIX']
-//   );
-//   const nemesisReview = nemesisScoring.nemesisReview("Navigation and Logging System Fix", coderScore);
-//   nemesisScoring.generateReport();
-//   
-//   // Log system health
-//   logger.info('SYSTEM_HEALTH', `Auto-audit complete: ${auditReport.systemHealth}`, {
-//     totalIssues: auditReport.totalIssues,
-//     criticalIssues: auditReport.criticalIssues,
-//     nemesisScore: nemesisReview.nemesisScore
-//   });
-// }, 3000);
 
 // Initialize preloading early
 initializePreloading();
@@ -58,9 +30,6 @@ const Quests = lazy(() => import("./pages/Quests"));
 const Store = lazy(() => import("./pages/Store"));
 const Memories = lazy(() => import("./pages/Memories"));
 const Garden = lazy(() => import("./pages/Garden"));
-const Test = lazy(() => import("./pages/Test"));
-const QuestSystemTest = lazy(() => import("./pages/QuestSystemTest"));
-const ScheduledQuests = lazy(() => import("./pages/ScheduledQuests"));
 const QuestCompletion = lazy(() => import("./pages/QuestCompletion"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -175,14 +144,6 @@ const AppContent = () => {
                 <Route path="/store" element={<Store />} />
                 <Route path="/memories" element={<Memories />} />
                 <Route path="/garden" element={<Garden />} />
-                {/* Development/Test Routes - Only in development */}
-                {process.env.NODE_ENV === 'development' && (
-                  <>
-                    <Route path="/test" element={<Test />} />
-                    <Route path="/quest-test" element={<QuestSystemTest />} />
-                    <Route path="/scheduled-quests" element={<ScheduledQuests />} />
-                  </>
-                )}
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
@@ -235,9 +196,6 @@ const App = () => {
           }}
         >
           <AppContent />
-          <DevTestLinks />
-          <LogViewer />
-          <NavigationDebugger />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
