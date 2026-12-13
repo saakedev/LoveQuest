@@ -42,7 +42,7 @@ const PageLoader = memo(() => {
     <div className="min-h-screen w-full flex items-center justify-center">
       <div className="text-center space-y-4">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-        <p className="text-muted-foreground font-caveat">Loading magical experience...</p>
+        <p className="text-muted-foreground">Loading magical experience...</p>
         {metrics.fps < 30 && (
           <p className="text-xs text-muted-foreground/60">
             Optimizing for your device...

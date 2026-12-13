@@ -66,7 +66,7 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
       <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-8 page-shadow">
         <div className="text-center mb-8">
           <div className="text-5xl mb-4" aria-hidden="true">💕</div>
-          <h1 className="font-playfair text-3xl font-semibold text-foreground mb-2">
+          <h1 className="font-display text-3xl font-semibold text-foreground mb-2">
             Welcome to LoveQuest
           </h1>
           <p className="text-muted-foreground text-lg">

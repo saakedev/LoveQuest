@@ -168,7 +168,7 @@ function MemoryCard({ memory, index, onToggleFavorite }: MemoryCardProps) {
           
           {/* Category badge */}
           <motion.div
-            className={`absolute top-3 left-3 px-2 py-1 rounded-full ${categoryColors[memory.category]} text-xs font-caveat opacity-0 group-hover:opacity-100`}
+            className={`absolute top-3 left-3 px-2 py-1 rounded-full ${categoryColors[memory.category]} text-xs opacity-0 group-hover:opacity-100`}
             initial={{ x: -20, opacity: 0 }}
             animate={isHovered ? { x: 0, opacity: 1 } : { x: -20, opacity: 0 }}
             transition={{ duration: 0.3 }}
@@ -195,7 +195,7 @@ function MemoryCard({ memory, index, onToggleFavorite }: MemoryCardProps) {
             animate={isHovered ? { y: 0, opacity: 1 } : { y: 20, opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <p className="font-caveat text-lg mb-1">
+            <p className="font-display italic text-lg mb-1">
               {memory.note}
             </p>
             <div className="flex items-center space-x-2 text-xs">
@@ -207,7 +207,7 @@ function MemoryCard({ memory, index, onToggleFavorite }: MemoryCardProps) {
 
         {/* Card content */}
         <div className="p-4">
-          <h3 className="font-playfair text-lg font-medium text-primary mb-2">
+          <h3 className="font-display text-lg font-medium text-primary mb-2">
             {memory.title}
           </h3>
           
@@ -235,13 +235,13 @@ function MemoryCard({ memory, index, onToggleFavorite }: MemoryCardProps) {
                   }`}
                 />
               </motion.div>
-              <span className="text-sm text-muted-foreground font-caveat">
+              <span className="text-sm text-muted-foreground">
                 {memory.favorites}
               </span>
             </motion.button>
 
             {/* Date */}
-            <span className="text-xs text-muted-foreground font-inter">
+            <span className="text-xs text-muted-foreground font-sans">
               {memory.date}
             </span>
           </div>
@@ -336,7 +336,7 @@ const Memories = () => {
           >
             💕
           </motion.div>
-          <p className="font-caveat text-xl text-primary">Loading our beautiful memories...</p>
+          <p className="text-xl text-primary">Loading our beautiful memories...</p>
         </motion.div>
       </div>
     );
@@ -352,8 +352,8 @@ const Memories = () => {
           animate={{ opacity: 1, scale: 1 }}
         >
           <div className="text-6xl mb-4">🐰</div>
-          <h2 className="font-playfair text-2xl text-foreground mb-4">No memories yet — let's make some!</h2>
-          <p className="font-caveat text-lg text-primary mb-6">
+          <h2 className="font-display text-2xl text-foreground mb-4">No memories yet — let's make some!</h2>
+          <p className="text-lg text-primary mb-6">
             Our memory collection is waiting to be filled with beautiful moments together.
           </p>
           <button
@@ -398,10 +398,10 @@ const Memories = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
       >
-        <h1 className="font-playfair text-5xl md:text-6xl text-primary mb-4">
+        <h1 className="font-display text-5xl md:text-6xl text-primary mb-4">
           Our Love Story
         </h1>
-        <p className="font-caveat text-2xl text-muted-foreground max-w-md mx-auto mb-6">
+        <p className="text-2xl text-muted-foreground max-w-md mx-auto mb-6">
           Every snapshot of our love story 📷✨
         </p>
 
@@ -413,12 +413,12 @@ const Memories = () => {
           transition={{ delay: 0.5, type: "spring" }}
         >
           <div className="text-center">
-            <div className="font-playfair text-2xl text-primary">{memoryList.length}</div>
-            <div className="font-caveat text-sm text-muted-foreground">Memories</div>
+            <div className="font-display text-2xl text-primary">{memoryList.length}</div>
+            <div className="text-sm text-muted-foreground">Memories</div>
           </div>
           <div className="text-center">
-            <div className="font-playfair text-2xl text-muted-foreground">{favoriteCount}</div>
-            <div className="font-caveat text-sm text-muted-foreground">Favorites</div>
+            <div className="font-display text-2xl text-muted-foreground">{favoriteCount}</div>
+            <div className="text-sm text-muted-foreground">Favorites</div>
           </div>
         </motion.div>
 
@@ -433,7 +433,7 @@ const Memories = () => {
             <motion.button
               key={category}
               onClick={() => setFilter(category)}
-              className={`px-4 py-2 rounded-full font-caveat text-sm transition-all duration-200 ${
+              className={`px-4 py-2 rounded-full text-sm transition-all duration-200 ${
                 filter === category
                   ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'bg-card/60 text-muted-foreground hover:bg-card/80 border border-primary/20'
@@ -470,7 +470,7 @@ const Memories = () => {
           transition={{ delay: 0.5 }}
         >
           <div className="text-6xl mb-4 opacity-50">📷</div>
-          <p className="font-caveat text-2xl text-muted-foreground">
+          <p className="text-2xl text-muted-foreground">
             No memories in this category yet...
           </p>
         </motion.div>
@@ -484,10 +484,10 @@ const Memories = () => {
         transition={{ delay: 1 }}
       >
         <div className="bg-card rounded-2xl p-6 max-w-md mx-auto shadow-lg border border-muted/30">
-          <p className="font-caveat text-xl text-primary mb-2">
+          <p className="text-xl text-primary mb-2">
             Keep capturing moments...
           </p>
-          <p className="font-inter text-sm text-muted-foreground">
+          <p className="font-sans text-sm text-muted-foreground">
             Every photo tells our story. Every memory is a treasure worth keeping. 💕
           </p>
         </div>
