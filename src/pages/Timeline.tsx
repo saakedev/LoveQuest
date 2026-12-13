@@ -216,7 +216,7 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
 
 const Timeline = () => {
   return (
-    <div className="min-h-screen pt-8 pb-24 px-4 bg-accent">
+    <div className="min-h-screen pt-8 pb-8 px-4 bg-background">
       
       {/* ELEGANT HEADER WITH TEXT REVEAL */}
       <motion.div
