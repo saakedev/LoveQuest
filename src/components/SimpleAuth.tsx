@@ -62,51 +62,28 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
   };
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center',
-      background: 'linear-gradient(to bottom right, #fdf2f8, #f3e8ff, #e0e7ff)',
-      padding: '1rem'
-    }}>
-      <div style={{
-        background: 'rgba(255, 255, 255, 0.9)',
-        borderRadius: '1.5rem',
-        padding: '2rem',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-        maxWidth: '400px',
-        width: '100%'
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>💕</div>
-          <h1 style={{ 
-            fontSize: '2rem', 
-            fontWeight: 'bold', 
-            color: '#1f2937',
-            marginBottom: '0.5rem',
-            fontFamily: 'serif'
-          }}>
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-8 page-shadow">
+        <div className="text-center mb-8">
+          <div className="text-5xl mb-4" aria-hidden="true">💕</div>
+          <h1 className="font-playfair text-3xl font-semibold text-foreground mb-2">
             Welcome to LoveQuest
           </h1>
-          <p style={{ color: '#6b7280', fontSize: '1.1rem' }}>
+          <p className="text-muted-foreground text-lg">
             Enter your 4-digit access code
           </p>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label style={{ 
-              display: 'block', 
-              fontSize: '0.875rem', 
-              fontWeight: '500', 
-              color: '#374151',
-              marginBottom: '0.5rem'
-            }}>
+          <div className="mb-6">
+            <label htmlFor="access-code" className="block text-sm font-medium text-foreground mb-2">
               Access Code
             </label>
             <input
+              id="access-code"
               type="password"
+              inputMode="numeric"
+              autoComplete="off"
               value={code}
               onChange={(e) => {
                 setCode(e.target.value.replace(/\D/g, '').slice(0, 4));
@@ -114,32 +91,18 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
               }}
               placeholder="••••"
               maxLength={4}
-              style={{
-                width: '100%',
-                padding: '0.75rem',
-                textAlign: 'center',
-                fontSize: '1.5rem',
-                fontFamily: 'monospace',
-                letterSpacing: '0.25em',
-                border: '2px solid #d1d5db',
-                borderRadius: '0.75rem',
-                outline: 'none'
-              }}
-              onFocus={(e) => e.target.style.borderColor = '#f472b6'}
-              onBlur={(e) => e.target.style.borderColor = '#d1d5db'}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? 'access-code-error' : undefined}
+              className="w-full rounded-xl border-2 border-input bg-background p-3 text-center font-mono text-2xl tracking-[0.25em] text-foreground outline-none transition-colors focus:border-primary"
             />
           </div>
 
           {error && (
-            <div style={{
-              color: '#ef4444',
-              fontSize: '0.875rem',
-              textAlign: 'center',
-              background: '#fef2f2',
-              padding: '0.75rem',
-              borderRadius: '0.5rem',
-              marginBottom: '1.5rem'
-            }}>
+            <div
+              id="access-code-error"
+              role="alert"
+              className="mb-6 rounded-lg bg-destructive/10 p-3 text-center text-sm text-destructive"
+            >
               {error}
             </div>
           )}
@@ -147,20 +110,7 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
           <button
             type="submit"
             disabled={code.length !== 4}
-            style={{
-              width: '100%',
-              background: code.length === 4 
-                ? 'linear-gradient(to right, #ec4899, #a855f7)' 
-                : '#9ca3af',
-              color: 'white',
-              padding: '0.75rem 1.5rem',
-              borderRadius: '0.75rem',
-              border: 'none',
-              fontSize: '1rem',
-              fontWeight: '500',
-              cursor: code.length === 4 ? 'pointer' : 'not-allowed',
-              transition: 'all 0.2s'
-            }}
+            className="w-full rounded-xl bg-primary px-6 py-3 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
           >
             Enter LoveQuest
           </button>

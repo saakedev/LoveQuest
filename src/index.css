@@ -4,121 +4,73 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LoveQuest Design System - Romantic, warm, handcrafted aesthetic */
-
+/*
+ * LoveQuest design tokens: "a hand-bound keepsake book".
+ *
+ * Eight named colours. Every other colour in the app is one of these or a
+ * semantic alias of one (shadcn's background, primary, muted ...).
+ * Values are HSL channels so Tailwind opacity modifiers work (bg-primary/15).
+ *
+ *   paper     #F6F0E6  page background
+ *   vellum    #FBF8F1  cards and raised surfaces
+ *   ink       #2A1F1D  body text            14.1:1 on paper
+ *   ink-soft  #66564F  secondary text        6.2:1 on paper
+ *   rule      #DDD1BE  hairlines and borders (decorative)
+ *   oxblood   #8C2F39  primary / accent      7.2:1 on paper, 8.1:1 under white text
+ *   sage      #7E8C6A  completed items (fills, icons; 3.2:1 non-text)
+ *             #566246  sage text shade       5.7:1 on paper
+ *   brass     #7D6230  coins and highlights  5.1:1 on paper
+ *
+ * Ratios are WCAG 2.x contrast; checked with a script when these were set.
+ */
 @layer base {
   :root {
-    /* LoveQuest Color Palette - Harmonious Romantic Theory */
-    --background: 350 45% 98%;
-    /* Soft Blush White - warmer base */
-    --foreground: 340 25% 20%;
-    /* Deep Rose Brown - better contrast */
+    --paper: 37 47% 93%;
+    --vellum: 42 56% 96%;
+    --ink: 9 18% 14%;
+    --ink-soft: 18 13% 35%;
+    --rule: 37 31% 81%;
+    --oxblood: 354 50% 37%;
+    --oxblood-tint: 17 39% 91%;
+    --sage: 85 14% 48%;
+    --sage-deep: 86 17% 33%;
+    --brass: 39 45% 34%;
 
-    --card: 350 45% 98%;
-    /* Soft Blush White */
-    --card-foreground: 340 25% 20%;
+    /* Semantic aliases used by components (shadcn names) */
+    --background: var(--paper);
+    --foreground: var(--ink);
 
-    --popover: 350 45% 98%;
-    --popover-foreground: 340 25% 20%;
+    --card: var(--vellum);
+    --card-foreground: var(--ink);
 
-    --primary: 340 75% 75%;
-    /* True Rose Pink - more saturated */
-    --primary-foreground: 350 45% 98%;
+    --popover: var(--vellum);
+    --popover-foreground: var(--ink);
 
-    --secondary: 20 70% 85%;
-    /* Warm Peach - complementary harmony */
-    --secondary-foreground: 340 25% 20%;
+    --primary: var(--oxblood);
+    --primary-foreground: var(--paper);
 
-    --muted: 160 25% 88%;
-    /* Sage Mint - triadic harmony */
-    --muted-foreground: 340 15% 45%;
+    --secondary: 39 42% 88%;
+    --secondary-foreground: var(--ink);
 
-    --accent: 280 55% 82%;
-    /* Soft Lavender - analogous harmony */
-    --accent-foreground: 340 25% 20%;
+    --muted: 39 42% 88%;
+    --muted-foreground: var(--ink-soft);
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 350 45% 98%;
+    --accent: var(--oxblood-tint);
+    --accent-foreground: var(--ink);
 
-    --border: 345 30% 92%;
-    --input: 345 30% 92%;
-    --ring: 340 75% 75%;
+    --success: var(--sage-deep);
+    --success-foreground: var(--paper);
 
-    /* LoveQuest Extended Palette - Color Theory Optimized */
-    --rose-gold: 15 65% 78%;        /* Warm metallic accent */
-    --honey-amber: 35 75% 82%;      /* Golden warmth */
-    --sage-green: 160 30% 78%;      /* Calming natural */
-    --dusty-lavender: 280 45% 85%;  /* Dreamy purple */
-    --blush-coral: 10 80% 80%;      /* Vibrant coral */
-    --cream-ivory: 45 50% 95%;      /* Soft neutral */
+    --destructive: var(--oxblood);
+    --destructive-foreground: var(--paper);
 
-    /* Enhanced Gradients - Better Color Harmony */
-    --gradient-romance: linear-gradient(135deg, hsl(340, 75%, 75%) 0%, hsl(15, 65%, 78%) 50%, hsl(35, 75%, 82%) 100%);
-    --gradient-garden: linear-gradient(135deg, hsl(160, 30%, 78%) 0%, hsl(280, 45%, 85%) 50%, hsl(350, 45%, 98%) 100%);
-    --gradient-sunset: linear-gradient(135deg, hsl(35, 75%, 82%) 0%, hsl(20, 70%, 85%) 50%, hsl(340, 75%, 75%) 100%);
-    --gradient-enchanted: radial-gradient(ellipse at center, hsl(280, 45%, 85%) 0%, hsl(350, 45%, 98%) 70%);
-    --gradient-princess: linear-gradient(135deg, hsl(340, 75%, 75%) 0%, hsl(280, 55%, 82%) 50%, hsl(15, 65%, 78%) 100%);
+    --border: var(--rule);
+    --input: var(--rule);
+    --ring: var(--oxblood);
 
-    /* Shadows */
-    --shadow-heart-glow: 0 0 24px hsl(345, 65%, 86%, 0.4);
-    --shadow-dreamy: 0 8px 32px hsl(345, 65%, 86%, 0.2);
-    --shadow-float: 0 12px 48px hsl(285, 45%, 87%, 0.15);
+    --radius: 0.75rem;
 
-    --radius: 1rem;
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --shadow-page: 0 1px 2px hsl(var(--ink) / 0.06), 0 8px 24px -12px hsl(var(--ink) / 0.18);
   }
 }
 
@@ -127,519 +79,49 @@
     @apply border-border;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-background text-foreground font-inter;
-    background-image:
-      repeating-linear-gradient(45deg, transparent, transparent 35px, hsl(345, 65%, 86%, 0.03) 35px, hsl(345, 65%, 86%, 0.03) 37px),
-      radial-gradient(circle at 20% 80%, hsl(285, 45%, 87%, 0.03) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, hsl(155, 35%, 85%, 0.03) 0%, transparent 50%);
+    @apply bg-background text-foreground font-inter antialiased;
   }
 
-  /* LoveQuest Typography Classes */
-  .font-playfair {
-    font-family: 'Playfair Display', serif;
+  ::selection {
+    background: hsl(var(--oxblood) / 0.18);
   }
 
-  .font-caveat {
-    font-family: 'Caveat', cursive;
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
-  .font-dancing {
-    font-family: 'Dancing Script', cursive;
-  }
-
-  .font-inter {
-    font-family: 'Inter', sans-serif;
-  }
-
-  /* Floating animations */
+  /* Keyframes still referenced by components */
   @keyframes float {
-
-    0%,
-    100% {
-      transform: translateY(0px) rotate(0deg);
-    }
-
-    33% {
-      transform: translateY(-10px) rotate(1deg);
-    }
-
-    66% {
-      transform: translateY(-5px) rotate(-1deg);
-    }
-  }
-
-  @keyframes heartFloat {
-    0% {
-      transform: translateY(100vh) scale(0);
-      opacity: 0;
-    }
-
-    10% {
-      opacity: 1;
-    }
-
-    90% {
-      opacity: 1;
-    }
-
-    100% {
-      transform: translateY(-100px) scale(1);
-      opacity: 0;
-    }
-  }
-
-  @keyframes sparkle {
-
-    0%,
-    100% {
-      opacity: 0;
-      transform: scale(0) rotate(0deg);
-    }
-
-    50% {
-      opacity: 1;
-      transform: scale(1) rotate(180deg);
-    }
-  }
-
-  @keyframes breathe {
-
-    0%,
-    100% {
-      transform: scale(1);
-    }
-
-    50% {
-      transform: scale(1.02);
-    }
-  }
-
-  @keyframes vineGrow {
-    0% {
-      height: 0;
-    }
-
-    100% {
-      height: 100%;
-    }
-  }
-
-  @keyframes heartPop {
-    0% {
-      transform: scale(1);
-    }
-
-    50% {
-      transform: scale(1.3);
-    }
-
-    100% {
-      transform: scale(1);
-    }
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
   }
 
   @keyframes heartBeat {
-
-    0%,
-    100% {
-      transform: scale(1);
-    }
-
-    50% {
-      transform: scale(1.1);
-    }
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
   }
 
   @keyframes ripple {
-    0% {
-      transform: scale(0);
-      opacity: 1;
-    }
-
-    100% {
-      transform: scale(4);
-      opacity: 0;
-    }
+    0% { transform: scale(0); opacity: 1; }
+    100% { transform: scale(4); opacity: 0; }
   }
 
-  /* Animation classes */
   .animate-float {
     animation: float 6s ease-in-out infinite;
-  }
-
-  .animate-heart-float {
-    animation: heartFloat 8s linear infinite;
-  }
-
-  .animate-sparkle {
-    animation: sparkle 2s ease-in-out infinite;
-  }
-
-  .animate-breathe {
-    animation: breathe 4s ease-in-out infinite;
-  }
-
-  .animate-vine-grow {
-    animation: vineGrow 3s ease-out;
-  }
-
-  .animate-heart-pop {
-    animation: heartPop 0.6s ease-out;
-  }
-
-  .animate-heart-beat {
-    animation: heartBeat 1.5s ease-in-out infinite;
   }
 
   .animate-ripple {
     animation: ripple 0.6s ease-out;
   }
 
-  /* Paper texture and depth */
-  .paper-texture {
-    background-image:
-      repeating-linear-gradient(45deg, transparent, transparent 2px, hsl(345, 65%, 86%, 0.05) 2px, hsl(345, 65%, 86%, 0.05) 4px);
+  /* A raised sheet of paper: the one card surface used across the book */
+  .page-shadow {
+    box-shadow: var(--shadow-page);
   }
-
-  .heart-glow {
-    box-shadow: var(--shadow-heart-glow);
-  }
-
-  .dreamy-shadow {
-    box-shadow: var(--shadow-dreamy);
-  }
-
-  .float-shadow {
-    box-shadow: var(--shadow-float);
-  }
-
-  /* Gradient backgrounds */
-  .bg-gradient-romance {
-    background: var(--gradient-romance);
-  }
-
-  .bg-gradient-garden {
-    background: var(--gradient-garden);
-  }
-
-  .bg-gradient-sunset {
-    background: var(--gradient-sunset);
-  }
-
-  .bg-gradient-enchanted {
-    background: var(--gradient-enchanted);
-  }
-}
-
-/* Birthday Landing Page Enhancements */
-@layer components {
-
-  /* Custom cursor styles */
-  .cursor-none {
-    cursor: none;
-  }
-
-  /* Magical gradient text animations */
-  .gradient-text-rainbow {
-    background: linear-gradient(135deg, #ec4899 0%, #f97316 25%, #eab308 50%, #22c55e 75%, #3b82f6 100%);
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: rainbow-flow 8s ease-in-out infinite;
-  }
-
-  @keyframes rainbow-flow {
-
-    0%,
-    100% {
-      background-position: 0% 50%;
-    }
-
-    50% {
-      background-position: 100% 50%;
-    }
-  }
-
-  /* Bunny hop animation */
-  @keyframes bunny-hop {
-
-    0%,
-    100% {
-      transform: translateY(0) rotate(0deg);
-    }
-
-    25% {
-      transform: translateY(-8px) rotate(-2deg);
-    }
-
-    50% {
-      transform: translateY(-15px) rotate(0deg);
-    }
-
-    75% {
-      transform: translateY(-8px) rotate(2deg);
-    }
-  }
-
-  .animate-bunny-hop {
-    animation: bunny-hop 2s ease-in-out infinite;
-  }
-
-  /* Cozy glow effect */
-  .cozy-glow {
-    box-shadow:
-      0 0 20px rgba(236, 72, 153, 0.3),
-      0 0 40px rgba(249, 115, 22, 0.2),
-      0 0 60px rgba(234, 179, 8, 0.1);
-  }
-
-  /* Stardew Valley inspired elements */
-  .stardew-cursor {
-    width: 32px;
-    height: 32px;
-    background: radial-gradient(circle, #ffffff 30%, #ec4899 70%);
-    border-radius: 50%;
-    box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
-  }
-
-  /* Cat peek animation */
-  @keyframes cat-peek {
-    0% {
-      transform: translateX(-100px) rotate(-5deg);
-    }
-
-    100% {
-      transform: translateX(0) rotate(0deg);
-    }
-  }
-
-  .animate-cat-peek {
-    animation: cat-peek 1s ease-out;
-  }
-
-  /* Birthday sparkle trail */
-  @keyframes sparkle-trail {
-    0% {
-      transform: scale(0) rotate(0deg);
-      opacity: 0;
-    }
-
-    50% {
-      transform: scale(1) rotate(180deg);
-      opacity: 1;
-    }
-
-    100% {
-      transform: scale(0) rotate(360deg);
-      opacity: 0;
-    }
-  }
-
-  .animate-sparkle-trail {
-    animation: sparkle-trail 3s ease-in-out infinite;
-  }
-
-  /* Enhanced Princess gradient backgrounds - Color Theory Applied */
-  .bg-gradient-princess {
-    background: var(--gradient-princess);
-  }
-
-  .bg-gradient-bunny {
-    background: linear-gradient(135deg, hsl(350, 45%, 98%) 0%, hsl(345, 60%, 95%) 25%, hsl(340, 70%, 90%) 50%, hsl(340, 75%, 85%) 100%);
-  }
-
-  .bg-gradient-romantic-harmony {
-    background: linear-gradient(135deg, hsl(340, 75%, 75%) 0%, hsl(280, 55%, 82%) 25%, hsl(160, 30%, 78%) 50%, hsl(35, 75%, 82%) 100%);
-  }
-
-  .bg-gradient-warm-blush {
-    background: linear-gradient(135deg, hsl(350, 45%, 98%) 0%, hsl(340, 60%, 92%) 50%, hsl(15, 65%, 88%) 100%);
-  }
-
-  /* Cozy button hover effects */
-  .btn-cozy-hover {
-    transition: all 0.3s ease;
-  }
-
-  .btn-cozy-hover:hover {
-    transform: translateY(-2px) scale(1.05);
-    box-shadow: 0 10px 25px rgba(236, 72, 153, 0.3);
-  }
-
-  /* Text shadow for readability */
-  .text-shadow-soft {
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  .text-shadow-glow {
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-  }
-}
-
-/* Personality-driven design elements */
-@layer utilities {
-
-  /* Enhanced Color Theory - Harmonious Romantic Palette */
-  .personality-pink {
-    color: hsl(340, 75%, 75%);
-  }
-
-  .personality-bg-pink {
-    background-color: hsl(350, 45%, 98%);
-  }
-
-  .personality-text-primary {
-    color: hsl(340, 80%, 60%);
-  }
-
-  .personality-text-accent {
-    color: hsl(15, 65%, 78%);
-  }
-
-  .personality-nickname {
-    color: hsl(340, 75%, 75%);
-    font-weight: 600;
-  }
-
-  /* Color Theory Harmony Classes */
-  .color-rose-primary {
-    color: hsl(340, 75%, 75%);
-  }
-
-  .color-peach-secondary {
-    color: hsl(20, 70%, 85%);
-  }
-
-  .color-lavender-accent {
-    color: hsl(280, 55%, 82%);
-  }
-
-  .color-sage-muted {
-    color: hsl(160, 30%, 78%);
-  }
-
-  .color-gold-warm {
-    color: hsl(35, 75%, 82%);
-  }
-
-  /* Background harmony classes */
-  .bg-rose-primary {
-    background-color: hsl(340, 75%, 75%);
-  }
-
-  .bg-peach-secondary {
-    background-color: hsl(20, 70%, 85%);
-  }
-
-  .bg-lavender-accent {
-    background-color: hsl(280, 55%, 82%);
-  }
-
-  .bg-sage-muted {
-    background-color: hsl(160, 30%, 78%);
-  }
-
-  .bg-gold-warm {
-    background-color: hsl(35, 75%, 82%);
-  }
-
-  .personality-card {
-    background: linear-gradient(135deg, rgba(253, 242, 248, 0.8) 0%, rgba(252, 231, 243, 0.6) 100%);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(236, 72, 153, 0.2);
-    border-radius: 1.5rem;
-    padding: 1.5rem;
-    box-shadow: 0 8px 32px rgba(236, 72, 153, 0.1);
-  }
-
-  .personality-hover {
-    transition: all 0.3s ease;
-  }
-
-  .personality-hover:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(236, 72, 153, 0.2);
-  }
-
-  .personality-gentle-bounce {
-    transition: transform 0.2s ease;
-  }
-
-  .personality-gentle-bounce:active {
-    transform: scale(0.98);
-  }
-
-  .personality-sparkle {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .personality-sparkle::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
-    animation: sparkle-sweep 3s ease-in-out infinite;
-  }
-
-  @keyframes sparkle-sweep {
-    0% {
-      transform: translateX(-100%) translateY(-100%) rotate(45deg);
-    }
-
-    100% {
-      transform: translateX(100%) translateY(100%) rotate(45deg);
-    }
-  }
-
-  .personality-touch-target {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}/* Heart 
-Shape CSS */
-.beating-heart {
-  position: relative;
-  width: 200px;
-  height: 180px;
-  background: radial-gradient(circle at center, 
-    rgba(236, 72, 153, 0.8) 0%, 
-    rgba(219, 39, 119, 0.6) 30%, 
-    rgba(236, 72, 153, 0.4) 60%, 
-    rgba(244, 114, 182, 0.2) 80%,
-    transparent 100%
-  );
-  transform: rotate(-45deg);
-}
-
-.beating-heart::before,
-.beating-heart::after {
-  content: '';
-  position: absolute;
-  width: 100px;
-  height: 160px;
-  background: radial-gradient(ellipse at center, 
-    rgba(236, 72, 153, 0.9) 0%, 
-    rgba(219, 39, 119, 0.7) 30%, 
-    rgba(236, 72, 153, 0.5) 60%, 
-    rgba(244, 114, 182, 0.3) 80%,
-    transparent 100%
-  );
-  border-radius: 100px 100px 0 0;
-  transform: rotate(-45deg) translateX(0px) translateY(0px);
-}
-
-.beating-heart::before {
-  left: 50px;
-  transform: rotate(-45deg) translateX(-50px) translateY(-15px);
-}
-
-.beating-heart::after {
-  left: 0px;
-  transform: rotate(-45deg) translateX(50px) translateY(-15px);
 }

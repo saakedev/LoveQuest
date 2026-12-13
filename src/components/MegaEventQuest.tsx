@@ -106,7 +106,7 @@ const MegaEventQuest = () => {
   if (!currentEvent) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-500">No upcoming mega events scheduled</p>
+        <p className="text-muted-foreground">No upcoming mega events scheduled</p>
       </div>
     );
   }
@@ -116,10 +116,10 @@ const MegaEventQuest = () => {
       {/* Beautiful Background */}
       <div className={`absolute inset-0 ${
         currentEvent.id.includes('birthday') 
-          ? 'bg-gradient-to-br from-pink-100 via-purple-100 to-indigo-100'
+          ? 'bg-accent'
           : currentEvent.id.includes('anniversary')
-          ? 'bg-gradient-to-br from-rose-100 via-pink-100 to-red-100'
-          : 'bg-gradient-to-br from-green-100 via-emerald-100 to-teal-100'
+          ? 'bg-accent'
+          : 'bg-success/15'
       } rounded-3xl`} />
       
       {/* Floating particles - FIXED: Only 3 particles */}
@@ -161,10 +161,10 @@ const MegaEventQuest = () => {
             {currentEvent.icon}
           </motion.div>
           
-          <h2 className="font-playfair text-4xl font-bold text-gray-800 mb-2">
+          <h2 className="font-playfair text-4xl font-bold text-foreground mb-2">
             {currentEvent.name}
           </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             {currentEvent.description}
           </p>
         </div>
@@ -172,20 +172,20 @@ const MegaEventQuest = () => {
         {/* Timer or Active State */}
         {currentEvent.isActive ? (
           <motion.div
-            className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl border-2 border-pink-300"
+            className="bg-card/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl border-2 border-border"
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 200 }}
           >
             <div className="text-center mb-6">
-              <div className="inline-flex items-center gap-2 bg-green-100 text-green-800 px-4 py-2 rounded-full font-semibold">
+              <div className="inline-flex items-center gap-2 bg-success/15 text-success px-4 py-2 rounded-full font-semibold">
                 <Star className="animate-spin" size={20} />
                 EVENT ACTIVE NOW!
                 <Star className="animate-spin" size={20} />
               </div>
             </div>
             
-            <div className="bg-gradient-to-r from-pink-400 to-rose-500 rounded-2xl p-6 text-white text-center">
+            <div className="bg-primary rounded-2xl p-6 text-white text-center">
               <h3 className="font-playfair text-2xl font-bold mb-2">
                 {currentEvent.questTitle}
               </h3>
@@ -200,13 +200,13 @@ const MegaEventQuest = () => {
               <motion.button
                 onClick={handleStartMegaQuest}
                 disabled={isGenerating}
-                className="bg-white text-pink-600 px-8 py-3 rounded-xl font-bold text-lg hover:bg-pink-50 transition-colors disabled:opacity-50"
+                className="bg-card text-primary px-8 py-3 rounded-xl font-bold text-lg hover:bg-accent transition-colors disabled:opacity-50"
                 whileHover={!isGenerating ? { scale: 1.05 } : {}}
                 whileTap={!isGenerating ? { scale: 0.95 } : {}}
               >
                 {isGenerating ? (
                   <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 border-2 border-pink-600/30 border-t-pink-600 rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
                     Creating Magic...
                   </div>
                 ) : (
@@ -216,12 +216,12 @@ const MegaEventQuest = () => {
             </div>
           </motion.div>
         ) : (
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl">
+          <div className="bg-card/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl">
             <div className="text-center mb-6">
-              <h3 className="font-playfair text-2xl font-bold text-gray-700 mb-2">
+              <h3 className="font-playfair text-2xl font-bold text-muted-foreground mb-2">
                 Next Mega Event
               </h3>
-              <p className="text-gray-600">Get ready for something special!</p>
+              <p className="text-muted-foreground">Get ready for something special!</p>
             </div>
 
             {/* Countdown Timer */}
@@ -234,27 +234,27 @@ const MegaEventQuest = () => {
               ].map((item, index) => (
                 <motion.div
                   key={item.label}
-                  className="bg-gradient-to-br from-pink-100 to-rose-100 rounded-xl p-4 text-center border border-pink-200/50"
+                  className="bg-accent rounded-xl p-4 text-center border border-border"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <div className="text-3xl font-bold text-pink-800">{item.value}</div>
-                  <div className="text-sm text-pink-600 font-medium">{item.label}</div>
+                  <div className="text-3xl font-bold text-foreground">{item.value}</div>
+                  <div className="text-sm text-primary font-medium">{item.label}</div>
                 </motion.div>
               ))}
             </div>
 
             {/* Preview of upcoming quest */}
-            <div className="bg-pink-50 rounded-xl p-6 text-center border border-pink-200/50">
-              <h4 className="font-semibold text-pink-700 mb-2">Coming Soon:</h4>
-              <p className="font-playfair text-xl text-pink-800 mb-2">
+            <div className="bg-accent rounded-xl p-6 text-center border border-border">
+              <h4 className="font-semibold text-primary mb-2">Coming Soon:</h4>
+              <p className="font-playfair text-xl text-foreground mb-2">
                 {currentEvent.questTitle}
               </p>
-              <p className="text-pink-600 text-sm mb-3">
+              <p className="text-primary text-sm mb-3">
                 {currentEvent.questDescription}
               </p>
-              <div className="inline-flex items-center gap-2 text-pink-500">
+              <div className="inline-flex items-center gap-2 text-primary">
                 <Gift size={16} />
                 <span className="font-semibold">{currentEvent.coinReward} coins reward</span>
               </div>
@@ -266,12 +266,12 @@ const MegaEventQuest = () => {
       {/* SIMPLE MEGA QUEST MODAL - NO COMPLEX EVENT HANDLING */}
       {generatedQuest && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+          <div className="bg-card rounded-2xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
             <div className="text-center mb-6">
-              <h2 className="text-2xl font-bold text-pink-800 mb-2">
+              <h2 className="text-2xl font-bold text-foreground mb-2">
                 {generatedQuest.title}
               </h2>
-              <div className="flex items-center justify-center gap-2 text-pink-600 mb-4">
+              <div className="flex items-center justify-center gap-2 text-primary mb-4">
                 <Gift size={20} />
                 <span className="font-semibold">{generatedQuest.base_coins} coins</span>
                 <Gift size={20} />
@@ -279,23 +279,23 @@ const MegaEventQuest = () => {
             </div>
             
             <div className="space-y-4">
-              <div className="bg-pink-50 rounded-xl p-4 border border-pink-200/50">
-                <h3 className="font-semibold text-pink-800 mb-2">Description</h3>
-                <p className="text-pink-700 text-sm">{generatedQuest.description}</p>
+              <div className="bg-accent rounded-xl p-4 border border-border">
+                <h3 className="font-semibold text-foreground mb-2">Description</h3>
+                <p className="text-primary text-sm">{generatedQuest.description}</p>
               </div>
               
-              <div className="bg-rose-50 rounded-xl p-4 border border-rose-200/50">
-                <h3 className="font-semibold text-rose-800 mb-2">Your Quest</h3>
-                <p className="text-rose-700">{generatedQuest.question}</p>
+              <div className="bg-accent rounded-xl p-4 border border-border">
+                <h3 className="font-semibold text-foreground mb-2">Your Quest</h3>
+                <p className="text-primary">{generatedQuest.question}</p>
               </div>
               
               {generatedQuest.hints && generatedQuest.hints.length > 0 && (
-                <div className="bg-purple-50 rounded-xl p-4 border border-purple-200/50">
-                  <h3 className="font-semibold text-purple-800 mb-2">Hints</h3>
+                <div className="bg-accent rounded-xl p-4 border border-border">
+                  <h3 className="font-semibold text-foreground mb-2">Hints</h3>
                   <ul className="space-y-1">
                     {generatedQuest.hints.map((hint: string, index: number) => (
-                      <li key={index} className="text-purple-700 text-sm flex items-start gap-2">
-                        <span className="text-purple-400 mt-1">•</span>
+                      <li key={index} className="text-primary text-sm flex items-start gap-2">
+                        <span className="text-primary mt-1">•</span>
                         {hint}
                       </li>
                     ))}
@@ -310,7 +310,7 @@ const MegaEventQuest = () => {
                   console.log('🚪 Closing mega quest modal');
                   setGeneratedQuest(null);
                 }}
-                className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+                className="flex-1 bg-muted text-muted-foreground py-3 rounded-xl font-medium hover:bg-muted transition-colors"
               >
                 Close
               </button>
@@ -351,7 +351,7 @@ const MegaEventQuest = () => {
                     }
                   }, 100);
                 }}
-                className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white py-3 rounded-xl font-medium hover:from-pink-600 hover:to-rose-600 transition-all"
+                className="flex-1 bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary/90 transition-all"
               >
                 Start Quest
               </button>

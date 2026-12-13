@@ -129,14 +129,14 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
     >
       {/* Connection line to vine */}
       <div
-        className={`absolute top-1/2 w-8 md:w-16 lg:w-24 h-0.5 bg-gradient-to-r from-muted to-primary ${
+        className={`absolute top-1/2 w-8 md:w-16 lg:w-24 h-px bg-border ${
           isLeft ? '-right-8 md:-right-16 lg:-right-24' : '-left-8 md:-left-16 lg:-left-24'
         }`}
       />
       
       {/* Memory Card */}
       <motion.div
-        className={`bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-primary/20 max-w-sm ${rotationClass} transition-all duration-300 hover:shadow-lg hover:${hoverRotation} hover:scale-105 cursor-pointer`}
+        className={`bg-card/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-primary/20 max-w-sm ${rotationClass} transition-all duration-300 hover:shadow-lg hover:${hoverRotation} hover:scale-105 cursor-pointer`}
         whileHover={{ 
           rotate: isLeft ? -1 : 1,
           scale: 1.05,
@@ -145,14 +145,14 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
         whileTap={{ scale: 0.98 }}
         style={{
           background: memory.isSpecial 
-            ? 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, hsl(345, 65%, 86%, 0.3) 100%)'
-            : 'rgba(255,255,255,0.8)'
+            ? 'hsl(var(--vellum))'
+            : 'hsl(var(--vellum) / 0.85)'
         }}
       >
         {/* Special badge - NO SPARKLES */}
         {memory.isSpecial && (
           <motion.div
-            className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full flex items-center justify-center text-white text-lg"
+            className="absolute -top-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-lg"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: index * 0.2 + 0.5 }}
@@ -171,7 +171,7 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
           
           {/* Emotion overlay */}
-          <div className="absolute top-3 left-3 text-2xl bg-white/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center">
+          <div className="absolute top-3 left-3 text-2xl bg-card/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center">
             {memory.emotion}
           </div>
         </div>
@@ -197,7 +197,7 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
           </motion.p>
           
           <motion.p
-            className="font-inter text-sm text-gray-700 leading-relaxed"
+            className="font-inter text-sm text-muted-foreground leading-relaxed"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: index * 0.2 + 0.5 }}
@@ -217,7 +217,7 @@ function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
 
 const Timeline = () => {
   return (
-    <div className="min-h-screen pt-8 pb-24 px-4 bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100">
+    <div className="min-h-screen pt-8 pb-24 px-4 bg-accent">
       
       {/* ELEGANT HEADER WITH TEXT REVEAL */}
       <motion.div
@@ -231,7 +231,7 @@ const Timeline = () => {
           {[...Array(6)].map((_, i) => (
             <motion.div
               key={i}
-              className="absolute text-pink-300 text-lg opacity-20"
+              className="absolute text-primary/50 text-lg opacity-20"
               style={{
                 left: `${20 + i * 12}%`,
                 top: `${30 + (i % 2) * 40}%`,
@@ -254,7 +254,7 @@ const Timeline = () => {
         </div>
         
         <motion.h1 
-          className="font-playfair text-4xl md:text-5xl text-pink-800 mb-4 relative z-10"
+          className="font-playfair text-4xl md:text-5xl text-foreground mb-4 relative z-10"
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, duration: 1, type: "spring" }}
@@ -262,7 +262,7 @@ const Timeline = () => {
           Our Love Story
         </motion.h1>
         <motion.p 
-          className="font-caveat text-xl text-pink-700 max-w-md mx-auto relative z-10"
+          className="font-caveat text-xl text-primary max-w-md mx-auto relative z-10"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.8 }}
@@ -275,7 +275,7 @@ const Timeline = () => {
       <div className="max-w-4xl mx-auto relative">
         
         {/* TIMELINE LINE */}
-        <div className="absolute left-1/2 transform -translate-x-1/2 w-1 bg-gradient-to-b from-pink-300 via-rose-300 to-pink-300 h-full opacity-30"></div>
+        <div className="absolute left-1/2 transform -translate-x-1/2 w-1 bg-primary/15 h-full opacity-30"></div>
         
         {/* TIMELINE ITEMS */}
         <div className="space-y-12">
@@ -296,21 +296,21 @@ const Timeline = () => {
             >
               
               {/* TIMELINE DOT */}
-              <div className="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-pink-400 rounded-full border-4 border-white shadow-lg z-10">
+              <div className="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-primary rounded-full border-4 border-white shadow-lg z-10">
                 {memory.isSpecial && (
-                  <div className="absolute -inset-2 bg-pink-300 rounded-full animate-ping opacity-30"></div>
+                  <div className="absolute -inset-2 bg-primary/15 rounded-full animate-ping opacity-30"></div>
                 )}
               </div>
               
               {/* MEMORY CARD */}
               <div className={`w-5/12 ${index % 2 === 0 ? 'pr-8' : 'pl-8'}`}>
-                <div className={`bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-pink-200/50 hover:shadow-xl transition-all duration-300 hover:scale-105 ${
-                  memory.isSpecial ? 'ring-2 ring-pink-300/50' : ''
+                <div className={`bg-card/90 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-border hover:shadow-xl transition-all duration-300 hover:scale-105 ${
+                  memory.isSpecial ? 'ring-2 ring-ring' : ''
                 }`}>
                   
                   {/* Special badge - NO SPARKLES */}
                   {memory.isSpecial && (
-                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full flex items-center justify-center text-white text-lg">
+                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-lg">
                       {memory.emotion}
                     </div>
                   )}
@@ -325,28 +325,28 @@ const Timeline = () => {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                     
                     {/* Emotion overlay */}
-                    <div className="absolute top-3 left-3 text-2xl bg-white/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center">
+                    <div className="absolute top-3 left-3 text-2xl bg-card/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center">
                       {memory.emotion}
                     </div>
                   </div>
 
                   {/* Content */}
                   <div>
-                    <h3 className="font-playfair text-lg font-medium text-pink-800 mb-2">
+                    <h3 className="font-playfair text-lg font-medium text-foreground mb-2">
                       {memory.title}
                     </h3>
                     
-                    <p className="font-caveat text-lg text-pink-600 mb-3">
+                    <p className="font-caveat text-lg text-primary mb-3">
                       {memory.date}
                     </p>
                     
-                    <p className="text-sm text-pink-700 leading-relaxed">
+                    <p className="text-sm text-primary leading-relaxed">
                       {memory.description}
                     </p>
                   </div>
 
                   {/* Corner decoration */}
-                  <div className="absolute bottom-4 right-4 text-pink-400 opacity-30 text-sm">
+                  <div className="absolute bottom-4 right-4 text-primary opacity-30 text-sm">
                     💕
                   </div>
                 </div>
@@ -364,13 +364,13 @@ const Timeline = () => {
           transition={{ delay: memories.length * 0.2 + 1 }}
         >
           {/* Final timeline dot */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 w-6 h-6 bg-pink-500 rounded-full border-4 border-white shadow-lg mb-8">
-            <div className="absolute -inset-3 bg-pink-400 rounded-full animate-pulse opacity-40"></div>
+          <div className="absolute left-1/2 transform -translate-x-1/2 w-6 h-6 bg-primary rounded-full border-4 border-white shadow-lg mb-8">
+            <div className="absolute -inset-3 bg-primary rounded-full animate-pulse opacity-40"></div>
           </div>
           
-          <div className="bg-gradient-to-r from-pink-100 to-rose-100 rounded-3xl p-8 max-w-md mx-auto shadow-lg border border-pink-200/50 mt-12">
+          <div className="bg-accent rounded-3xl p-8 max-w-md mx-auto shadow-lg border border-border mt-12">
             <motion.div 
-              className="font-caveat text-2xl text-pink-800 mb-4"
+              className="font-caveat text-2xl text-foreground mb-4"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}
@@ -378,7 +378,7 @@ const Timeline = () => {
               To be continued... 💕
             </motion.div>
             <motion.div 
-              className="text-4xl text-pink-600"
+              className="text-4xl text-primary"
               animate={{ 
                 scale: [1, 1.05, 1],
                 opacity: [0.8, 1, 0.8]

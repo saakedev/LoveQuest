@@ -57,7 +57,7 @@ export function ImageWithFallback(props: ImageWithFallbackProps) {
     return (
       <div
         ref={imgRef}
-        className={`inline-block bg-gray-100 text-center align-middle ${className ?? ''}`}
+        className={`inline-block bg-muted text-center align-middle ${className ?? ''}`}
         style={style}
       >
         <div className="flex items-center justify-center w-full h-full">
@@ -72,7 +72,7 @@ export function ImageWithFallback(props: ImageWithFallbackProps) {
       {/* Placeholder while loading */}
       {!hasLoaded && (
         <div 
-          className={`absolute inset-0 bg-gray-100 animate-pulse ${className ?? ''}`}
+          className={`absolute inset-0 bg-muted animate-pulse ${className ?? ''}`}
           style={style}
         />
       )}
