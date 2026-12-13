@@ -4,8 +4,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
-import FloatingElements from '@/components/FloatingElements';
-import { Heart, Calendar, Music } from 'lucide-react';
+import { Heart, Calendar, Music, Camera, ImageOff } from 'lucide-react';
+import { Seal } from '@/components/ui/seal';
 
 interface Memory {
   id: string;
@@ -249,20 +249,9 @@ function MemoryCard({ memory, index, onToggleFavorite }: MemoryCardProps) {
 
         {/* Sparkle on favorite */}
         {memory.isFavorited && (
-          <motion.div
-            className="absolute -top-1 -right-1 text-primary text-sm"
-            animate={{ 
-              scale: [1, 1.2, 1],
-              rotate: [0, 180, 360]
-            }}
-            transition={{ 
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          >
+          <div className="absolute -top-1 -right-1 text-primary text-sm" aria-hidden="true">
             ✨
-          </motion.div>
+          </div>
         )}
       </motion.div>
     </motion.div>
@@ -329,13 +318,9 @@ const Memories = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
         >
-          <motion.div
-            className="text-6xl mb-4"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-          >
+          <div className="text-6xl mb-4" aria-hidden="true">
             💕
-          </motion.div>
+          </div>
           <p className="text-xl text-primary">Loading our beautiful memories...</p>
         </motion.div>
       </div>
@@ -351,10 +336,10 @@ const Memories = () => {
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
         >
-          <div className="text-6xl mb-4">🐰</div>
-          <h2 className="font-display text-2xl text-foreground mb-4">No memories yet — let's make some!</h2>
-          <p className="text-lg text-primary mb-6">
-            Our memory collection is waiting to be filled with beautiful moments together.
+          <Seal icon={ImageOff} size="lg" tone="muted" className="mb-4" />
+          <h2 className="font-display text-2xl text-foreground mb-4">The memories didn't load</h2>
+          <p className="text-lg text-muted-foreground mb-6">
+            Check the connection and try again.
           </p>
           <button
             onClick={() => window.location.reload()}
@@ -369,28 +354,6 @@ const Memories = () => {
 
   return (
     <div className="min-h-screen pt-8 pb-24 px-4 relative overflow-hidden">
-      <FloatingElements />
-      
-      {/* Floating decorations */}
-      <motion.div
-        className="absolute top-20 right-12 text-2xl opacity-40 animate-float"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.4 }}
-        transition={{ delay: 1 }}
-      >
-        📸
-      </motion.div>
-
-      <motion.div
-        className="absolute top-40 left-8 text-xl opacity-30 animate-float"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.3 }}
-        transition={{ delay: 1.5 }}
-        style={{ animationDelay: '2s' }}
-      >
-        💝
-      </motion.div>
-
       {/* Header */}
       <motion.div
         className="text-center mb-8"
@@ -402,7 +365,7 @@ const Memories = () => {
           Our Love Story
         </h1>
         <p className="text-2xl text-muted-foreground max-w-md mx-auto mb-6">
-          Every snapshot of our love story 📷✨
+          Every snapshot of our love story
         </p>
 
         {/* Stats */}
@@ -469,9 +432,9 @@ const Memories = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
         >
-          <div className="text-6xl mb-4 opacity-50">📷</div>
-          <p className="text-2xl text-muted-foreground">
-            No memories in this category yet...
+          <Seal icon={Camera} size="lg" tone="muted" className="mb-4" />
+          <p className="text-xl text-muted-foreground">
+            No memories in this category yet.
           </p>
         </motion.div>
       )}

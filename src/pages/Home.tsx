@@ -13,6 +13,8 @@ import { useCurrencyStore } from '@/store/currencyStore';
 import { useQuestStore } from '@/store/questStore';
 import { logger } from '@/utils/logger';
 import { getTimeBasedNickname, isBirthdayToday } from '@/data/personalizedContent';
+import { Seal } from '@/components/ui/seal';
+import { Flower2, Heart } from 'lucide-react';
 
 
 const Home = () => {
@@ -43,48 +45,6 @@ const Home = () => {
   return (
     <div className="min-h-screen p-6 relative overflow-hidden bg-background">
       
-      {/* SINGLE ELEGANT BEATING HEART - CENTERED */}
-      <motion.div
-        className="absolute inset-0 flex items-center justify-center pointer-events-none"
-        animate={{
-          scale: [1, 1.08, 1],
-          opacity: [0.8, 1, 0.8]
-        }}
-        transition={{
-          duration: 3,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      >
-        <div 
-          className="text-7xl"
-          style={{ 
-            filter: 'drop-shadow(0 0 25px hsl(var(--oxblood) / 0.2))'
-          }}
-        >
-          💕
-        </div>
-      </motion.div>
-      
-      {/* SUBTLE ROMANTIC ATMOSPHERE */}
-      <motion.div
-        className="absolute inset-0 opacity-20"
-        animate={{
-          opacity: [0.15, 0.25, 0.15]
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-        style={{
-          background: `radial-gradient(ellipse 600px 400px at 50% 50%, 
-            hsl(var(--oxblood) / 0.06) 0%, 
-            transparent 70%
-          )`
-        }}
-      />
-      
       <div className="relative z-10">
         <motion.div
           className="max-w-4xl mx-auto"
@@ -99,23 +59,15 @@ const Home = () => {
           >
             <motion.h1 
               className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground mb-4 font-medium"
-              animate={{
-                scale: [1, 1.01, 1]
-              }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
             >
               {isBirthdayToday() 
-                ? `Happy Birthday ${getTimeBasedNickname()}! 🎂`
-                : `Welcome back, ${getTimeBasedNickname()}! ✨`
+                ? `Happy Birthday, ${getTimeBasedNickname()}`
+                : `Welcome back, ${getTimeBasedNickname()}`
               }
             </motion.h1>
             
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Your magical sanctuary awaits, filled with love crafted just for you ✨
+              Your quests, memories and love notes, kept in one book.
             </p>
           </motion.div>
 
@@ -126,7 +78,7 @@ const Home = () => {
           >
             <div className="bg-card/80 backdrop-blur-sm rounded-2xl p-8 border border-border shadow-lg">
               <div className="text-center">
-                <div className="text-3xl mb-4">🌸</div>
+                <Seal icon={Flower2} className="mb-4" />
                 <h2 className="font-display text-2xl text-foreground mb-4">
                   Welcome to Your Digital Sanctuary
                 </h2>
@@ -153,7 +105,7 @@ const Home = () => {
           >
             <div className="bg-accent rounded-2xl p-8 border border-border shadow-lg">
               <div className="text-center">
-                <div className="text-3xl mb-4">💕</div>
+                <Seal icon={Heart} className="mb-4" />
                 <h2 className="font-display text-2xl text-foreground mb-4">
                   Today's Love Note
                 </h2>

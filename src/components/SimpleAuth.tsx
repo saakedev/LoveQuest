@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { katSession } from '@/utils/katSession';
 import { useCurrencyStore } from '@/store/currencyStore';
+import { Seal } from '@/components/ui/seal';
+import { Heart } from 'lucide-react';
 
 export interface UserProfile {
   code: string;
@@ -65,7 +67,7 @@ const SimpleAuth: React.FC<SimpleAuthProps> = ({ onAuthenticated }) => {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-8 page-shadow">
         <div className="text-center mb-8">
-          <div className="text-5xl mb-4" aria-hidden="true">💕</div>
+          <Seal icon={Heart} size="lg" className="mb-4" />
           <h1 className="font-display text-3xl font-semibold text-foreground mb-2">
             Welcome to LoveQuest
           </h1>

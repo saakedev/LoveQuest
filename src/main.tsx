@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { MotionConfig } from 'motion/react'
 import './index.css'
 import { initFirebase } from './lib/firebase'
 
@@ -15,7 +16,12 @@ async function start() {
     return;
   }
   const { default: App } = await import('./App.tsx');
-  root.render(<App />);
+  // reducedMotion="user": Motion skips movement/scale animations when the OS asks for reduced motion.
+  root.render(
+    <MotionConfig reducedMotion="user">
+      <App />
+    </MotionConfig>
+  );
 }
 
 function renderStartupError(message: string) {

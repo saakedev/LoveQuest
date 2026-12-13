@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Clock, ShoppingCart, Share2, CheckCircle2, Ticket } from 'lucide-react';
+import { Clock, ShoppingCart, Share2, CheckCircle2, Ticket, Coins } from 'lucide-react';
 import { PersonalityCoupon } from '../../data/personalityMatchedCoupons';
 import type { OwnedCoupon } from '@/store/couponWallet';
 
@@ -102,8 +102,8 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onPurchase, bala
       {/* Cost and Purchase */}
       <div className="flex items-center justify-between mt-auto">
         <div className="flex items-center gap-2">
-          <span className="text-xl">💕</span>
-          <span className="font-semibold text-xl text-primary">
+          <Coins className="h-5 w-5 text-brass" strokeWidth={1.75} aria-hidden="true" />
+          <span className="font-semibold text-xl tabular-nums text-foreground">
             {coupon.cost}
           </span>
           <span className="text-sm text-primary">Love</span>
@@ -236,8 +236,8 @@ export const PurchasedCouponCard: React.FC<PurchasedCouponCardProps> = ({ coupon
       {/* Redemption Instructions */}
       <div className="bg-card/80 rounded-xl p-4 border border-success/50">
         <h4 className="font-semibold text-success mb-2 flex items-center gap-2">
-          <span className="text-lg">🎫</span>
-          How to Redeem:
+          <Ticket className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          How to redeem
         </h4>
         <p className="text-sm text-success leading-relaxed">
           {coupon.redemptionInstructions}
