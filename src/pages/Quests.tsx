@@ -7,6 +7,8 @@ import { useCurrencyStore } from '@/store/currencyStore';
 import { katEngine } from '@/services/katEngine';
 import { logger } from '@/utils/logger';
 import { getContentFilter } from '@/utils/contentFilter';
+import { CoinBalance } from '@/components/ui/coin-balance';
+import { CalendarDays, Coins, Star, Sun } from 'lucide-react';
 
 const Quests = () => {
   const navigate = useNavigate();
@@ -74,9 +76,9 @@ const Quests = () => {
   };
 
   const tabs = [
-    { id: 'mega' as const, label: 'Mega Events', icon: '🎯', description: 'Special occasions & celebrations' },
-    { id: 'daily' as const, label: 'Daily', icon: '☀️', description: 'Morning connection quests' },
-    { id: 'weekly' as const, label: 'Weekly', icon: '🌟', description: 'Adventure quests' }
+    { id: 'mega' as const, label: 'Mega Events', icon: Star, description: 'Special occasions' },
+    { id: 'daily' as const, label: 'Daily', icon: Sun, description: 'A morning quest' },
+    { id: 'weekly' as const, label: 'Weekly', icon: CalendarDays, description: 'A bigger adventure' }
   ];
 
   return (
@@ -84,15 +86,7 @@ const Quests = () => {
       
       {/* CURRENCY DISPLAY - TOP RIGHT */}
       <div className="absolute top-6 right-6 z-10">
-        <div className="bg-card/90 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border border-border">
-          <div className="flex items-center gap-2">
-            <div className="text-lg">💕</div>
-            <div>
-              <div className="text-lg font-semibold text-foreground">{balance}</div>
-              <div className="text-xs text-primary">Coins</div>
-            </div>
-          </div>
-        </div>
+        <CoinBalance balance={balance} />
       </div>
 
       {/* ELEGANT HEADER */}
@@ -102,7 +96,7 @@ const Quests = () => {
         </h1>
         
         <p className="text-primary text-lg max-w-md mx-auto">
-          Complete quests to earn rewards and create beautiful memories together ✨
+          Finish a quest to earn Love Coins for the store.
         </p>
       </div>
 
@@ -122,7 +116,7 @@ const Quests = () => {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <div className="text-2xl mb-1">{tab.icon}</div>
+                <tab.icon className="mx-auto mb-1 h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 <div className="font-semibold text-sm">{tab.label}</div>
                 <div className={`text-xs mt-1 ${
                   activeTab === tab.id ? 'text-white/80' : 'text-primary/70'
@@ -176,9 +170,8 @@ const Quests = () => {
                 {generatedQuest.title}
               </h2>
               <div className="flex items-center justify-center gap-2 text-primary mb-4">
-                <span className="text-2xl">💕</span>
+                <Coins className="h-5 w-5 text-brass" strokeWidth={1.75} aria-hidden="true" />
                 <span className="font-semibold">{generatedQuest.base_coins || generatedQuest.baseCoins} coins</span>
-                <span className="text-2xl">💕</span>
               </div>
             </div>
             
