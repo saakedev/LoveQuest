@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { MotionConfig } from 'motion/react'
 import './index.css'
 import { initFirebase } from './lib/firebase'
+import { pullBeforeStart, startProgressSync } from './services/progressSync'
 
 const root = createRoot(document.getElementById("root")!);
 
@@ -15,6 +16,8 @@ async function start() {
     renderStartupError((error as Error).message);
     return;
   }
+  // Bring in progress saved from another device before the stores read localStorage.
+  await pullBeforeStart();
   const { default: App } = await import('./App.tsx');
   // reducedMotion="user": Motion skips movement/scale animations when the OS asks for reduced motion.
   root.render(
@@ -22,6 +25,7 @@ async function start() {
       <App />
     </MotionConfig>
   );
+  startProgressSync();
 }
 
 function renderStartupError(message: string) {
