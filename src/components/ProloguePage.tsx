@@ -8,136 +8,73 @@ import { motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { standardAnimations, usePrefersReducedMotion } from '@/utils/animations';
 import { logger } from '@/utils/logger';
+import { nextTypewriterStep, type TypewriterPhase } from '@/utils/typewriter';
 
 interface ProloguePageProps {
   onBeginJourney: () => void;
 }
 
-// 🩸 BLOOD OATH TYPEWRITER - BULLETPROOF WITH PERMANENT DEBUG SYSTEM
+// Her favorite nicknames, typed in this order and looped
+const NICKNAMES = [
+  'baby',
+  'princess',
+  'beauty',
+  'bunny',
+  'pretty baby',
+  'my girl',
+  'angel',
+  'sunshine',
+  'kitten',
+  'sweetheart',
+] as const;
+
+// With reduced motion, whole nicknames swap at this pace instead of being typed
+const REDUCED_MOTION_SWAP_MS = 3500;
+
 const AuthenticNicknameTypewriter = () => {
-  // DEBUG MODE - Set to true for production debugging
-  const debugMode = import.meta.env.VITE_TYPEWRITER_DEBUG === 'true' || false;
-  
-  // Using YOUR actual voice and HER actual favorite nicknames from the personality analysis
-  const messages = [
-    'baby',
-    'princess', 
-    'beauty',
-    'bunny',
-    'pretty baby',
-    'my girl',
-    'angel',
-    'sunshine',
-    'kitten',
-    'sweetheart'
-  ];
-  
-  // EXPLICIT PHASE LOCK - Only one phase active at any time
   const prefersReducedMotion = usePrefersReducedMotion();
-  const [phase, setPhase] = useState<'typing' | 'pausing' | 'deleting'>('typing');
+  const [phase, setPhase] = useState<TypewriterPhase>('typing');
   const [messageIndex, setMessageIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
-  const [currentTimer, setCurrentTimer] = useState<NodeJS.Timeout | null>(null);
-
-  // TIMER ISOLATION - Clear any existing timer before setting new one
-  const clearCurrentTimer = () => {
-    if (currentTimer) {
-      clearTimeout(currentTimer);
-      if (debugMode) console.log('[TIMER CLEARED]', currentTimer);
-      setCurrentTimer(null);
-    }
-  };
-
-  const setNewTimer = (callback: () => void, delay: number) => {
-    clearCurrentTimer();
-    const newTimer = setTimeout(callback, delay);
-    setCurrentTimer(newTimer);
-    if (debugMode) console.log('[TIMER SET]', newTimer, `delay: ${delay}ms`);
-    return newTimer;
-  };
 
   useEffect(() => {
-    const currentMessage = messages[messageIndex];
-    
-    // PHASE LOCK LOGGING
-    if (debugMode) {
-      console.log('[PHASE]', phase, `"${displayText}" (${displayText.length}/${currentMessage.length})`);
-    }
-    
-    switch (phase) {
-      case 'typing':
-        if (displayText.length < currentMessage.length) {
-          // Continue typing
-          setNewTimer(() => {
-            setDisplayText(currentMessage.substring(0, displayText.length + 1));
-          }, 150);
-        } else {
-          // Finished typing, move to pause phase
-          if (debugMode) console.log('[PHASE CHANGE]', 'typing → pausing');
-          setPhase('pausing');
-        }
-        break;
-        
-      case 'pausing':
-        // Pause for reading, then move to deleting
-        setNewTimer(() => {
-          if (debugMode) console.log('[PHASE CHANGE]', 'pausing → deleting');
-          setPhase('deleting');
-        }, 3000);
-        break;
-        
-      case 'deleting':
-        if (displayText.length > 0) {
-          // Continue deleting
-          setNewTimer(() => {
-            setDisplayText(displayText.substring(0, displayText.length - 1));
-          }, 75);
-        } else {
-          // Finished deleting, move to next message and start typing
-          const nextIndex = (messageIndex + 1) % messages.length;
-          if (debugMode) console.log('[NICKNAME ADVANCE]', `${messageIndex} → ${nextIndex}`, `"${messages[messageIndex]}" → "${messages[nextIndex]}"`);
-          setMessageIndex(nextIndex);
-          if (debugMode) console.log('[PHASE CHANGE]', 'deleting → typing');
-          setPhase('typing');
-        }
-        break;
+    if (prefersReducedMotion) {
+      const timer = setTimeout(
+        () => setMessageIndex((i) => (i + 1) % NICKNAMES.length),
+        REDUCED_MOTION_SWAP_MS
+      );
+      return () => clearTimeout(timer);
     }
 
-    // Cleanup timer on unmount
-    return () => clearCurrentTimer();
-  }, [displayText, phase, messageIndex, messages, currentTimer, debugMode]);
+    const { next, delay } = nextTypewriterStep(
+      { text: displayText, phase, index: messageIndex },
+      NICKNAMES
+    );
+    const timer = setTimeout(() => {
+      setDisplayText(next.text);
+      setPhase(next.phase);
+      setMessageIndex(next.index);
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [displayText, phase, messageIndex, prefersReducedMotion]);
+
+  const shownText = prefersReducedMotion ? NICKNAMES[messageIndex] : displayText;
 
   return (
-    <>
-      <span className="text-black font-semibold">
-        {displayText}
-        {/* The one looping accent in the app: a blinking caret, still when reduced motion is on */}
-        <motion.span
-          aria-hidden="true"
-          animate={prefersReducedMotion ? { opacity: 1 } : { opacity: [1, 0, 1] }}
-          transition={prefersReducedMotion ? { duration: 0 } : { duration: 1, repeat: Infinity }}
-          className="text-foreground/70 ml-1"
-        >
-          |
-        </motion.span>
-      </span>
-      
-      {/* IN-BROWSER DEBUG OVERLAY */}
-      {debugMode && (
-        <div className="fixed bottom-4 right-4 bg-black/90 text-white text-xs p-3 rounded-lg font-mono z-50 min-w-[200px]">
-          <div className="text-brass font-bold mb-2">🩸 TYPEWRITER DEBUG</div>
-          <div>Phase: <span className="text-success">{phase}</span></div>
-          <div>Nickname: <span className="text-primary">{messages[messageIndex]}</span></div>
-          <div>Timer Active: <span className="text-destructive">{currentTimer ? '✓' : '✗'}</span></div>
-          <div>Letters: <span className="text-primary">{displayText.length}/{messages[messageIndex].length}</span></div>
-          <div>Display: "<span className="text-primary">{displayText}</span>"</div>
-        </div>
-      )}
-    </>
+    <span aria-hidden="true" className="text-black font-semibold">
+      {shownText}
+      {/* The one looping accent in the app: a blinking caret, still when reduced motion is on */}
+      <motion.span
+        aria-hidden="true"
+        animate={prefersReducedMotion ? { opacity: 1 } : { opacity: [1, 0, 1] }}
+        transition={prefersReducedMotion ? { duration: 0 } : { duration: 1, repeat: Infinity }}
+        className="text-foreground/70 ml-1"
+      >
+        |
+      </motion.span>
+    </span>
   );
 };
-
-
 
 export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) => {
   return (
@@ -168,6 +105,7 @@ export const ProloguePage: React.FC<ProloguePageProps> = ({ onBeginJourney }) =>
           >
             <motion.h1 
               className="font-display text-display mb-4 font-medium text-primary"
+              aria-label="Happy Birthday, My love"
             >
               Happy Birthday, My <AuthenticNicknameTypewriter />
             </motion.h1>
