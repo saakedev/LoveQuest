@@ -8,9 +8,9 @@ import { useEffect } from 'react';
 import AnniversaryCountdown from '@/components/AnniversaryCountdown';
 import { PersonalizedGreeting } from '@/components/personalization/PersonalizedGreeting';
 import { standardAnimations } from '@/utils/animations';
-import { useLoveQuestStore } from '@/store/loveQuestStore';
 import { useCurrencyStore } from '@/store/currencyStore';
-import { useQuestStore } from '@/store/questStore';
+import { useQuestJournal } from '@/store/questJournal';
+import { useMemoryAlbum } from '@/store/memoryAlbum';
 import { logger } from '@/utils/logger';
 import { getTimeBasedNickname, isBirthdayToday } from '@/data/personalizedContent';
 import { Seal } from '@/components/ui/seal';
@@ -28,18 +28,13 @@ const Chapter = ({ numeral, title }: { numeral: string; title: string }) => (
 );
 
 const Home = () => {
-  const { 
-    getUnlockedKeepsakesCount, 
-    getFavoritedMemoriesCount
-  } = useLoveQuestStore();
-  
   const balance = useCurrencyStore(state => state.balance);
-  const completedQuests = useQuestStore(state => state.completedQuests);
+  const completedCount = useQuestJournal(state => Object.keys(state.completed).length);
+  const memoriesAdded = useMemoryAlbum(state => state.added.length);
 
   const stats = {
-    quests: completedQuests.length,
-    keepsakes: getUnlockedKeepsakesCount(),
-    memories: getFavoritedMemoriesCount(),
+    quests: completedCount,
+    memories: memoriesAdded,
     coins: balance
   };
 
@@ -47,8 +42,8 @@ const Home = () => {
   useEffect(() => {
     logger.userAction('Home Page Loaded', 'Home', { 
       stats,
-      isFirstTimeUser: completedQuests.length === 0,
-      hasCompletedQuests: completedQuests.length > 0
+      isFirstTimeUser: completedCount === 0,
+      hasCompletedQuests: completedCount > 0
     });
   }, []);
 
@@ -88,7 +83,7 @@ const Home = () => {
             className="mb-12"
             variants={standardAnimations.staggerChild}
           >
-            <TodaysQuestCard completedCount={completedQuests.length} />
+            <TodaysQuestCard completedCount={completedCount} />
           </motion.div>
 
           {/* DIGITAL SANCTUARY SECTION */}
@@ -143,7 +138,7 @@ const Home = () => {
           </motion.div>
 
           {/* STATS OVERVIEW - Only show after first quest */}
-          {completedQuests.length > 0 && (
+          {completedCount > 0 && (
             <motion.div
               className="grid grid-cols-3 gap-3"
               variants={standardAnimations.staggerChild}
@@ -155,7 +150,7 @@ const Home = () => {
               
               <div className="bg-card rounded-xl p-4 text-center border border-border">
                 <div className="font-display text-2xl font-semibold tabular-nums text-foreground mb-1">{stats.memories}</div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">Memories</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Memories Added</div>
               </div>
               
               <div className="bg-card rounded-xl p-4 text-center border border-border">

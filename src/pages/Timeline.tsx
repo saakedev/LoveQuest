@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { motion } from 'motion/react';
-import { Card, CardContent } from '@/components/ui/card';
-import { ImageWithFallback } from '@/components/ImageWithFallback';
+import { Camera, Flower2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useQuestJournal, QuestKind } from '@/store/questJournal';
+import { useMemoryAlbum, useStoredPhoto } from '@/store/memoryAlbum';
 
 interface TimelineMemory {
   id: string;
@@ -104,113 +106,84 @@ const memories: TimelineMemory[] = [
   }
 ];
 
-interface MemoryCardProps {
-  memory: TimelineMemory;
-  index: number;
-  isLeft: boolean;
+type StoryEntry =
+  | { type: 'quest'; id: string; title: string; when: number; kind: QuestKind; coins: number }
+  | { type: 'memory'; id: string; title: string; when: number; note: string };
+
+const QUEST_LABEL: Record<QuestKind, string> = { daily: 'Daily quest', weekly: 'Weekly quest', event: 'Special event' };
+
+function MemoryThumb({ id, title }: { id: string; title: string }) {
+  const url = useStoredPhoto(id);
+  return url ? (
+    <img src={url} alt={title} className="w-full max-h-64 object-cover rounded-xl mb-3" />
+  ) : (
+    <Skeleton className="w-full h-40 rounded-xl mb-3" aria-hidden />
+  );
 }
 
-function MemoryCard({ memory, index, isLeft }: MemoryCardProps) {
-  const rotationClass = isLeft ? 'rotate-1' : '-rotate-1';
-  const hoverRotation = isLeft ? '-rotate-1' : 'rotate-1';
+function SinceThen() {
+  const completed = useQuestJournal(state => state.completed);
+  const added = useMemoryAlbum(state => state.added);
+
+  const entries = useMemo<StoryEntry[]>(() => {
+    const quests: StoryEntry[] = Object.values(completed).map(q => ({
+      type: 'quest',
+      id: q.questId,
+      title: q.title,
+      when: Date.parse(q.completedAt),
+      kind: q.kind,
+      coins: q.coins
+    }));
+    const own: StoryEntry[] = added.map(m => {
+      const [y, mo, d] = m.date.split('-').map(Number);
+      return { type: 'memory', id: m.id, title: m.title, when: new Date(y, (mo || 1) - 1, d || 1).getTime(), note: m.note };
+    });
+    return [...quests, ...own].sort((a, b) => a.when - b.when);
+  }, [completed, added]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 50, scale: 0.9 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ 
-        delay: index * 0.2,
-        duration: 0.6,
-        type: "spring",
-        stiffness: 100
-      }}
-      className={`relative ${isLeft ? 'mr-8 md:mr-16 lg:mr-24' : 'ml-8 md:ml-16 lg:ml-24'} mb-16`}
-    >
-      {/* Connection line to vine */}
-      <div
-        className={`absolute top-1/2 w-8 md:w-16 lg:w-24 h-px bg-border ${
-          isLeft ? '-right-8 md:-right-16 lg:-right-24' : '-left-8 md:-left-16 lg:-left-24'
-        }`}
-      />
-      
-      {/* Memory Card */}
-      <motion.div
-        className={`bg-card/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-primary/20 max-w-sm ${rotationClass} transition-all duration-300 hover:shadow-lg hover:${hoverRotation} hover:scale-105 cursor-pointer`}
-        whileHover={{ 
-          rotate: isLeft ? -1 : 1,
-          scale: 1.05,
-          y: -5
-        }}
-        whileTap={{ scale: 0.98 }}
-        style={{
-          background: memory.isSpecial 
-            ? 'hsl(var(--vellum))'
-            : 'hsl(var(--vellum) / 0.85)'
-        }}
-      >
-        {/* Special badge - NO SPARKLES */}
-        {memory.isSpecial && (
-          <motion.div
-            className="absolute -top-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-lg"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: index * 0.2 + 0.5 }}
-          >
-            {memory.emotion}
-          </motion.div>
-        )}
+    <section aria-labelledby="since-then-heading" className="relative z-10 mt-16 bg-background py-4">
+      <h2 id="since-then-heading" className="font-display text-3xl text-foreground text-center mb-2">
+        Since then
+      </h2>
+      <p className="text-center text-muted-foreground mb-8">Quests you finish and memories you add, as they happen.</p>
 
-        {/* Image */}
-        <div className="relative mb-4 rounded-xl overflow-hidden">
-          <ImageWithFallback
-            src={memory.image}
-            alt={memory.title}
-            className="w-full h-48 object-cover transition-transform duration-300 hover:scale-110"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-          
-          {/* Emotion overlay */}
-          <div className="absolute top-3 left-3 text-2xl bg-card/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center">
-            {memory.emotion}
-          </div>
+      {entries.length === 0 ? (
+        <div className="max-w-md mx-auto rounded-2xl border border-dashed border-border bg-card/60 p-6 text-center text-muted-foreground">
+          Nothing here yet. Finish a quest or add a memory and it will appear on the timeline.
         </div>
-
-        {/* Content */}
-        <div>
-          <motion.h3
-            className="font-display text-lg font-medium text-primary mb-2"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: index * 0.2 + 0.3 }}
-          >
-            {memory.title}
-          </motion.h3>
-          
-          <motion.p
-            className="font-hand text-xl text-muted-foreground mb-3"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: index * 0.2 + 0.4 }}
-          >
-            {memory.date}
-          </motion.p>
-          
-          <motion.p
-            className="font-sans text-sm text-muted-foreground leading-relaxed"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: index * 0.2 + 0.5 }}
-          >
-            {memory.description}
-          </motion.p>
-        </div>
-
-        {/* Corner decoration */}
-        <div className="absolute bottom-4 right-4 text-primary opacity-30 text-sm">
-          💕
-        </div>
-      </motion.div>
-    </motion.div>
+      ) : (
+        <ol className="relative max-w-xl mx-auto border-l-2 border-primary/20 pl-6 space-y-6">
+          {entries.map(entry => (
+            <li key={`${entry.type}-${entry.id}`} className="relative">
+              <span
+                className={`absolute -left-[33px] top-5 h-4 w-4 rounded-full border-4 border-background ${
+                  entry.type === 'quest' ? 'bg-sage-deep' : 'bg-primary'
+                }`}
+                aria-hidden
+              />
+              <article className="bg-card rounded-2xl p-5 border border-border shadow-sm">
+                {entry.type === 'memory' && <MemoryThumb id={entry.id} title={entry.title} />}
+                <p className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground mb-1">
+                  {entry.type === 'quest' ? <Flower2 size={14} aria-hidden /> : <Camera size={14} aria-hidden />}
+                  {entry.type === 'quest' ? QUEST_LABEL[entry.kind] : 'Memory'}
+                </p>
+                <h3 className="font-display text-lg text-foreground">{entry.title}</h3>
+                {entry.type === 'memory' && entry.note && (
+                  <p className="font-display italic text-foreground/90 mt-1">{entry.note}</p>
+                )}
+                <p className="font-hand text-lg text-primary mt-1">
+                  {new Date(entry.when).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+                  {entry.type === 'quest' && entry.coins > 0 && (
+                    <span className="font-sans text-sm text-muted-foreground"> · +{entry.coins} coins</span>
+                  )}
+                </p>
+              </article>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
 
@@ -325,6 +298,8 @@ const Timeline = () => {
             </motion.div>
           ))}
         </div>
+
+        <SinceThen />
 
         {/* ELEGANT ENDING */}
         <motion.div
